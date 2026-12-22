@@ -206,8 +206,9 @@ export function renderOverworldMap(container, {
           <div class="flying-butterfly butterfly-1">🦋</div>
           <div class="flying-butterfly butterfly-2">🦋</div>
 
-          <!-- SVG DEL RÍO Y EL PUENTE (sin senderos: no llevaban a ningún lado) -->
+          <!-- SVG DEL RÍO, EL PUENTE Y LOS SENDEROS (cada sendero va de un edificio al puente y lo sigue al moverlo) -->
           <svg class="iso-paths-svg" viewBox="0 0 ${WORLD_W} ${WORLD_H}" preserveAspectRatio="none">
+            <g id="farmPathsLayer"></g>
             <!-- Orilla y río de lado a lado -->
             <path d="${RIVER_PATH}" stroke="#bcaaa4" stroke-width="110" fill="none" opacity="0.6" stroke-linecap="round" />
             <path d="${RIVER_PATH}" stroke="#0288d1" stroke-width="84" fill="none" opacity="0.9" stroke-linecap="round" />
@@ -365,6 +366,7 @@ export function renderOverworldMap(container, {
   setupCameraControls();
   setupBuildingDragHandlers();
   playAmbientChirp();
+  updateFarmPaths();
   initFarmerWorkerAI();
   initAnimalWanderingAI();
 }
@@ -1585,7 +1587,12 @@ function setupBuildingDragHandlers() {
       const clampX = v => Math.max(10, Math.min(WORLD_W - w - 10, Math.round(v)));
       const clampY = v => Math.max(10, Math.min(WORLD_H - h - 10, Math.round(v)));
       const others = getBuildingRects(12, el);
-      const fits = (x, y) => !others.some(o => rectsOverlap({ left: x, top: y, right: x + w, bottom: y + h }, o));
+      // Tampoco sobre el río (ni el puente, que está dentro de él): se muestrea la orilla en 5 puntos
+      const onRiver = (x, y) => [0, 0.25, 0.5, 0.75, 1].some(f => {
+        const ry = riverYAt(x + w * f);
+        return ry - 60 < y + h && ry + 60 > y;
+      });
+      const fits = (x, y) => !onRiver(x, y) && !others.some(o => rectsOverlap({ left: x, top: y, right: x + w, bottom: y + h }, o));
 
       const curLeft = parseFloat(el.style.left) || 0;
       const curTop = parseFloat(el.style.top) || 0;
@@ -1608,6 +1615,7 @@ function setupBuildingDragHandlers() {
         currentLayout[zone].x = newLeft;
         currentLayout[zone].y = newTop;
       }
+      scheduleFarmPathsUpdate();
     };
 
     const onPointerUp = (e) => {
@@ -1615,6 +1623,7 @@ function setupBuildingDragHandlers() {
         isDraggingThis = false;
         el.classList.remove("is-dragging");
         try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+        updateFarmPaths();
         playClickSound();
         return;
       }
@@ -1675,8 +1684,36 @@ window.cancelMapLayout = function() {
       el.style.top = `${pos.y}px`;
     }
   }
+  updateFarmPaths();
   window.toggleMapEditMode();
 };
+
+// ══════════════════════════════════════════════════════════════════════════
+//  SENDEROS: de la entrada de cada edificio hasta el puente de su orilla
+// ══════════════════════════════════════════════════════════════════════════
+function updateFarmPaths() {
+  const layer = document.getElementById("farmPathsLayer");
+  if (!layer) return;
+  const paths = [...document.querySelectorAll('.iso-building-structure')].map(el => {
+    const sprite = el.querySelector('.iso-building-sprite');
+    const fx = el.offsetLeft + (sprite ? sprite.offsetLeft + sprite.offsetWidth / 2 : el.offsetWidth / 2);
+    const fy = el.offsetTop + (sprite ? sprite.offsetTop + sprite.offsetHeight * 0.85 : el.offsetHeight);
+    const north = fy < riverYAt(fx);
+    const lx = BRIDGE.x;
+    const ly = north ? BRIDGE.y - 100 : BRIDGE.y + 100;
+    const midY = (fy + ly) / 2;
+    return `M ${Math.round(fx)} ${Math.round(fy)} C ${Math.round(fx)} ${Math.round(midY)}, ${lx} ${Math.round(midY)}, ${lx} ${ly}`;
+  });
+  layer.innerHTML = paths.map(d => `
+    <path d="${d}" stroke="#8d6e63" stroke-width="34" fill="none" opacity="0.5" stroke-linecap="round" />
+    <path d="${d}" stroke="#d7ccc8" stroke-width="20" fill="none" opacity="0.45" stroke-linecap="round" />`).join('');
+}
+
+let farmPathsFrame = 0;
+function scheduleFarmPathsUpdate() {
+  if (farmPathsFrame) return;
+  farmPathsFrame = requestAnimationFrame(() => { farmPathsFrame = 0; updateFarmPaths(); });
+}
 
 // ══════════════════════════════════════════════════════════════════════════
 //  SELECCIÓN Y ENTRADA INMEDIATA A LA HUERTA
