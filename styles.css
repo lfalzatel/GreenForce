@@ -9819,3 +9819,16 @@ html[data-tema="claro"] #profileDropdown input:checked + .toggle-track { backgro
 html[data-tema="claro"] .page-card .bg-gray-100 th { color: #12352a !important; }
 html[data-tema="claro"] .page-card .text-xs.font-bold.rounded-full { color: #12352a !important; }
 #timeline-container .agenda-body { align-items: flex-start; }
+
+/* Botones del evento: en su propia fila, sin tapar el título */
+#timeline-container .agenda-header { align-items: center; }
+#timeline-container .agenda-actions { position: static !important; flex: none; }
+#timeline-container .agenda-day.rango { font-size: 1.05rem; }
+#timeline-container .agenda-anio { font-size: 0.7rem; font-weight: 700; opacity: 0.85; }
+#timeline-container .agenda-ver-mas {
+  display: block; margin: -4px 0 8px; padding: 4px 0; min-height: 32px; border: 0; background: none;
+  color: #6ee7b7; font: 600 0.85rem var(--font-main); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+#timeline-container .agenda-ver-mas:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+html[data-tema="claro"] #timeline-container .agenda-ver-mas { color: #047857; }
+#timeline-container .agenda-details p:has(+ .agenda-ver-mas[aria-expanded="true"]) { white-space: pre-line; }

@@ -1851,6 +1851,90 @@ const ALBUM_POR_EVENTO = {
     MB97OYrAt7E6lmJi71RW: 'seed_2026_enisi'
 };
 
+// Actividades de años anteriores: no están en Firestore, salen de los álbumes de la galería.
+// fecha: 'AAAA-MM-DD', o 'AAAA-MM' cuando solo se sabe el mes. hasta: último día si duró varios.
+const ACTIVIDADES_ANTERIORES = [
+    { albumId: 'seed_2023_huerta', fecha: '2023-03', title: 'Creación de la huerta y primera siembra' },
+    { albumId: 'seed_2023_plantulas', fecha: '2023-09-20', title: 'Entrega de plántulas para huerta casera' },
+    { albumId: 'seed_2024_estacas', fecha: '2024-03-04', title: 'Mantenimiento y puesta de estacas' },
+    { albumId: 'seed_2024_limpieza_1', fecha: '2024-03-19', title: 'Limpieza de zonas aledañas' },
+    { albumId: 'seed_2024_riego', fecha: '2024-04', title: 'Mantenimiento, plástico y riego' },
+    { albumId: 'seed_2024_limpieza_2', fecha: '2024-04-30', title: 'Segunda jornada de limpieza' },
+    { albumId: 'seed_2024_embellecimiento', fecha: '2024-05', title: 'Embellecimiento de la huerta' },
+    { albumId: 'seed_2024_tapas_1', fecha: '2024-07-19', title: 'Reciclaje de tapas' },
+    { albumId: 'seed_2024_mantenimiento_sep', fecha: '2024-09-09', title: 'Mantenimiento de la huerta' },
+    { albumId: 'seed_2024_agrosavia', fecha: '2024-09-13', title: 'Visita académica a Agrosavia', lugar: 'C.I. La Selva, Agrosavia' },
+    { albumId: 'seed_2024_tapas_2', fecha: '2024-09-27', title: 'Segundo reciclaje de tapas' },
+    { albumId: 'seed_2024_siembra_oct', fecha: '2024-10-03', title: 'Donación y siembra de árboles' },
+    { albumId: 'seed_2025_cornare_1', fecha: '2025-02-17', title: 'Capacitación CORNARE' },
+    { albumId: 'seed_2025_reforestacion', fecha: '2025-03-04', title: 'Reforestación institucional' },
+    { albumId: 'seed_2025_semilleros_reg', fecha: '2025-03-07', title: 'Encuentro regional de semilleros' },
+    { albumId: 'seed_2025_campana', fecha: '2025-04-21', hasta: 25, title: 'Campaña ambiental' },
+    { albumId: 'seed_2025_semilleros_dep', fecha: '2025-05-07', title: 'Encuentro departamental de semilleros' },
+    { albumId: 'seed_2025_agrosavia_2', fecha: '2025-05-13', title: 'Visita a Agrosavia: cultivo de zanahoria', lugar: 'C.I. La Selva, Agrosavia' },
+    { albumId: 'seed_2025_siembra_may', fecha: '2025-05-21', title: 'Segunda siembra' },
+    { albumId: 'seed_2025_cornare_2', fecha: '2025-05-27', title: 'Segunda capacitación CORNARE' },
+    { albumId: 'seed_2025_compostaje', fecha: '2025-06-03', title: 'Preparación de compostaje' },
+    { albumId: 'seed_2025_sembraton', fecha: '2025-06-05', title: 'Sembratón de 1000 árboles', lugar: 'Lago del Corazón' },
+    { albumId: 'seed_2025_siembra_jul', fecha: '2025-07-15', title: 'Mantenimiento y siembra' },
+    { albumId: 'seed_2025_microorganismos', fecha: '2025-08-12', title: 'Microorganismos del suelo' },
+    { albumId: 'seed_2025_microcuenca', fecha: '2025-08-29', title: 'Visita a la microcuenca ARSA', lugar: 'Planta de tratamiento ARSA' },
+    { albumId: 'seed_2025_semilleros_iebb', fecha: '2025-09-12', title: 'Encuentro de semilleros IEBB' },
+    { albumId: 'seed_2025_uco', fecha: '2025-09-22', hasta: 26, title: 'XIII Encuentro de ciencia, innovación e investigación formativa (ECIF 2025)', lugar: 'Universidad Católica de Oriente' },
+    { albumId: 'seed_2025_vivero', fecha: '2025-09', title: 'La huerta convertida en vivero' },
+    { albumId: 'seed_2025_bogota', fecha: '2025-10-07', hasta: 10, title: 'Encuentro Nacional de Semilleros de Investigación', lugar: 'Bogotá' }
+];
+
+function actividadesAnteriores() {
+    return ACTIVIDADES_ANTERIORES.map(a => {
+        const [anio, mes, dia] = a.fecha.split('-').map(Number);
+        const album = seedData.activities.find(x => x.id === a.albumId);
+        return {
+            id: `ant_${a.albumId}`,
+            albumId: a.albumId,
+            title: a.title,
+            description: album?.description || '',
+            date: new Date(anio, mes - 1, dia || 1),
+            soloMes: !dia,
+            hasta: a.hasta,
+            lugar: a.lugar,
+            anterior: true
+        };
+    });
+}
+
+// Fecha en palabras; no inventa el día cuando solo se conoce el mes
+function textoFecha(event, opciones = { day: 'numeric', month: 'long', year: 'numeric' }) {
+    const d = fechaDeEvento(event);
+    if (event.soloMes) return `${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+    if (event.hasta) return `${d.getDate()} al ${event.hasta} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+    return d.toLocaleDateString('es-CO', opciones);
+}
+
+const LARGO_DESCRIPCION = 120;
+const escaparHtml = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// Descripción corta con botón para leerla completa
+function htmlDescripcion(event) {
+    const texto = (event.description || 'Sin descripción adicional.').trim();
+    if (texto.length <= LARGO_DESCRIPCION + 30) return `<p>${escaparHtml(texto)}</p>`;
+    return `<p>${escaparHtml(recortar(texto))}</p>
+                        <button type="button" class="agenda-ver-mas" aria-expanded="false" onclick="window.alternarDescripcion(this, '${event.id}')">Ver más</button>`;
+}
+
+function recortar(texto) {
+    return texto.slice(0, LARGO_DESCRIPCION).replace(/\s+\S*$/, '').replace(/[\s,.;:•(-]+$/, '') + '…';
+}
+
+window.alternarDescripcion = (boton, eventId) => {
+    const event = (window.currentCronogramaItems || []).find(e => e.id === eventId);
+    if (!event) return;
+    const abrir = boton.getAttribute('aria-expanded') !== 'true';
+    boton.previousElementSibling.textContent = abrir ? event.description.trim() : recortar(event.description.trim());
+    boton.setAttribute('aria-expanded', abrir);
+    boton.textContent = abrir ? 'Ver menos' : 'Ver más';
+};
+
 // Álbum con fotos de un evento: las suyas propias o las del álbum enlazado
 function albumDeEvento(event) {
     if (event.images && event.images.length > 0) return event;
@@ -1908,7 +1992,7 @@ function eventosVisibles(eventos) {
     if (agendaMes === 'todo') return eventos;
     return eventos.filter(e => {
         const f = fechaDeEvento(e);
-        return claveMes(f) === agendaMes && (selectedCalendarDay === null || f.getDate() === selectedCalendarDay);
+        return claveMes(f) === agendaMes && (selectedCalendarDay === null || (!e.soloMes && f.getDate() === selectedCalendarDay));
     });
 }
 
@@ -1951,10 +2035,11 @@ export function renderCalendar(eventos = eventosFiltrados(), claves = null) {
         const [anio, mes] = agendaMes.split('-').map(Number);
         const hoy = inicioDeHoy();
         const delMes = eventos.filter(e => claveMes(fechaDeEvento(e)) === agendaMes);
-        const dias = [...new Set(delMes.map(e => fechaDeEvento(e).getDate()))].sort((a, b) => a - b);
+        const conDia = delMes.filter(e => !e.soloMes);
+        const dias = [...new Set(conDia.map(e => fechaDeEvento(e).getDate()))].sort((a, b) => a - b);
         const chips = dias.map(dia => {
             const fecha = new Date(anio, mes - 1, dia);
-            const n = delMes.filter(e => fechaDeEvento(e).getDate() === dia).length;
+            const n = conDia.filter(e => fechaDeEvento(e).getDate() === dia).length;
             const elegido = selectedCalendarDay === dia;
             return `
                 <button type="button" class="agenda-dia ${fecha < hoy ? 'done' : 'upcoming'} ${elegido ? 'selected' : ''}" aria-pressed="${elegido}"
@@ -1972,7 +2057,7 @@ export function renderCalendar(eventos = eventosFiltrados(), claves = null) {
                     <i class="fas fa-calendar-alt"></i> ${calendarioAbierto ? 'Ocultar calendario' : 'Ver calendario'}
                 </button>
             </div>
-            ${calendarioAbierto ? htmlCalendario(anio, mes - 1, delMes) : `<div class="agenda-dias">${chips}</div>`}`;
+            ${calendarioAbierto ? htmlCalendario(anio, mes - 1, conDia) : `<div class="agenda-dias">${chips}</div>`}`;
     }
 
     container.innerHTML = `<div class="agenda-meses" role="group" aria-label="Meses con actividades">${pestanas}</div>${diasHtml}`;
@@ -2056,7 +2141,8 @@ export async function loadCronograma() {
             events.push({ id: doc.id, ...doc.data() });
         });
 
-        window.currentCronogramaItems = events;
+        window.currentCronogramaItems = [...actividadesAnteriores(), ...events]
+            .sort((a, b) => (fechaDeEvento(a) || 0) - (fechaDeEvento(b) || 0));
         renderAgenda();
 
     } catch (e) {
@@ -2111,6 +2197,8 @@ function renderCronogramaItems(events) {
 
     const hoy = inicioDeHoy();
 
+    const variosAnios = new Set(events.map(e => fechaDeEvento(e)?.getFullYear())).size > 1;
+
     const eventsHtml = events.map((event) => {
         const eventDate = fechaDeEvento(event) || event.createdAt?.toDate() || new Date();
         const album = albumDeEvento(event);
@@ -2118,13 +2206,11 @@ function renderCronogramaItems(events) {
 
         const isPast = eventDate < hoy;
         const statusClass = isPast ? 'status-done' : 'status-upcoming';
-        const dateStr = eventDate.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-
         // Check if user is admin
         const admins = ['greenforceiebb@gmail.com', 'lfalzatel@gmail.com'];
         const isAdmin = auth.currentUser && admins.includes(auth.currentUser.email);
 
-        const editBtnHtml = isAdmin ? `
+        const editBtnHtml = isAdmin && !event.anterior ? `
             <button class="agenda-action-btn edit-activity-btn" title="Editar Evento" 
                     onclick="event.stopPropagation(); window.openEditActivityModal('${event.id}')">
                 <i class="fas fa-edit"></i>
@@ -2145,25 +2231,26 @@ function renderCronogramaItems(events) {
                         </div>
                     </div>
                     <div class="agenda-actions">
-                        <button class="agenda-action-btn calendar-add-btn" title="Añadir a Google Calendar" 
+                        ${event.anterior ? '' : `<button class="agenda-action-btn calendar-add-btn" title="Añadir a Google Calendar" 
                                 onclick="event.stopPropagation(); window.addToGoogleCalendar('${event.id}')">
                             <i class="fas fa-calendar-plus"></i>
-                        </button>
+                        </button>`}
                         ${editBtnHtml}
                     </div>
                 </div>
                 
                 <div class="agenda-body">
-                    <div class="agenda-date-box">
-                        <span class="agenda-day">${eventDate.getDate()}</span>
+                    <div class="agenda-date-box" title="${textoFecha(event)}">
+                        ${event.soloMes ? '' : `<span class="agenda-day ${event.hasta ? 'rango' : ''}">${eventDate.getDate()}${event.hasta ? `-${event.hasta}` : ''}</span>`}
                         <span class="agenda-month">${eventDate.toLocaleDateString('es-CO', { month: 'short' }).toUpperCase()}</span>
+                        ${event.soloMes || variosAnios ? `<span class="agenda-anio">${eventDate.getFullYear()}</span>` : ''}
                     </div>
                     <div class="agenda-details">
                         <h3>${event.title}</h3>
-                        <p>${event.description || 'Sin descripción adicional.'}</p>
+                        ${htmlDescripcion(event)}
                         <div class="agenda-meta">
                             ${eventDate.getHours() + eventDate.getMinutes() > 0 ? `<span><i class="far fa-clock"></i> ${eventDate.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</span>` : ''}
-                            <span><i class="fas fa-map-marker-alt"></i> IE Barro Blanco</span>
+                            <span><i class="fas fa-map-marker-alt"></i> ${event.lugar || 'IE Barro Blanco'}</span>
                         </div>
                     </div>
                 </div>
@@ -2346,7 +2433,7 @@ function downloadCronogramaPDF() {
     }
 
     // Sort by date
-    filteredEvents.sort((a, b) => {
+    filteredEvents = [...filteredEvents].sort((a, b) => {
         const dateA = a.date && a.date.toDate ? a.date.toDate() : new Date(a.date);
         const dateB = b.date && b.date.toDate ? b.date.toDate() : new Date(b.date);
         return dateA - dateB;
@@ -2408,8 +2495,7 @@ function downloadCronogramaPDF() {
         doc.setFontSize(9);
         doc.setFont('helvetica', 'normal');
         // Handle Firestore Timestamp
-        const eventDate = event.date && event.date.toDate ? event.date.toDate() : new Date(event.date);
-        const formattedDate = eventDate.toLocaleDateString('es-CO', {
+        const formattedDate = textoFecha(event, {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -2452,8 +2538,7 @@ function downloadAsTextFile(events, year) {
     events.forEach((event, index) => {
         content += `${index + 1}. ${event.title}\n`;
         // Handle Firestore Timestamp
-        const eventDate = event.date && event.date.toDate ? event.date.toDate() : new Date(event.date);
-        content += `   Fecha: ${eventDate.toLocaleDateString('es-CO', {
+        content += `   Fecha: ${textoFecha(event, {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
