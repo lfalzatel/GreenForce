@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=64";
+import { auth, db } from "./firebase-config.js?v=65";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -23,12 +23,14 @@ import {
   saveUserViewPreference,
   awardUserGamification,
   createPracticePlot,
-  assignIndividualRealPlot
-} from "./huerta-service.js?v=64";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=64";
-import { renderFarmGame } from "./farm-game.js?v=64";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=64";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=64";
+  assignIndividualRealPlot,
+  getCropStageInfo,
+  getGardenBeds
+} from "./huerta-service.js?v=65";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=65";
+import { renderFarmGame } from "./farm-game.js?v=65";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=65";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=65";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
   if (typeof window.showGameToast === "function") {
@@ -44,9 +46,12 @@ let cropTypesList = [];
 let plotsList = [];
 let activeCropsList = [];
 let selectedCropId = null;
-let activeView = "juego"; // 'juego' | 'clasica'
+let activeView = "juego"; // 'juego' | 'clasica' | '3d'
 let activeScope = "colegio"; // 'colegio' | 'individual'
 let currentGameState = "overworld"; // 'overworld' | 'board'
+let gardenSource = null; // últimos datos de ambas huertas, compartidos por la Granja 2.5D y la Huerta 3D
+let huerta3D = null;      // controlador de la escena 3D (solo existe con la pestaña 3D abierta)
+let huerta3DAbort = null;
 
 // Elementos DOM
 const authStatusElement = document.getElementById("authStatus");
@@ -160,6 +165,8 @@ async function loadHuertaData() {
     cropTypesList = types;
     plotsList = plots;
     activeCropsList = crops;
+    gardenSource = { schoolCrops, personalCrops, schoolPlots, personalPlots };
+    if (huerta3D) huerta3D.update(build3DState());
 
     populateCropTypeOptions();
     populatePlotOptions();
@@ -232,7 +239,10 @@ function setupScopeListeners() {
     }
     updateAuthUI(currentUser);
 
-    if (activeView === 'juego') {
+    if (activeView === '3d') {
+      // La 3D dibuja la huerta elegida con los datos ya cargados
+      if (huerta3D) huerta3D.update(build3DState());
+    } else if (activeView === 'juego') {
       currentGameState = "overworld";
       if (typeof window.focusBuildingOnMap === 'function') {
         window.focusBuildingOnMap(scope);
@@ -517,6 +527,10 @@ function setupEventListeners() {
   if (btnClassic) {
     btnClassic.addEventListener("click", () => switchViewTab("clasica"));
   }
+  const btn3D = document.getElementById("viewTab3D");
+  if (btn3D) {
+    btn3D.addEventListener("click", () => switchViewTab("3d"));
+  }
 
   if (newSiembraBtn) {
     newSiembraBtn.addEventListener("click", () => {
@@ -588,32 +602,154 @@ function setupEventListeners() {
 function switchViewTab(view) {
   activeView = view;
   const gameSection = document.getElementById("farmGameSection");
+  const section3D = document.getElementById("farm3DSection");
   const classicSection = document.getElementById("classicBitacoraSection");
   const headerSection = document.querySelector(".page-header-section");
   const scopeControl = document.querySelector(".scope-segmented-control");
   const btnGame = document.getElementById("viewTabGame");
   const btnClassic = document.getElementById("viewTabClassic");
+  const btn3D = document.getElementById("viewTab3D");
 
-  if (view === "juego") {
-    if (headerSection) headerSection.style.display = "none";
-    if (scopeControl) scopeControl.style.display = "flex";
-    if (gameSection) gameSection.style.display = "block";
-    if (classicSection) classicSection.style.display = "none";
-    if (btnGame) btnGame.classList.add("active");
-    if (btnClassic) btnClassic.classList.remove("active");
+  if (headerSection) headerSection.style.display = view === "clasica" ? "flex" : "none";
+  if (scopeControl) scopeControl.style.display = "flex";
+  if (gameSection) gameSection.style.display = view === "juego" ? "block" : "none";
+  if (section3D) section3D.style.display = view === "3d" ? "block" : "none";
+  if (classicSection) classicSection.style.display = view === "clasica" ? "block" : "none";
+  if (btnGame) btnGame.classList.toggle("active", view === "juego");
+  if (btnClassic) btnClassic.classList.toggle("active", view === "clasica");
+  if (btn3D) btn3D.classList.toggle("active", view === "3d");
+
+  // La 3D ocupa la pantalla completa igual que la Granja 2.5D
+  applyGameModeLayout(view !== "clasica");
+
+  if (view === "3d") {
+    open3DView();
   } else {
-    if (headerSection) headerSection.style.display = "flex";
-    if (scopeControl) scopeControl.style.display = "flex";
-    if (gameSection) gameSection.style.display = "none";
-    if (classicSection) classicSection.style.display = "block";
-    if (btnGame) btnGame.classList.remove("active");
-    if (btnClassic) btnClassic.classList.add("active");
+    close3DView();
   }
 
-  applyGameModeLayout(view === "juego");
-
-  if (currentUser) {
+  // La Huerta 3D es Beta: no se guarda como vista preferida, para que un equipo
+  // que no la aguante nunca quede atrapado en ella al volver a entrar
+  if (currentUser && view !== "3d") {
     saveUserViewPreference(currentUser.uid, view);
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+//  HUERTA 3D (BETA): mismo estado que la 2.5D, solo otro dibujo
+// ──────────────────────────────────────────────────────────────
+
+function hasWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return !!(window.WebGLRenderingContext && (canvas.getContext("webgl2") || canvas.getContext("webgl")));
+  } catch (e) {
+    return false;
+  }
+}
+
+function build3DState() {
+  const isSchool = activeScope !== "individual";
+  const src = gardenSource || {};
+  const crops = (isSchool ? src.schoolCrops : src.personalCrops) || [];
+  const plots = (isSchool ? src.schoolPlots : src.personalPlots) || [];
+  const nowMs = Date.now();
+  const dueLimit = nowMs + 43200000; // mismo margen de 12 h que usa la Granja 2.5D
+
+  const beds = getGardenBeds(crops, plots).map((bed) => {
+    if (!bed.crop) return { index: bed.index, isLocked: bed.isLocked, crop: null };
+    const crop = bed.crop;
+    const cropType = cropTypesList.find(t => t.id === crop.cropTypeId) || null;
+    const info = getCropStageInfo(crop, cropType, nowMs);
+    return {
+      index: bed.index,
+      isLocked: false,
+      crop: {
+        cropTypeId: crop.cropTypeId,
+        name: crop.cropTypeName || (cropType && cropType.name) || "Cultivo",
+        icon: (cropType && cropType.icon) || info.stage.icon,
+        stageName: info.stage.name,
+        stageIndex: info.stageIndex,
+        stageCount: info.stages.length,
+        isReady: info.isReady,
+        progress: Math.min(1, info.dayNumber / Math.max(1, info.totalDays)),
+        dayNumber: info.dayNumber,
+        totalDays: info.totalDays,
+        quantity: crop.quantity,
+        needsWater: !!(crop.nextWateringDue && crop.nextWateringDue.toMillis() <= dueLimit),
+        needsFert: !!(crop.nextFertilizingDue && crop.nextFertilizingDue.toMillis() <= dueLimit)
+      }
+    };
+  });
+
+  return {
+    scope: isSchool ? "colegio" : "individual",
+    scopeLabel: isSchool ? "Huerta del colegio" : "Mi huerta",
+    beds
+  };
+}
+
+function show3DMessage(container, emoji, title, text) {
+  container.innerHTML = `
+    <div class="glass-card" style="max-width: 380px; margin: 120px auto 0; text-align: center; padding: 22px;">
+      <div style="font-size: 2.2rem;">${emoji}</div>
+      <h3 style="margin: 8px 0; color: #2e7d32;">${title}</h3>
+      <p style="margin: 0 0 14px;">${text}</p>
+      <button class="btn btn-action" style="width: 100%;" onclick="window.switchHuertaViewMode('juego')">Volver a la Granja 2.5D</button>
+    </div>`;
+}
+
+async function open3DView() {
+  const container = document.getElementById("farm3DContainer");
+  if (!container || huerta3D || huerta3DAbort) {
+    if (huerta3D) huerta3D.setActive(true);
+    return;
+  }
+  if (!hasWebGL()) {
+    show3DMessage(container, "📵", "Este equipo no puede mostrar 3D",
+      "Tu navegador no tiene WebGL activo. La Granja 2.5D muestra la misma huerta.");
+    return;
+  }
+
+  const abort = new AbortController();
+  huerta3DAbort = abort;
+  try {
+    // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
+    const { mountHuerta3D } = await import("./farm-3d.js?v=65");
+    if (abort.signal.aborted) return;
+    const controller = await mountHuerta3D(container, build3DState(), {
+      signal: abort.signal,
+      onFallback: () => switchViewTab("juego"),
+      onSwitchView: (view) => switchViewTab(view),
+      onSwitchScope: (scope) => window.switchScopeGlobal && window.switchScopeGlobal(scope)
+    });
+    if (abort.signal.aborted) {
+      if (controller) controller.dispose();
+      return;
+    }
+    huerta3D = controller;
+    // Por si los datos llegaron de Firebase mientras se cargaba la escena
+    if (huerta3D) huerta3D.update(build3DState());
+  } catch (err) {
+    console.error("Error al abrir la Huerta 3D:", err);
+    if (!abort.signal.aborted) {
+      show3DMessage(container, "📶", "No se pudo abrir la huerta 3D",
+        "Revisa tu conexión e inténtalo de nuevo, o sigue en la Granja 2.5D.");
+    }
+  } finally {
+    if (huerta3DAbort === abort) huerta3DAbort = null;
+  }
+}
+
+// Al salir de la pestaña 3D se libera la memoria de la escena (importa en celulares sencillos)
+function close3DView() {
+  if (huerta3DAbort) {
+    huerta3DAbort.abort();
+    huerta3DAbort = null;
+  }
+  if (huerta3D) {
+    huerta3D.dispose();
+    huerta3D = null;
   }
 }
 

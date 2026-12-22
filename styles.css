@@ -8433,6 +8433,16 @@ body.huerta-game-mode #farmGameSection {
   z-index: 1;
 }
 
+body.huerta-game-mode #farm3DSection {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+body.huerta-game-mode #farm3DContainer {
+  height: 100%;
+}
+
 body.huerta-game-mode #farmGameContainer {
   height: 100%;
   overflow-y: auto;

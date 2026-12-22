@@ -1,0 +1,15 @@
+three-huerta.min.js — paquete de Three.js solo para la "Huerta 3D (Beta)" (farm-3d.js)
+
+Contiene únicamente lo que usa farm-3d.js (ver entry.js.txt):
+  three 0.188.0 (MIT) + GLTFLoader + OrbitControls, y el decodificador meshopt
+  de meshoptimizer 1.3.0 (MIT). Licencias en LICENSE-three.txt y LICENSE-meshoptimizer.md.
+Peso: ~690 KB sin comprimir, ~173 KB con gzip (Firebase Hosting lo sirve comprimido).
+
+Para regenerarlo (por ejemplo si farm-3d.js empieza a usar otra clase de THREE):
+  1. En una carpeta aparte: npm install three@0.188.0 meshoptimizer@1.3.0 esbuild-wasm@0.25
+  2. Copiar entry.js.txt como entry.js y agregar los nombres que falten.
+  3. node node_modules/esbuild-wasm/bin/esbuild entry.js --bundle --format=esm --minify --legal-comments=eof --outfile=three-huerta.min.js
+  4. Copiar three-huerta.min.js aquí y subir la versión (?v=NN) en farm-3d.js y sw.js.
+
+Modelos: assets/models/huerta3d (CC0, ver CREDITOS.txt), comprimidos con
+  npx gltfpack@1.3.0 -i entrada.glb -o salida.glb -cc -kn

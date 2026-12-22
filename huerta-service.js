@@ -260,6 +260,19 @@ export function getCropStageInfo(crop, cropType, nowMs = Date.now()) {
   };
 }
 
+// Las 6 eras que se dibujan en la huerta (2.5D y 3D): la era i es la parcela i, con su cultivo activo
+export const GARDEN_BED_COUNT = 6;
+export function getGardenBeds(cropsList, plotsList) {
+  return Array.from({ length: GARDEN_BED_COUNT }, (_, index) => {
+    const plot = (plotsList && plotsList[index]) ? plotsList[index] : null;
+    const crop = (plot && cropsList)
+      ? (cropsList.find(c => c.plotId === plot.id && c.status !== 'cosechado' && c.status !== 'perdido') || null)
+      : null;
+    const isLocked = !crop && (!plot || plot.gameStatus === 'bloqueada');
+    return { index, plot, crop, isLocked };
+  });
+}
+
 // Bancales por defecto con progresión de juego y ámbito institucional
 export const DEFAULT_PLOTS = [
   { id: "bancal-1", name: "Bancal 1 - Hortalizas de Hoja", description: "Zona con sombra parcial", isActive: true, order: 0, gameStatus: "desbloqueada", unlockedAt: null, unlockedByHarvestOf: null, ownerScope: "colegio", ownerUid: null, ownerName: null, isReal: true },

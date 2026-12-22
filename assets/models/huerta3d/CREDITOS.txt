@@ -1,0 +1,16 @@
+Modelos 3D de la "Huerta 3D (Beta)" — todos de dominio público (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Descargados de Poly Pizza (poly.pizza), que muestra la licencia en cada página.
+Comprimidos con gltfpack 1.3 (-cc: meshopt + cuantización). No requieren atribución;
+se deja este registro por orden.
+
+Archivo          Modelo                 Autor        Página
+dirt.glb         Farm Dirt              Quaternius   https://poly.pizza/m/8BQFbUMOeC
+fence.glb        Fence                  Quaternius   https://poly.pizza/m/e02PFKKhbr
+smallplant.glb   Small Plant            Quaternius   https://poly.pizza/m/MZdeiQApSb
+lettuce.glb      Lettuce                Quaternius   https://poly.pizza/m/MEmUwHUHNR
+carrot.glb       Carrot                 Quaternius   https://poly.pizza/m/l4YmYv8hFK
+tomato.glb       Tomato                 Quaternius   https://poly.pizza/m/ByggGxctjw
+berries.glb      Bush with Berries      Quaternius   https://poly.pizza/m/TSbIxkDtxF
+radish.glb       Radish                 Kenney       https://poly.pizza/m/L7AHSKtgSL
