@@ -23,8 +23,10 @@ import {
   createCrop,
   DEFAULT_CROP_TYPES,
   getCropStageInfo,
-  updateCropPlantCount
-} from "./huerta-service.js?v=67";
+  updateCropPlantCount,
+  logDeadPlants,
+  DEAD_PLANT_CAUSES
+} from "./huerta-service.js?v=69";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -191,11 +193,10 @@ export function renderOverworldMap(container, {
           <div class="iso-cloud cloud-a">☁️</div>
           <div class="iso-cloud cloud-b">☁️</div>
           <div class="iso-sun-glow">☀️</div>
-
-          <!-- Aves Volando por el Mapa -->
-          <div class="flying-bird bird-1">🕊️<span class="bird-shadow"></span></div>
-          <div class="flying-bird bird-2">🦅<span class="bird-shadow"></span></div>
         </div>
+
+        <!-- Aves vistas desde arriba: aletean y cruzan el campo en direcciones al azar (por encima de los edificios) -->
+        <div class="farm-birds-layer" id="farmBirdsLayer"></div>
 
         <!-- PLANO DE TERRENO Y SENDEROS -->
         <div class="iso-terrain-grid" id="isoTerrainGrid">
@@ -254,7 +255,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('colegio')}
             <div class="iso-building-sprite school-sprite">
-              <img src="assets/images/farm/building_school.webp?v=65" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
+              <img src="assets/images/farm/building_school.webp?v=69" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
             </div>
             <div class="building-title-plaque">🌾 Huerta Escolar • Entrar</div>
 
@@ -271,7 +272,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('individual')}
             <div class="iso-building-sprite ranch-sprite">
-              <img src="assets/images/farm/building_house.webp?v=65" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
+              <img src="assets/images/farm/building_house.webp?v=69" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
             </div>
             <div class="building-title-plaque">👩‍🌾 Mi Parcela • Entrar</div>
 
@@ -287,7 +288,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> COMPOSTERA
             </div>
             <div class="iso-building-sprite compost-sprite">
-              <img src="assets/images/farm/building_compost.webp?v=65" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              <img src="assets/images/farm/building_compost.webp?v=69" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
           </div>
@@ -300,7 +301,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> MERCADO VERDE
             </div>
             <div class="iso-building-sprite market-sprite">
-              <img src="assets/images/farm/building_market.webp?v=65" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              <img src="assets/images/farm/building_market.webp?v=69" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
           </div>
@@ -370,6 +371,7 @@ export function renderOverworldMap(container, {
   updateFarmPaths();
   initFarmerWorkerAI();
   initAnimalWanderingAI();
+  initFlyingBirds();
 }
 
 // Actualiza datos y huertas del mapa ya dibujado, sin reconstruirlo (no corta animaciones ni parpadea)
@@ -530,7 +532,7 @@ window.openFarmBuildingModal = function(zone) {
               <span class="visual-bed-status-pill" style="color: #ffd54f;">Desbloqueada</span>
             </div>
             <div class="planter-box-container">
-              <img src="assets/images/farm/garden_bed.webp?v=65" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+              <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
               <div class="empty-bed-action-zone">
                 <span style="font-size: 2.2rem;">🪴</span>
                 <button class="btn-open-planting-accordion" onclick="window.quickActivatePracticePlot(${i})">
@@ -563,7 +565,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a0aec0;">🔒 Bloqueado</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=65" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
+          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2rem;">🔒</span>
             <small style="color: #e2e8f0; text-align: center; padding: 0 10px;">Cosecha el bancal anterior para desbloquearlo</small>
@@ -596,7 +598,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill">${statusText} • Sem. ${Math.min(stageInfo.week, stageInfo.totalWeeks)}/${stageInfo.totalWeeks}</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=65" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="crop-growth-avatar">
             <span class="crop-big-emoji">${stageIcon}</span>
             <span class="crop-variety-label">${crop.cropTypeName}</span>
@@ -616,6 +618,9 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <button class="bed-action-btn btn-action-count" onclick="window.onMapDirectAction(event, 'contar', '${crop.id}')">
             ✏️ Contar
           </button>
+          <button class="bed-action-btn btn-action-dead" onclick="window.onMapDirectAction(event, 'murieron', '${crop.id}')">
+            🥀 Murieron
+          </button>
           ${isReady ? `
             <button class="bed-action-btn btn-action-harvest" onclick="window.onMapDirectAction(event, 'cosecha', '${crop.id}')">
               🧺 Cosechar
@@ -632,7 +637,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a5d6a7;">Tierra Fértil</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=65" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">🪴</span>
             <button class="btn-open-planting-accordion" onclick="window.openPlantingAccordion('${plot.id}', '${plot.name || `Bancal #${index + 1}`}')">
@@ -662,14 +667,17 @@ function plantCountSown(crop) {
 function plantCountTitle(crop) {
   const now = plantCount(crop);
   const sown = plantCountSown(crop);
-  return sown !== now ? `${now} plantas hoy (se sembraron ${sown})` : `${now} plantas`;
+  // "de X" solo si faltan plantas: antes el mapa guardaba siempre 4 sembradas, y un conteo mayor no es una pérdida
+  return now < sown ? `${now} plantas hoy (se sembraron ${sown})` : `${now} plantas`;
 }
 
 function plantCountLabel(crop) {
   const now = plantCount(crop);
   const sown = plantCountSown(crop);
   const word = now === 1 ? 'planta' : 'plantas';
-  return sown !== now ? `${now} ${word} de ${sown}` : `${now} ${word}`;
+  const dead = Number(crop && crop.deadCount) || 0;
+  const base = now < sown ? `${now} ${word} de ${sown}` : `${now} ${word}`;
+  return dead > 0 ? `${base} · 🥀 ${dead}` : base;
 }
 
 // Selector − N + reutilizable (siembra, conteo y cosecha)
@@ -1897,7 +1905,10 @@ window.openBedActionMenu = function(cropId, bedEl) {
     </div>
     <div class="bed-menu-count">
       <span>🌱 <strong>${plantCountLabel(crop)}</strong></span>
-      <button class="bed-menu-count-btn" type="button" data-count="1">✏️ Contar</button>
+      <span class="bed-menu-count-btns">
+        <button class="bed-menu-count-btn" type="button" data-count="1">✏️ Contar</button>
+        <button class="bed-menu-count-btn bed-menu-dead-btn" type="button" title="Registrar plantas que se murieron" ${plantCount(crop) > 0 ? '' : 'disabled'}>🥀 Murieron</button>
+      </span>
     </div>
     <div class="bed-menu-actions">
       <button class="bed-menu-btn ${st.isWaterDue ? 'is-due' : 'is-waiting'}" data-action="riego">
@@ -1914,7 +1925,16 @@ window.openBedActionMenu = function(cropId, bedEl) {
   pos.viewport.appendChild(menu);
   positionFloatingMenu(menu, pos);
 
-  const countBtn = menu.querySelector('.bed-menu-count-btn');
+  const deadBtn = menu.querySelector('.bed-menu-dead-btn');
+  if (deadBtn) {
+    deadBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showDeadPlantsStepper(menu, crop, pos);
+      positionFloatingMenu(menu, pos);
+    });
+  }
+
+  const countBtn = menu.querySelector('.bed-menu-count-btn[data-count]');
   if (countBtn) {
     countBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1945,6 +1965,9 @@ function positionFloatingMenu(menu, pos) {
   // Encima del bancal; si no cabe (cerca del HUD), debajo
   let top = pos.y - menuHeight - 10;
   if (top < 140) top = pos.y + pos.h + 10;
+  // Si tampoco cabe debajo (menú alto, p. ej. plantas muertas), que quede entero en pantalla sobre la barra inferior
+  const vpHeight = pos.viewport.clientHeight;
+  if (top + menuHeight > vpHeight - 95) top = Math.max(70, vpHeight - menuHeight - 95);
   menu.style.left = `${left}px`;
   menu.style.top = `${top}px`;
 }
@@ -1976,6 +1999,76 @@ function showPlantCountStepper(menu, crop) {
     closeBedActionMenu();
     savePlantCount(crop.id, count);
   });
+}
+
+// Plantas muertas dentro del mismo menú: cuántas y por qué (sirve para aprender qué falló)
+function showDeadPlantsStepper(menu, crop, pos) {
+  playClickSound();
+  const countRow = menu.querySelector('.bed-menu-count');
+  const actions = menu.querySelector('.bed-menu-actions');
+  if (countRow) countRow.remove();
+  if (!actions) return;
+  const alive = plantCount(crop);
+  if (alive < 1) return;
+  let cause = 'plaga';
+  const causesHtml = Object.entries(DEAD_PLANT_CAUSES).map(([key, label]) =>
+    `<button type="button" class="dead-cause-chip ${key === cause ? 'is-active' : ''}" data-cause="${key}">${label}</button>`).join('');
+  actions.outerHTML = `
+    <div class="dead-plants-panel">
+      ${stepperHtml(`¿Cuántas plantas se murieron? <small>(hay ${alive})</small>`, 1, '🥀 Registrar')}
+      <div class="dead-cause-label">¿Por qué?</div>
+      <div class="dead-cause-chips">${causesHtml}</div>
+      <div class="dead-all-warning" hidden>Se murieron todas: la cama quedará libre para sembrar de nuevo.</div>
+    </div>`;
+  const panel = menu.querySelector('.dead-plants-panel');
+  panel.querySelectorAll('.dead-cause-chip').forEach(chip => {
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cause = chip.getAttribute('data-cause');
+      panel.querySelectorAll('.dead-cause-chip').forEach(c => c.classList.toggle('is-active', c === chip));
+      playClickSound();
+    });
+  });
+  const warning = panel.querySelector('.dead-all-warning');
+  wireStepper(panel.querySelector('.bed-menu-stepper'), 1, 1, alive, (n) => {
+    closeBedActionMenu();
+    saveDeadPlants(crop.id, n, cause);
+  }, (n) => {
+    warning.hidden = n < alive;
+    if (pos) positionFloatingMenu(menu, pos);
+  });
+  warning.hidden = 1 < alive;
+}
+
+async function saveDeadPlants(cropId, n, cause) {
+  const crop = findCropById(cropId);
+  const bedEl = getBedElementForCrop(cropId);
+  if (!crop) return;
+  const user = window.currentUserGlobal || null;
+  if (!user) {
+    playActionBlocked();
+    window.showGameToast("Inicia sesión con tu cuenta de Green Force para registrar plantas muertas.", "🔒", "Acceso Requerido");
+    return;
+  }
+  const before = plantCount(crop);
+  const hasInitial = Number(crop.initialQuantity) > 0;
+  try {
+    const res = await logDeadPlants(cropId, { count: n, cause, user, missingInitial: hasInitial ? null : before });
+    if (!hasInitial) crop.initialQuantity = before;
+    crop.quantity = res.remaining;
+    crop.deadCount = (Number(crop.deadCount) || 0) + res.died;
+    if (res.allDead) crop.status = 'perdido';
+    playActionBlocked();
+    spawnWorldText(bedEl, `🥀 −${res.died}`, '#ef9a9a');
+    if (res.allDead) {
+      window.showGameToast(`Se perdió el cultivo de ${crop.cropTypeName}. La cama quedó libre para sembrar otra vez.`, "🥀", "Cultivo perdido");
+    }
+    refreshGardensAfter(300);
+  } catch (err) {
+    console.error("Error registrando plantas muertas:", err);
+    playActionBlocked();
+    window.showGameToast("No se pudo registrar: " + err.message, "⚠️", "Error");
+  }
 }
 
 async function savePlantCount(cropId, count) {
@@ -2091,17 +2184,19 @@ window.onMapDirectAction = function(evt, action, cropId) {
   window.closeBuildingDialog();
   setTimeout(() => {
     const bedEl = getBedElementForCrop(cropId);
-    if ((action === 'cosecha' || action === 'contar') && bedEl) {
+    const inMenu = action === 'cosecha' || action === 'contar' || action === 'murieron';
+    if (inMenu && bedEl) {
       window.openBedActionMenu(cropId, bedEl);
       const menu = document.getElementById('bedActionMenu');
       const crop = findCropById(cropId);
+      const pos = getPointInViewport(bedEl);
       if (menu && crop) {
         if (action === 'cosecha') showHarvestQuantityStepper(menu, crop);
+        else if (action === 'murieron') showDeadPlantsStepper(menu, crop, pos);
         else showPlantCountStepper(menu, crop);
-        const pos = getPointInViewport(bedEl);
         if (pos) positionFloatingMenu(menu, pos);
       }
-    } else if (action !== 'contar') {
+    } else if (!inMenu) {
       runBedAction(action, cropId);
     }
   }, 250);
@@ -2340,7 +2435,111 @@ function pickGrassSpot(fromX, fromY, w, h) {
 }
 
 let animalTimeouts = [];
-window.refreshFarmAnimals = () => initAnimalWanderingAI();
+window.refreshFarmAnimals = () => { initAnimalWanderingAI(); initFlyingBirds(); };
+
+// ── Aves ──────────────────────────────────────────────────────────
+// Vistas desde arriba (como el resto del mapa), miran hacia donde vuelan.
+// Cada vuelo entra por un borde al azar y sale por otro; aletean y a ratos planean.
+const BIRD_TYPES = [
+  { kind: 'paloma', body: '#eceff1', wing: '#cfd8dc', tip: '#90a4ae', head: '#b0bec5', beak: '#ffb74d', size: 46, speed: 150 },
+  { kind: 'golondrina', body: '#263c6e', wing: '#1a2a52', tip: '#0d1733', head: '#c0392b', beak: '#37474f', size: 38, speed: 210 },
+  { kind: 'gavilan', body: '#8d6e63', wing: '#6d4c41', tip: '#3e2723', head: '#efebe9', beak: '#fbc02d', size: 64, speed: 115 }
+];
+
+function birdSVG(t) {
+  // Apunta hacia +x. Las alas se pliegan hacia el cuerpo al aletear (scaleY desde la línea del cuerpo).
+  return `
+    <svg class="bird-svg" viewBox="-50 -50 100 100" width="${t.size}" height="${t.size}">
+      <g class="bird-wing bird-wing-top">
+        <path d="M 8 -5 C 10 -22, 4 -38, -8 -49 C -12 -36, -16 -20, -14 -5 Z" fill="${t.wing}"/>
+        <path d="M -1 -40 C -4 -44, -6 -47, -8 -49 C -11 -42, -12 -37, -12 -32 Z" fill="${t.tip}"/>
+      </g>
+      <g class="bird-wing bird-wing-bottom">
+        <path d="M 8 5 C 10 22, 4 38, -8 49 C -12 36, -16 20, -14 5 Z" fill="${t.wing}"/>
+        <path d="M -1 40 C -4 44, -6 47, -8 49 C -11 42, -12 37, -12 32 Z" fill="${t.tip}"/>
+      </g>
+      <path d="M -22 0 L -34 -9 L -31 0 L -34 9 Z" fill="${t.tip}"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8.5" fill="${t.body}"/>
+      <circle cx="20" cy="0" r="7" fill="${t.head}"/>
+      <path d="M 26 -2.5 L 34 0 L 26 2.5 Z" fill="${t.beak}"/>
+    </svg>`;
+}
+
+let birdTimeouts = [];
+let birdAnimations = [];
+
+function initFlyingBirds() {
+  birdTimeouts.forEach(clearTimeout);
+  birdTimeouts = [];
+  birdAnimations.forEach(a => { try { a.cancel(); } catch (e) {} });
+  birdAnimations = [];
+
+  const layer = document.getElementById("farmBirdsLayer");
+  if (!layer) return;
+  layer.innerHTML = '';
+  const enabled = localStorage.getItem('hh_ambient_animals_enabled') !== 'false';
+  layer.style.display = enabled ? '' : 'none';
+  if (!enabled || typeof Element.prototype.animate !== 'function') return;
+
+  // Un punto fuera del campo en el borde dado (0 arriba, 1 derecha, 2 abajo, 3 izquierda)
+  const edgePoint = (edge) => {
+    const m = 90;
+    if (edge === 0) return { x: Math.random() * WORLD_W, y: -m };
+    if (edge === 1) return { x: WORLD_W + m, y: Math.random() * WORLD_H };
+    if (edge === 2) return { x: Math.random() * WORLD_W, y: WORLD_H + m };
+    return { x: -m, y: Math.random() * WORLD_H };
+  };
+
+  BIRD_TYPES.forEach((t, i) => {
+    const bird = document.createElement('div');
+    bird.className = `farm-bird farm-bird-${t.kind}`;
+    bird.innerHTML = `<span class="farm-bird-shadow"></span><span class="farm-bird-body">${birdSVG(t)}</span>`;
+    bird.style.opacity = '0';
+    layer.appendChild(bird);
+    const body = bird.querySelector('.farm-bird-body');
+    const shadow = bird.querySelector('.farm-bird-shadow');
+    // Cada ave aletea a su ritmo
+    bird.style.setProperty('--flap', `${(0.28 + Math.random() * 0.14).toFixed(2)}s`);
+
+    const fly = () => {
+      if (!bird.isConnected) return;
+      if (document.visibilityState === 'hidden') { birdTimeouts.push(setTimeout(fly, 3000)); return; }
+      const startEdge = Math.floor(Math.random() * 4);
+      // Sale por otro borde (más a menudo el de enfrente, para que cruce el campo)
+      const exitEdge = Math.random() < 0.6 ? (startEdge + 2) % 4 : (startEdge + (Math.random() < 0.5 ? 1 : 3)) % 4;
+      const a = edgePoint(startEdge);
+      const b = edgePoint(exitEdge);
+      const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const speed = t.speed * (0.85 + Math.random() * 0.3);
+      const duration = (dist / speed) * 1000;
+      body.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+      shadow.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+      bird.classList.toggle('is-gliding', false);
+      bird.style.opacity = '1';
+
+      const anim = bird.animate([
+        { transform: `translate(${a.x}px, ${a.y}px)` },
+        { transform: `translate(${b.x}px, ${b.y}px)` }
+      ], { duration, easing: 'linear', fill: 'forwards' });
+      birdAnimations.push(anim);
+
+      // A ratos deja de aletear y planea
+      const glideTimer = setInterval(() => {
+        if (!bird.isConnected) return clearInterval(glideTimer);
+        bird.classList.toggle('is-gliding', Math.random() < 0.4);
+      }, 1800);
+
+      anim.onfinish = () => {
+        clearInterval(glideTimer);
+        bird.style.opacity = '0';
+        birdAnimations = birdAnimations.filter(x => x !== anim);
+        birdTimeouts.push(setTimeout(fly, 2500 + Math.random() * 9000));
+      };
+    };
+    birdTimeouts.push(setTimeout(fly, 800 + i * 3500 + Math.random() * 2500));
+  });
+}
 
 function initAnimalWanderingAI() {
   if (animalTimer) clearInterval(animalTimer);

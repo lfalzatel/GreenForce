@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=65";
+import { auth, db } from "./firebase-config.js?v=69";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -27,11 +27,11 @@ import {
   getCropStageInfo,
   getGardenBeds,
   DEFAULT_CROP_TYPES
-} from "./huerta-service.js?v=67";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=65";
-import { renderFarmGame } from "./farm-game.js?v=67";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=67";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=65";
+} from "./huerta-service.js?v=69";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=69";
+import { renderFarmGame } from "./farm-game.js?v=69";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=69";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=69";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
@@ -435,7 +435,7 @@ function renderActiveCrops() {
           <div class="crop-meta">
             <span><strong>Siembra:</strong> ${plantedStr}</span>
             <span><strong>Est. Cosecha:</strong> ${harvestStr}</span>
-            <span><strong>🌱 Plantas:</strong> ${crop.quantity ?? 1}${crop.initialQuantity && crop.initialQuantity !== crop.quantity ? ` de ${crop.initialQuantity} sembradas` : ''}</span>
+            <span><strong>🌱 Plantas:</strong> ${crop.quantity ?? 1}${crop.initialQuantity && crop.initialQuantity > (crop.quantity ?? 1) ? ` de ${crop.initialQuantity} sembradas` : ''}${crop.deadCount ? ` · 🥀 ${crop.deadCount} murieron` : ''}</span>
           </div>
         </div>
 
@@ -836,7 +836,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=69");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=71");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
@@ -1048,13 +1048,14 @@ window.viewCropDetails = async function(cropId) {
     if (ev.eventType === 'riego') icon = ev.isRain ? "🌧️" : "💧";
     if (ev.eventType === 'fertilizacion') icon = "🍃";
     if (ev.eventType === 'cosecha') icon = "🧺";
-    if (ev.eventType === 'incidencia') icon = "⚠️";
+    if (ev.eventType === 'incidencia') icon = ev.type === 'plantas_muertas' ? "🥀" : "⚠️";
+    const evTitle = ev.type === 'plantas_muertas' ? 'PLANTAS MUERTAS' : ev.eventType.toUpperCase();
 
     modalHtml += `
       <li class="event-item">
         <span class="event-icon">${icon}</span>
         <div>
-          <strong>${ev.eventType.toUpperCase()}</strong> — <small>${evDate}</small><br/>
+          <strong>${evTitle}</strong> — <small>${evDate}</small><br/>
           <span>Por: ${ev.doneByName}</span>
           ${ev.notes ? `<p class="event-notes">${ev.notes}</p>` : ''}
           ${ev.description ? `<p class="event-notes">${ev.description}</p>` : ''}

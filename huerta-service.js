@@ -786,6 +786,67 @@ export async function updateCropPlantCount(cropId, count, user, { missingInitial
   return n;
 }
 
+// Plantas muertas: se restan de las que hay, se suman a deadCount y quedan en el historial (incidencias)
+// con la causa. Si se mueren todas, el cultivo pasa a 'perdido' y la cama queda libre para sembrar otra vez.
+export const DEAD_PLANT_CAUSES = {
+  plaga: "🐛 Plaga o enfermedad",
+  sequia: "☀️ Sequía o calor",
+  agua: "🌧️ Exceso de agua",
+  animal: "🐔 La dañó un animal",
+  otra: "❓ Otra causa"
+};
+
+export async function logDeadPlants(cropId, { count, cause = "otra", notes = "", user, missingInitial = null }) {
+  const cropRef = doc(db, "crops", cropId);
+  const userName = user.displayName || user.email || "Usuario Green Force";
+  let result = { remaining: 0, allDead: false, plotId: null };
+
+  await runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(cropRef);
+    if (!snap.exists()) throw new Error("Cultivo no encontrado");
+    const data = snap.data();
+    const before = Math.max(0, Number(data.quantity) || 0);
+    const n = Math.max(1, Math.min(before, Math.round(Number(count) || 1)));
+    const remaining = before - n;
+    result = { remaining, allDead: remaining === 0, plotId: data.plotId || null, died: n };
+
+    transaction.set(doc(collection(cropRef, "incidencias")), {
+      date: Timestamp.now(),
+      type: "plantas_muertas",
+      count: n,
+      cause,
+      description: `${n} ${n === 1 ? "planta murió" : "plantas murieron"} · ${DEAD_PLANT_CAUSES[cause] || cause}${notes ? " · " + notes : ""}`,
+      photo: null,
+      doneByUid: user.uid,
+      doneByName: userName,
+      createdAt: serverTimestamp()
+    });
+
+    transaction.update(cropRef, {
+      ...(missingInitial != null && !(Number(data.initialQuantity) > 0) ? { initialQuantity: Number(missingInitial) } : {}),
+      quantity: remaining,
+      deadCount: (Number(data.deadCount) || 0) + n,
+      lastDeadAt: serverTimestamp(),
+      ...(remaining === 0 ? { status: "perdido", lostAt: serverTimestamp() } : {}),
+      plantCountUpdatedAt: serverTimestamp(),
+      plantCountUpdatedByUid: user.uid,
+      plantCountUpdatedByName: userName,
+      updatedAt: serverTimestamp()
+    });
+  });
+
+  // La cama vuelve a estar disponible. Solo líderes o el dueño pueden cambiar el bancal (reglas);
+  // si no se puede, la cama igual se ve libre porque el cultivo ya está 'perdido'.
+  if (result.allDead && result.plotId) {
+    try {
+      await updateDoc(doc(db, "plots", result.plotId), { gameStatus: "desbloqueada", updatedAt: serverTimestamp() });
+    } catch (err) {
+      console.warn("No se pudo marcar el bancal como libre:", err.message);
+    }
+  }
+  return result;
+}
+
 export async function logIncidencia(cropId, { type = "otro", description = "", photo = null, user }) {
   const cropRef = doc(db, "crops", cropId);
   const incidenciasRef = collection(cropRef, "incidencias");
