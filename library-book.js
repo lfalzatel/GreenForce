@@ -45,7 +45,7 @@ async function loadLogEvents() {
   logState.loading = true;
   renderBook();
   try {
-    const { getCropEvents } = await import("./huerta-service.js?v=82");
+    const { getCropEvents } = await import("./huerta-service.js?v=83");
     const lists = await Promise.all(garden.crops.map(async (crop) => {
       try {
         const evs = await getCropEvents(crop.id);
@@ -252,7 +252,7 @@ export async function openLibraryBook(tab, opts = {}) {
   document.body.appendChild(overlay);
   if (!libData) {
     try {
-      libData = await import("./library-data.js?v=82");
+      libData = await import("./library-data.js?v=83");
     } catch (err) {
       if (overlay) overlay.querySelector(".gf-book").innerHTML = '<div class="gf-book-body"><p>📶 No se pudo abrir el libro. Revisa tu conexión.</p></div>';
       return;

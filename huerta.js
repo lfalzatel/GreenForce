@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=82";
+import { auth, db } from "./firebase-config.js?v=83";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, arrayUnion, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -27,13 +27,13 @@ import {
   getCropStageInfo,
   getGardenBeds,
   DEFAULT_CROP_TYPES
-} from "./huerta-service.js?v=82";
-import { LEVELS, levelInfo, showLevelUp, fmt, COMPOST_LEVEL, MARKET_LEVEL } from "./levels.js?v=82";
-import { gameHudLevel } from "./game-hud.js?v=82";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=82";
-import { renderFarmGame } from "./farm-game.js?v=82";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=82";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=82";
+} from "./huerta-service.js?v=83";
+import { LEVELS, levelInfo, showLevelUp, fmt, COMPOST_LEVEL, MARKET_LEVEL } from "./levels.js?v=83";
+import { gameHudLevel } from "./game-hud.js?v=83";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=83";
+import { renderFarmGame } from "./farm-game.js?v=83";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=83";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=83";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
@@ -505,12 +505,12 @@ function renderActiveCrops() {
         </div>
 
         <div class="crop-card-actions">
-          <button class="btn btn-sm btn-water" title="Registrar Riego" onclick="window.quickAction('riego', '${crop.id}')">
-            💧 Regar
-          </button>
-          <button class="btn btn-sm btn-fert" title="Registrar Abono" onclick="window.quickAction('fertilizacion', '${crop.id}')">
-            🍃 Abonar
-          </button>
+          ${(() => { const w = classicCareState(crop, 'riego'); return `<button class="btn btn-sm btn-water${w.allowed ? '' : ' btn-waiting'}" title="${w.allowed ? 'Registrar Riego' : 'Todavía no toca regar'}" onclick="window.quickAction('riego', '${crop.id}')">
+            💧 ${w.allowed ? 'Regar' : w.caption}
+          </button>`; })()}
+          ${(() => { const f = classicCareState(crop, 'fertilizacion'); return `<button class="btn btn-sm btn-fert${f.allowed ? '' : ' btn-waiting'}" title="${f.allowed ? 'Registrar Abono' : 'Todavía no toca abonar'}" onclick="window.quickAction('fertilizacion', '${crop.id}')">
+            🍃 ${f.allowed ? 'Abonar' : f.caption}
+          </button>`; })()}
           <button class="btn btn-sm btn-harvest" title="Registrar Cosecha" onclick="window.quickAction('cosecha', '${crop.id}')">
             🧺 Cosechar
           </button>
@@ -713,6 +713,14 @@ function hasWebGL() {
 }
 
 // "¡Ya!", "en 2d", "en 5h"… igual que el menú de la Granja 2.5D
+// Vista clásica: regar o abonar solo cuando toca (mismo margen de 12 h que la Granja 2.5D y la 3D)
+function classicCareState(crop, type) {
+  const dueLimit = Date.now() + 43200000;
+  const ts = type === 'riego' ? crop.nextWateringDue : crop.nextFertilizingDue;
+  const allowed = !ts || ts.toMillis() <= dueLimit;
+  return { allowed, caption: allowed ? '' : timeUntil3D(ts, dueLimit) };
+}
+
 function timeUntil3D(ts, dueLimit) {
   if (!ts) return "—";
   const ms = ts.toMillis();
@@ -836,7 +844,7 @@ window.greenQuizAccount = {
   // Al cerrar el quiz con puntos ganados se recarga la huerta para que el HUD muestre el XP nuevo
   refresh() { loadHuertaData(); }
 };
-window.openGreenQuiz = () => import("./quiz.js?v=82").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
+window.openGreenQuiz = () => import("./quiz.js?v=83").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#quizBtn")) window.openGreenQuiz(); });
 // La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
 window.getHuertaGardenCrops = () => {
@@ -943,7 +951,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=82");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=83");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
@@ -1059,6 +1067,15 @@ window.quickAction = async function(type, cropId) {
 
   const crop = activeCropsList.find(c => c.id === cropId);
   if (!crop) return;
+
+  if (type === 'riego' || type === 'fertilizacion') {
+    const care = classicCareState(crop, type);
+    if (!care.allowed) {
+      const what = type === 'riego' ? 'regar' : 'abonar';
+      showGameAlert(`Todavía no toca ${what} ${crop.cropTypeName}. Podrás hacerlo ${care.caption}.`, "⏳", "Todavía no");
+      return;
+    }
+  }
 
   if (type === 'riego') {
     const isRain = confirm(`¿Fue un riego por lluvia natural para ${crop.cropTypeName}? (Aceptar para Lluvia, Cancelar para Riego Manual)`);

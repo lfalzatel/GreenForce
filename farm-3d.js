@@ -12,8 +12,8 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=82";
-import { gameHudPlayerChip, gameHudSwitch, bindGameHudSwitch } from "./game-hud.js?v=82";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=83";
+import { gameHudPlayerChip, gameHudSwitch, bindGameHudSwitch } from "./game-hud.js?v=83";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 // Animales: animal_cow, animal_hen, animal_chick, animal_cat, animal_pigeon (se cargan aparte, sin bloquear)
@@ -967,7 +967,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=82`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=83`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1280,7 +1280,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
 
   (async () => {
     const load = async (name, height) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=82`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=83`);
       gltf.scene.traverse((o) => { if (o.isMesh && o.material) o.userData.matName = o.material.name; });
       toLambert(gltf.scene);
       gltf.scene.updateMatrixWorld(true);
@@ -1405,7 +1405,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   (async () => {
     try {
       await Promise.all(Object.entries(ANIMAL_MODELS).map(async ([kind, m]) => {
-        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=82`);
+        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=83`);
         toLambert(gltf.scene);
         const bb = new THREE.Box3().setFromObject(gltf.scene);
         const h = bb.max.y - bb.min.y;
@@ -2045,7 +2045,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   let bookMod = null;
   async function openBook(tab) {
     try {
-      bookMod = bookMod || await import("./library-book.js?v=82");
+      bookMod = bookMod || await import("./library-book.js?v=83");
       if (disposed || insideId !== "biblioteca") return;
       bookMod.openLibraryBook(tab);
     } catch (err) {
@@ -2057,7 +2057,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=82").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=83").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
