@@ -4574,26 +4574,6 @@ body.dark-mode .hero-tagline,
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Indicador deslizante */
-.year-scroll::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  height: calc(100% - 8px);
-  width: var(--pill-w, 70px);
-  transform: translateX(var(--pill-x, 0px));
-  background: linear-gradient(135deg, var(--primary, #10b981), #059669);
-  border-radius: 40px;
-  transition:
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-    width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow:
-    0 3px 12px rgba(16, 185, 129, 0.35),
-    0 0 0 1px rgba(16, 185, 129, 0.2);
-  z-index: 0;
-}
-
 .year-pill {
   position: relative;
   z-index: 1;
@@ -4617,7 +4597,10 @@ body.dark-mode .hero-tagline,
   color: rgba(255, 255, 255, 0.7);
 }
 
+/* El verde va en el propio boton elegido: asi nunca queda en otro */
 .year-pill.active {
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
   color: #ffffff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
@@ -9823,7 +9806,7 @@ html[data-tema="claro"] .impact-card { background: #eef6f1; border-color: #c9ded
 /* Selector de años y Ajustes */
 html[data-tema="claro"] .year-scroll { background: #e3efe8; border-color: #c9ded3; }
 html[data-tema="claro"] .year-pill:not(.active) { color: #2f463c; }
-html[data-tema="claro"] .year-scroll::before { background: #047857; }
+html[data-tema="claro"] .year-pill.active { background: #047857; }
 html[data-tema="claro"] :is(.gf-setting-info .gf-setting-title, .gf-settings-container h2) { color: #12352a !important; }
 html[data-tema="claro"] .gf-settings-container :is(p, small) { color: #4a5f56 !important; }
 html[data-tema="claro"] .gf-settings-container button.gf-badge { background: #d9f2e5 !important; color: #065f46 !important; }

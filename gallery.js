@@ -1810,7 +1810,7 @@ window.filterActivitiesByYear = (year) => {
     window.currentYearFilter = year;
 
     // Update UI
-    document.querySelectorAll('.year-pill').forEach(btn => {
+    document.querySelectorAll('#yearTrack .year-pill').forEach(btn => {
         if (btn.dataset.year === year) btn.classList.add('active');
         else btn.classList.remove('active');
     });
@@ -2299,53 +2299,11 @@ document.addEventListener('DOMContentLoaded', initGallery);
 export { initGallery };
 
 
-// --- YEAR SELECTOR LOGIC (Sliding Animation) ---
+// --- YEAR SELECTOR LOGIC ---
+// Documentos y Videos filtran con su propio onclick; aqui solo se conecta la Galeria.
 export function initYearSelector() {
-    const tracks = document.querySelectorAll('.year-scroll');
-
-    tracks.forEach(track => {
-        const buttons = track.querySelectorAll('.year-pill');
-        const activeBtn = track.querySelector('.year-pill.active');
-
-        // Function to update the sliding pill position
-        const updatePill = (btn) => {
-            if (!btn) return;
-            const trackRect = track.getBoundingClientRect();
-            const btnRect = btn.getBoundingClientRect();
-
-            // Calculate relative position accurately including padding/scroll
-            const left = btn.offsetLeft;
-            const width = btn.offsetWidth;
-
-            track.style.setProperty('--pill-w', `${width}px`);
-            track.style.setProperty('--pill-x', `${left}px`);
-        };
-
-        // Initialize position
-        if (activeBtn) {
-            // Wait for styles/layout to settle
-            setTimeout(() => updatePill(activeBtn), 100);
-        }
-
-        // Add listeners
-        buttons.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                // Update UI state
-                buttons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                // Animate Pill
-                updatePill(btn);
-
-                // For Gallery specifically, we trigger the filter manually here
-                // other sections might use inline onclick, which is fine, 
-                // but we need to ensure this visual update happens.
-                if (track.id === 'yearTrack') {
-                    const year = btn.getAttribute('data-year');
-                    window.filterActivitiesByYear(year);
-                }
-            });
-        });
+    document.querySelectorAll('#yearTrack .year-pill').forEach(btn => {
+        btn.onclick = () => window.filterActivitiesByYear(btn.dataset.year);
     });
 }
 

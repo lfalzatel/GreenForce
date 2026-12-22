@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="tema.js"></script>
-    <link rel="stylesheet" href="styles.css?v=85">
+    <link rel="stylesheet" href="styles.css?v=87">
 
     <script type="module" src="gallery.js"></script>
     <!-- auth.js es cargado por layout.js -->
@@ -101,26 +101,6 @@
             box-shadow:
                 0 4px 20px rgba(0, 0, 0, 0.2),
                 inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        /* Indicador deslizante */
-        .year-scroll::before {
-            content: '';
-            position: absolute;
-            top: 4px;
-            left: 4px;
-            height: calc(100% - 8px);
-            width: var(--pill-w, 70px);
-            transform: translateX(var(--pill-x, 0px));
-            background: linear-gradient(135deg, var(--primary, #10b981), #059669);
-            border-radius: 40px;
-            transition:
-                transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-                width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow:
-                0 3px 12px rgba(16, 185, 129, 0.35),
-                0 0 0 1px rgba(16, 185, 129, 0.2);
-            z-index: 0;
         }
 
         .year-pill {
