@@ -8505,8 +8505,9 @@ body.huerta-game-mode .map-hud-controls {
 }
 
 body.huerta-game-mode .edit-mode-banner {
-  top: calc(var(--game-top-safe) + 100px);
+  top: calc(var(--game-top-safe) + 48px);
   left: 10px;
+  right: 72px;
 }
 
 body.huerta-game-mode .hud-quest-tracker {
@@ -9496,8 +9497,8 @@ body.huerta-game-mode .farm-scene-wrapper {
   width: 42px; height: 31px; font: 800 0.8rem Poppins, system-ui, sans-serif; cursor: pointer;
 }
 .gf-view-btn.active { background: #4caf50; cursor: default; }
-.top-heroes-game-viewport .map-hud-controls,
-.top-heroes-game-viewport .edit-mode-banner { top: 90px; }
+.top-heroes-game-viewport .map-hud-controls { top: 90px; }
+.top-heroes-game-viewport .edit-mode-banner { top: 56px; }
 /* Selector de versión: vertical en el celular, horizontal cuando hay espacio (PC, tableta) */
 .gf-view-switch .gf-view-btn + .gf-view-btn:nth-child(3) { margin-top: 3px; }
 .gf-view-switch .gf-view-btn:nth-child(3) { position: relative; }
@@ -9567,3 +9568,5 @@ body.huerta-game-mode .farm-scene-wrapper {
 @media (max-width: 768px) {
   #profileDropdown { width: min(300px, calc(100vw - 20px)); }
 }
+/* Modo mover activo (botón 🏗️ dentro del selector) */
+.gf-view-btn.active-mode { background: #d9a94e; box-shadow: 0 0 12px #d9a94e; }

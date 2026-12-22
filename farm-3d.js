@@ -2273,6 +2273,14 @@ export async function mountHuerta3D(container, state, opts = {}) {
       currentState = s;
       setNameTag(s.playerName || "Tú");
       setStats(s.stats);
+      // La sesión puede llegar después de abrir la 3D: se cambia "Invitado" por la ficha del jugador
+      const playerChip = hud.querySelector(".gf-player");
+      const chipKey = s.hudUser ? `${s.hudUser.displayName}|${s.hudUser.photoURL}` : "";
+      if (playerChip && playerChip.dataset.key !== chipKey) {
+        playerChip.outerHTML = gameHudPlayerChip(s.hudUser || null);
+        const fresh = hud.querySelector(".gf-player");
+        if (fresh) fresh.dataset.key = chipKey;
+      }
       if (insideId && insideId !== "biblioteca") {
         const data = viveroData(insideId);
         buildBeds(data ? data.beds : []);
