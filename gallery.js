@@ -357,6 +357,10 @@ const activitiesSeedData = [
     { id: 'seed_2026_huerta_jul', title: 'Trabajo en la huerta - 14 de Julio', description: 'Riego, deshierbe y mantenimiento de las camas de la huerta escolar.', year: '2026', thumbnail: 'assets/images/25. Huerta julio 2026 - 5.jpg', images: ['assets/images/25. Huerta julio 2026 - 1.jpg', 'assets/images/25. Huerta julio 2026 - 2.jpg', 'assets/images/25. Huerta julio 2026 - 3.jpg', 'assets/images/25. Huerta julio 2026 - 4.jpg', 'assets/images/25. Huerta julio 2026 - 5.jpg', 'assets/images/25. Huerta julio 2026 - 6.jpg'] },
     { id: 'seed_2026_huerta_ago', title: 'Trabajo en la huerta - 12 de Agosto', description: 'Jornada de los estudiantes en las camas de la huerta escolar.', year: '2026', thumbnail: 'assets/images/26. Huerta agosto 2026 - 1.jpg', images: ['assets/images/26. Huerta agosto 2026 - 1.jpg', 'assets/images/26. Huerta agosto 2026 - 2.jpg', 'assets/images/26. Huerta agosto 2026 - 3.jpg', 'assets/images/26. Huerta agosto 2026 - 4.jpg'] },
     { id: 'seed_2026_expotalento', title: 'Expotalento 2026 - 25 de Septiembre', description: 'Encuentro de capacidades y talentos excepcionales de los estudiantes de Rionegro, con participación de la IE Barro Blanco.', year: '2026', thumbnail: 'assets/images/28. Expotalento 2026 - 3.jpg', images: ['assets/images/28. Expotalento 2026 - 1.jpg', 'assets/images/28. Expotalento 2026 - 2.jpg', 'assets/images/28. Expotalento 2026 - 3.jpg', 'assets/images/28. Expotalento 2026 - 4.jpg'] },
+    { id: 'seed_2026_planeacion_feb', title: 'Huerta escolar - 25 de Febrero', description: 'Estado de la huerta en la jornada de mantenimiento y planeación de la salida al Parque Explora.', year: '2026', thumbnail: 'assets/images/29. Huerta febrero 2026 - 1.jpg', images: ['assets/images/29. Huerta febrero 2026 - 1.jpg'] },
+    { id: 'seed_2026_taller_mar', title: 'Taller con la CAM en el laboratorio - 13 de Marzo', description: 'Taller de compostaje y observación científica con los estudiantes en el laboratorio.', year: '2026', thumbnail: 'assets/images/30. Taller marzo 2026 - 3.jpg', images: ['assets/images/30. Taller marzo 2026 - 1.jpg', 'assets/images/30. Taller marzo 2026 - 2.jpg', 'assets/images/30. Taller marzo 2026 - 3.jpg'] },
+    { id: 'seed_2026_baldomero', title: 'Exposición en la IE Baldomero Sanín Cano - 27 de Mayo', description: 'Estudiantes de Green Force con el póster de su proyecto de investigación.', year: '2026', thumbnail: 'assets/images/31. Baldomero Sanín Cano 2026 - 4.jpg', images: ['assets/images/31. Baldomero Sanín Cano 2026 - 1.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 2.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 3.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 4.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 5.jpg'] },
+    { id: 'seed_2026_zonal_sep', title: 'Encuentro zonal de semilleros - 17 de Septiembre', description: 'Participación de Green Force en el tercer encuentro zonal, en la IE Barro Blanco.', year: '2026', thumbnail: 'assets/images/32. Encuentro zonal 2026 - 2.jpg', images: ['assets/images/32. Encuentro zonal 2026 - 1.jpg', 'assets/images/32. Encuentro zonal 2026 - 2.jpg', 'assets/images/32. Encuentro zonal 2026 - 3.jpg'] },
     { id: 'seed_2026_enisi', title: 'Encuentro Nacional e Internacional de Semilleros - 7 al 9 de Octubre', description: 'Presentación del póster «Green Force 2.0: Innovación Digital y Gestión Hídrica para la Sostenibilidad», y momentos del viaje en la playa.', year: '2026', thumbnail: 'assets/images/27. Encuentro Nacional 2026 - 5.jpg', images: ['assets/images/27. Encuentro Nacional 2026 - 1.jpg', 'assets/images/27. Encuentro Nacional 2026 - 2.jpg', 'assets/images/27. Encuentro Nacional 2026 - 3.jpg', 'assets/images/27. Encuentro Nacional 2026 - 4.jpg', 'assets/images/27. Encuentro Nacional 2026 - 5.jpg', 'assets/images/27. Encuentro Nacional 2026 - 6.jpg', 'assets/images/27. Encuentro Nacional 2026 - 7.jpg', 'assets/images/27. Encuentro Nacional 2026 - 8.jpg', 'assets/images/27. Encuentro Nacional 2026 - 9.jpg', 'assets/images/27. Encuentro Nacional 2026 - 10.jpg', 'assets/images/27. Encuentro Nacional 2026 - 11.jpg'] }
 ];
 
@@ -1848,7 +1852,11 @@ const ALBUM_POR_EVENTO = {
     '56wgS4pmqEXZInqUMCLc': 'seed_2026_huerta_jul',
     q3ivWPmBtud9JfllsFZS: 'seed_2026_huerta_ago',
     rr23xBefWNM0DdhM6BLR: 'seed_2026_expotalento',
-    MB97OYrAt7E6lmJi71RW: 'seed_2026_enisi'
+    MB97OYrAt7E6lmJi71RW: 'seed_2026_enisi',
+    'Bb0QLkik8xUbikCpRgPH': 'seed_2026_planeacion_feb',
+    'Zwl49RaFMRVJy7pDlu81': 'seed_2026_taller_mar',
+    'O6QoBWSEWGxkrZSddyEm': 'seed_2026_baldomero',
+    '8hFfSOzRwEDSA1sLg9cl': 'seed_2026_zonal_sep'
 };
 
 // Actividades de años anteriores: no están en Firestore, salen de los álbumes de la galería.
