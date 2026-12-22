@@ -1,6 +1,6 @@
 importScripts('./firebase-messaging-sw.js');
 
-const CACHE_NAME = 'green-force-v91';
+const CACHE_NAME = 'green-force-v92';
 const OFFLINE_URL = './offline.html';
 const ASSETS_TO_CACHE = [
   './',
