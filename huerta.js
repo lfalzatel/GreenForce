@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=64";
+import { auth, db } from "./firebase-config.js?v=65";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -24,11 +24,11 @@ import {
   awardUserGamification,
   createPracticePlot,
   assignIndividualRealPlot
-} from "./huerta-service.js?v=64";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=64";
-import { renderFarmGame } from "./farm-game.js?v=64";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=64";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=64";
+} from "./huerta-service.js?v=65";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=65";
+import { renderFarmGame } from "./farm-game.js?v=65";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=65";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=65";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
   if (typeof window.showGameToast === "function") {
@@ -424,7 +424,7 @@ function renderActiveCrops() {
           <div class="crop-meta">
             <span><strong>Siembra:</strong> ${plantedStr}</span>
             <span><strong>Est. Cosecha:</strong> ${harvestStr}</span>
-            <span><strong>Cantidad:</strong> ${crop.quantity || 1} unidades/m²</span>
+            <span><strong>🌱 Plantas:</strong> ${crop.quantity ?? 1}${crop.initialQuantity && crop.initialQuantity !== crop.quantity ? ` de ${crop.initialQuantity} sembradas` : ''}</span>
           </div>
         </div>
 
@@ -655,6 +655,8 @@ function setupSettingsModal() {
     toggleAnimals.checked = localStorage.getItem("hh_ambient_animals_enabled") !== "false";
     toggleAnimals.addEventListener("change", (e) => {
       localStorage.setItem("hh_ambient_animals_enabled", e.target.checked ? "true" : "false");
+      // Mostrar u ocultar los animales del mapa al instante
+      if (typeof window.refreshFarmAnimals === "function") window.refreshFarmAnimals();
     });
   }
   if (toggleVoice) {
