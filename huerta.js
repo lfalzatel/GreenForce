@@ -26,10 +26,10 @@ import {
   assignIndividualRealPlot,
   getCropStageInfo,
   getGardenBeds
-} from "./huerta-service.js?v=65";
+} from "./huerta-service.js?v=67";
 import { uploadOrCompressPhoto } from "./image-utils.js?v=65";
-import { renderFarmGame } from "./farm-game.js?v=65";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=65";
+import { renderFarmGame } from "./farm-game.js?v=67";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=67";
 import { initCelebrationOverlay } from "./celebration-overlay.js?v=65";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
@@ -435,7 +435,7 @@ function renderActiveCrops() {
           <div class="crop-meta">
             <span><strong>Siembra:</strong> ${plantedStr}</span>
             <span><strong>Est. Cosecha:</strong> ${harvestStr}</span>
-            <span><strong>Cantidad:</strong> ${crop.quantity || 1} unidades/m²</span>
+            <span><strong>🌱 Plantas:</strong> ${crop.quantity ?? 1}${crop.initialQuantity && crop.initialQuantity !== crop.quantity ? ` de ${crop.initialQuantity} sembradas` : ''}</span>
           </div>
         </div>
 
@@ -878,6 +878,8 @@ function setupSettingsModal() {
     toggleAnimals.checked = localStorage.getItem("hh_ambient_animals_enabled") !== "false";
     toggleAnimals.addEventListener("change", (e) => {
       localStorage.setItem("hh_ambient_animals_enabled", e.target.checked ? "true" : "false");
+      // Mostrar u ocultar los animales del mapa al instante
+      if (typeof window.refreshFarmAnimals === "function") window.refreshFarmAnimals();
     });
   }
   if (toggleVoice) {

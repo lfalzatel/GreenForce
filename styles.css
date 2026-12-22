@@ -7117,11 +7117,11 @@ body[data-theme] {
   cursor: grabbing;
 }
 
-/* Escenario Cámara Navegable (1200 x 1000 px) */
+/* Escenario Cámara Navegable (2000 x 1600 px; farm-overworld.js usa WORLD_W/WORLD_H) */
 .world-camera-stage {
   position: absolute;
-  width: 1200px;
-  height: 1000px;
+  width: 2000px;
+  height: 1600px;
   top: 0;
   left: 0;
   transform-origin: 0 0;
@@ -7199,7 +7199,7 @@ body[data-theme] {
 
 @keyframes cloudDrift {
   0% { transform: translateX(0); }
-  100% { transform: translateX(1400px); }
+  100% { transform: translateX(2300px); }
 }
 
 .iso-sun-glow {
@@ -7228,8 +7228,8 @@ body[data-theme] {
 
 @keyframes flyAcrossMap {
   0% { transform: translate(0, 0) scale(0.9); }
-  50% { transform: translate(600px, 40px) scale(1.15); }
-  100% { transform: translate(1300px, -30px) scale(0.85); }
+  50% { transform: translate(1050px, 60px) scale(1.15); }
+  100% { transform: translate(2200px, -30px) scale(0.85); }
 }
 
 .bird-shadow {
@@ -7312,11 +7312,13 @@ body[data-theme] {
 }
 .tree-tl { top: 6%; left: 3%; font-size: 3rem; }
 .tree-tr { top: 6%; right: 6%; font-size: 3rem; }
-.tree-bl { bottom: 24%; left: 1%; font-size: 3.2rem; z-index: 26; }
-.tree-br { bottom: 24%; right: 0.5%; font-size: 3.2rem; z-index: 26; }
+.tree-bl { bottom: 6%; left: 5%; font-size: 3.2rem; z-index: 26; }
+.tree-br { bottom: 6%; right: 6%; font-size: 3.2rem; z-index: 26; }
 .tree-mid { top: 48%; left: 2%; font-size: 2.8rem; }
+.tree-mid-r { top: 44%; right: 3%; font-size: 3rem; }
 .flowers-l { top: 42%; left: 14%; font-size: 1.6rem; }
-.flowers-r { top: 76%; right: 12%; font-size: 1.6rem; }
+.flowers-r { top: 86%; right: 12%; font-size: 1.6rem; }
+.flowers-c { top: 50%; left: 46%; font-size: 1.5rem; }
 .fence-l { top: 48%; left: 22%; font-size: 1.5rem; }
 .fence-r { top: 70%; right: 26%; font-size: 1.5rem; }
 
@@ -7327,6 +7329,9 @@ body[data-theme] {
 .iso-building-structure {
   position: absolute;
   z-index: 15;
+  /* Solo lo que ocupa el dibujo: una regla vieja (width: 40%) dejaba una caja invisible
+     de cientos de px que tapaba a los vecinos y el toque abría el edificio equivocado */
+  width: max-content;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -8959,4 +8964,216 @@ body.huerta-game-mode .farm-scene-wrapper {
   font-weight: 700;
   text-align: center;
   line-height: 1.2;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ANIMALES DE CUERPO ENTERO (vaca y gallina en SVG que caminan y pastan)
+   No se apagan con "menos movimiento" del sistema (Windows lo activa con el
+   ahorro de energía y congelaba el juego); se ocultan con el interruptor
+   "Animales Ambientales" de Preferencias de la Huerta.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* Sin z-index propio: cada animal se ordena con los edificios según su altura en el campo */
+.farm-animals-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.farm-animal {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 20;
+}
+
+.farm-animal-flip {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.25s ease;
+}
+.farm-animal-flip.facing-left { transform: scaleX(-1); }
+
+.farm-animal .animal-svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+}
+
+.farm-animal-shadow {
+  width: 70%;
+  height: 9px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 70%);
+}
+.farm-animal-chicken .farm-animal-shadow { height: 6px; margin-top: -5px; }
+
+/* Partes que se mueven: giran desde la cadera / el cuello */
+.farm-animal .leg,
+.farm-animal .cow-head,
+.farm-animal .chicken-head,
+.farm-animal .cow-tail,
+.farm-animal .chicken-wing {
+  transform-box: fill-box;
+}
+.farm-animal .leg { transform-origin: 50% 0%; }
+.farm-animal .cow-head { transform-origin: 10% 30%; }
+.farm-animal .chicken-head { transform-origin: 20% 90%; }
+.farm-animal .cow-tail { transform-origin: 80% 0%; animation: cowTail 2.4s ease-in-out infinite; }
+
+/* Caminando: patas en diagonal alternadas y el cuerpo sube y baja con cada paso */
+.farm-animal-cow.is-walking .leg-a { animation: legSwingA 0.7s ease-in-out infinite; }
+.farm-animal-cow.is-walking .leg-b { animation: legSwingB 0.7s ease-in-out infinite; }
+.farm-animal-cow.is-walking .anim-body { animation: bodyBobCow 0.35s ease-in-out infinite alternate; }
+.farm-animal-cow.is-walking .cow-head { animation: cowHeadWalk 0.7s ease-in-out infinite; }
+
+.farm-animal-chicken.is-walking .leg-a { animation: legSwingA 0.32s ease-in-out infinite; }
+.farm-animal-chicken.is-walking .leg-b { animation: legSwingB 0.32s ease-in-out infinite; }
+.farm-animal-chicken.is-walking .anim-body { animation: bodyBobHen 0.16s ease-in-out infinite alternate; }
+.farm-animal-chicken.is-walking .chicken-head { animation: henHeadWalk 0.32s ease-in-out infinite; }
+
+/* Quietos: la vaca baja la cabeza a comer pasto y la gallina picotea */
+.farm-animal-cow.is-grazing .cow-head { animation: cowGraze 3.2s ease-in-out infinite; }
+.farm-animal-chicken.is-grazing .chicken-head { animation: henPeck 1.6s ease-in-out infinite; }
+.farm-animal-chicken.is-grazing .chicken-wing { animation: henWing 3s ease-in-out infinite; }
+
+@keyframes legSwingA {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-18deg); }
+}
+@keyframes legSwingB {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+@keyframes bodyBobCow {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.5px); }
+}
+@keyframes bodyBobHen {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+@keyframes cowHeadWalk {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes henHeadWalk {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(2.5px); }
+}
+@keyframes cowGraze {
+  0%, 15% { transform: rotate(0deg); }
+  30%, 75% { transform: rotate(38deg) translateY(4px); }
+  82% { transform: rotate(32deg) translateY(3px); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes henPeck {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(55deg) translateY(3px); }
+  58% { transform: rotate(10deg); }
+  66% { transform: rotate(55deg) translateY(3px); }
+  74% { transform: rotate(0deg); }
+}
+@keyframes henWing {
+  0%, 85%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(-14deg); }
+}
+@keyframes cowTail {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(16deg); }
+}
+
+/* El granjero y los animales nunca deben "robar" el toque de una cama o un edificio */
+.iso-farmer-avatar,
+.flying-butterfly,
+.iso-decor { pointer-events: none; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CONTEO DE PLANTAS
+   ══════════════════════════════════════════════════════════════════════════ */
+.bed-plant-count {
+  position: absolute;
+  left: -6px;
+  top: -9px;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #1b5e20;
+  border: 1.5px solid #a5d6a7;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+.bed-menu-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(46, 125, 50, 0.25);
+  border: 1px solid rgba(165, 214, 167, 0.4);
+  font-size: 0.74rem;
+  color: #e8f5e9;
+}
+
+.bed-menu-count-btn {
+  border: 1.5px solid #a5d6a7;
+  background: #2e7d32;
+  color: #fff;
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.bed-menu-stepper-label small {
+  color: #a5d6a7;
+  font-weight: 600;
+}
+
+.crop-plant-count-label {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #c8e6c9;
+  text-shadow: 0 1px 2px #000;
+}
+
+.bed-action-btn.btn-action-count {
+  background: linear-gradient(180deg, #43a047, #1b5e20);
+  color: #fff;
+  border-color: #a5d6a7;
+}
+
+/* Siembra desde el mapa: después de elegir la semilla, cuántas plantas */
+.planting-count-bar {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(46, 125, 50, 0.22);
+  border-bottom: 1.5px solid #43a047;
+}
+
+.planting-count-seed {
+  font-size: 0.85rem;
+  color: #ffd464;
+}
+
+.seed-option-card.is-chosen {
+  border-color: #ffd54f !important;
+  box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.6), 0 6px 16px rgba(0,0,0,0.5);
 }

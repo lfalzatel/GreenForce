@@ -594,7 +594,9 @@ export async function createCrop({ cropTypeId, plotId, quantity, notes, photo = 
     status: "creciendo",
     plantedByUid: user.uid,
     plantedByName: user.displayName || user.email || "Usuario Green Force",
+    // quantity = plantas vivas hoy (se corrige con el conteo); initialQuantity = las que se sembraron
     quantity: quantity ? Number(quantity) : 1,
+    initialQuantity: quantity ? Number(quantity) : 1,
     photo: photo || null,
     notes: notes || null,
     lastWateredAt: null,
@@ -767,6 +769,21 @@ export async function logCosecha(cropId, { quantity, unit = "unidades", isFinalH
   });
 
   return { plotUnlocked, unlockedPlotName };
+}
+
+// Conteo de plantas: cuántas hay hoy en el bancal (las sembradas quedan en initialQuantity)
+// Cultivos sembrados antes del conteo no tienen initialQuantity: se guarda con el valor anterior (missingInitial)
+export async function updateCropPlantCount(cropId, count, user, { missingInitial = null } = {}) {
+  const n = Math.max(0, Math.round(Number(count) || 0));
+  await updateDoc(doc(db, "crops", cropId), {
+    ...(missingInitial != null ? { initialQuantity: Number(missingInitial) } : {}),
+    quantity: n,
+    plantCountUpdatedAt: serverTimestamp(),
+    plantCountUpdatedByUid: user ? user.uid : null,
+    plantCountUpdatedByName: user ? (user.displayName || user.email || "Usuario Green Force") : null,
+    updatedAt: serverTimestamp()
+  });
+  return n;
 }
 
 export async function logIncidencia(cropId, { type = "otro", description = "", photo = null, user }) {
