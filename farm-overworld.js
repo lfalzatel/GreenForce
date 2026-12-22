@@ -26,7 +26,8 @@ import {
   updateCropPlantCount,
   logDeadPlants,
   DEAD_PLANT_CAUSES
-} from "./huerta-service.js?v=69";
+} from "./huerta-service.js?v=72";
+import { openLibraryBook } from "./library-book.js?v=72";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -46,10 +47,11 @@ const BRIDGE = { x: 1000, y: 1050 };
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 1.5;
 
-// Coordenadas predeterminadas de los 4 edificios (huertas arriba del río, compostera y mercado abajo)
+// Coordenadas predeterminadas de los edificios (huertas y biblioteca arriba del río, compostera y mercado abajo)
 const DEFAULT_BUILDING_LAYOUT = {
   colegio: { x: 260, y: 170 },
   individual: { x: 1240, y: 170 },
+  biblioteca: { x: 790, y: 240 },
   locked_compost: { x: 330, y: 1200 },
   locked_market: { x: 1300, y: 1200 }
 };
@@ -255,7 +257,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('colegio')}
             <div class="iso-building-sprite school-sprite">
-              <img src="assets/images/farm/building_school.webp?v=69" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
+              <img src="assets/images/farm/building_school.webp?v=72" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
             </div>
             <div class="building-title-plaque">🌾 Huerta Escolar • Entrar</div>
 
@@ -272,7 +274,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('individual')}
             <div class="iso-building-sprite ranch-sprite">
-              <img src="assets/images/farm/building_house.webp?v=69" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
+              <img src="assets/images/farm/building_house.webp?v=72" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
             </div>
             <div class="building-title-plaque">👩‍🌾 Mi Parcela • Entrar</div>
 
@@ -288,7 +290,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> COMPOSTERA
             </div>
             <div class="iso-building-sprite compost-sprite">
-              <img src="assets/images/farm/building_compost.webp?v=69" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              <img src="assets/images/farm/building_compost.webp?v=72" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
           </div>
@@ -301,9 +303,18 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> MERCADO VERDE
             </div>
             <div class="iso-building-sprite market-sprite">
-              <img src="assets/images/farm/building_market.webp?v=69" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              <img src="assets/images/farm/building_market.webp?v=72" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
+          </div>
+
+          <!-- EDIFICIO 5: BIBLIOTECA VERDE (abierta para todos: fichas de plantas, abonos, aliados y remedios) -->
+          <div class="iso-building-structure library-building" id="building_biblioteca"
+               style="left: ${currentLayout.biblioteca.x}px; top: ${currentLayout.biblioteca.y}px;"
+               data-zone="biblioteca">
+            <div class="building-map-pin library-pin">📚 BIBLIOTECA</div>
+            <div class="iso-building-sprite library-sprite">${getLibrarySVG()}</div>
+            <div class="building-title-plaque library-plaque">📖 Biblioteca verde • Entrar</div>
           </div>
 
         </div>
@@ -532,7 +543,7 @@ window.openFarmBuildingModal = function(zone) {
               <span class="visual-bed-status-pill" style="color: #ffd54f;">Desbloqueada</span>
             </div>
             <div class="planter-box-container">
-              <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+              <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
               <div class="empty-bed-action-zone">
                 <span style="font-size: 2.2rem;">🪴</span>
                 <button class="btn-open-planting-accordion" onclick="window.quickActivatePracticePlot(${i})">
@@ -565,7 +576,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a0aec0;">🔒 Bloqueado</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
+          <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2rem;">🔒</span>
             <small style="color: #e2e8f0; text-align: center; padding: 0 10px;">Cosecha el bancal anterior para desbloquearlo</small>
@@ -598,7 +609,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill">${statusText} • Sem. ${Math.min(stageInfo.week, stageInfo.totalWeeks)}/${stageInfo.totalWeeks}</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="crop-growth-avatar">
             <span class="crop-big-emoji">${stageIcon}</span>
             <span class="crop-variety-label">${crop.cropTypeName}</span>
@@ -637,7 +648,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a5d6a7;">Tierra Fértil</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">🪴</span>
             <button class="btn-open-planting-accordion" onclick="window.openPlantingAccordion('${plot.id}', '${plot.name || `Bancal #${index + 1}`}')">
@@ -942,6 +953,52 @@ window.focusBuildingOnMap = function(zone) {
 // ══════════════════════════════════════════════════════════════════════════
 //  PUENTE Y ANIMALES DEL CAMPO
 // ══════════════════════════════════════════════════════════════════════════
+
+// Biblioteca verde: casita de ladrillo con techo rojo, ventanas, puerta y un libro grande al frente
+function getLibrarySVG() {
+  const bricks = [];
+  for (let row = 0; row < 7; row++) {
+    const y = 78 + row * 9;
+    for (let col = -1; col < 9; col++) {
+      const x = 22 + col * 18 + (row % 2 ? 9 : 0);
+      bricks.push(`<rect x="${x}" y="${y}" width="16" height="7" rx="1.5" fill="${(row + col) % 3 ? '#c0603f' : '#b3532f'}"/>`);
+    }
+  }
+  return `
+    <svg class="library-svg" viewBox="0 0 180 160" width="175" height="155" aria-label="Biblioteca verde">
+      <defs><clipPath id="libWallClip"><rect x="22" y="76" width="136" height="66"/></clipPath></defs>
+      <ellipse cx="90" cy="146" rx="80" ry="10" fill="rgba(0,0,0,0.28)"/>
+      <rect x="22" y="76" width="136" height="66" fill="#a94a2c"/>
+      <g clip-path="url(#libWallClip)">${bricks.join('')}</g>
+      <rect x="22" y="76" width="136" height="66" fill="none" stroke="#6d2a16" stroke-width="2"/>
+      <!-- Techo rojo -->
+      <path d="M 12 80 L 90 30 L 168 80 Z" fill="#d32f2f" stroke="#8e1b1b" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 30 70 L 90 38 L 150 70" fill="none" stroke="#ef5350" stroke-width="3" opacity="0.7"/>
+      <circle cx="90" cy="58" r="9" fill="#fff8e1" stroke="#8e1b1b" stroke-width="2"/>
+      <text x="90" y="62" text-anchor="middle" font-size="11">📗</text>
+      <!-- Ventanas -->
+      <rect x="34" y="88" width="24" height="22" rx="3" fill="#b3e5fc" stroke="#fff3e0" stroke-width="3"/>
+      <line x1="46" y1="88" x2="46" y2="110" stroke="#fff3e0" stroke-width="2"/>
+      <rect x="122" y="88" width="24" height="22" rx="3" fill="#b3e5fc" stroke="#fff3e0" stroke-width="3"/>
+      <line x1="134" y1="88" x2="134" y2="110" stroke="#fff3e0" stroke-width="2"/>
+      <!-- Puerta -->
+      <path d="M 76 142 L 76 104 Q 90 92 104 104 L 104 142 Z" fill="#5d4037" stroke="#3e2723" stroke-width="2"/>
+      <circle cx="99" cy="124" r="2" fill="#ffd54f"/>
+      <!-- Libro grande abierto al frente -->
+      <g transform="translate(118 120)">
+        <path d="M 0 22 L 2 6 Q 14 0 26 6 L 26 24 Q 14 18 0 22 Z" fill="#fffde7" stroke="#6d4c41" stroke-width="2"/>
+        <path d="M 52 22 L 50 6 Q 38 0 26 6 L 26 24 Q 38 18 52 22 Z" fill="#fffde7" stroke="#6d4c41" stroke-width="2"/>
+        <path d="M -2 24 Q 13 19 26 26 Q 39 19 54 24 L 54 28 Q 39 23 26 30 Q 13 23 -2 28 Z" fill="#2e7d32"/>
+        <line x1="7" y1="11" x2="20" y2="9" stroke="#a1887f" stroke-width="1.5"/>
+        <line x1="7" y1="15" x2="20" y2="13" stroke="#a1887f" stroke-width="1.5"/>
+        <line x1="32" y1="9" x2="45" y2="11" stroke="#a1887f" stroke-width="1.5"/>
+        <line x1="32" y1="13" x2="45" y2="15" stroke="#a1887f" stroke-width="1.5"/>
+      </g>
+      <!-- Matas a los lados -->
+      <circle cx="20" cy="138" r="10" fill="#43a047"/><circle cx="30" cy="141" r="8" fill="#66bb6a"/>
+      <circle cx="160" cy="140" r="8" fill="#43a047"/>
+    </svg>`;
+}
 
 // Puente que ATRAVIESA el río (de la orilla de arriba a la de abajo): tablas atravesadas y barandas a los lados
 function getBridgeSVG() {
@@ -1751,6 +1808,14 @@ window.cancelMapLayout = function() {
 function updateFarmPaths() {
   const layer = document.getElementById("farmPathsLayer");
   if (!layer) return;
+  // Si el mapa se armó oculto (se entra por la Huerta 3D), los edificios aún no miden nada:
+  // se espera a que la Granja 2.5D se vea para trazar los senderos
+  const anyBuilding = document.querySelector('.iso-building-structure');
+  if (!anyBuilding || anyBuilding.offsetWidth === 0) {
+    clearTimeout(farmPathsRetry);
+    farmPathsRetry = setTimeout(() => { if (layer.isConnected) updateFarmPaths(); }, 600);
+    return;
+  }
   const paths = [...document.querySelectorAll('.iso-building-structure')].map(el => {
     const sprite = el.querySelector('.iso-building-sprite');
     const fx = el.offsetLeft + (sprite ? sprite.offsetLeft + sprite.offsetWidth / 2 : el.offsetWidth / 2);
@@ -1767,6 +1832,7 @@ function updateFarmPaths() {
 }
 
 let farmPathsFrame = 0;
+let farmPathsRetry = null;
 function scheduleFarmPathsUpdate() {
   if (farmPathsFrame) return;
   farmPathsFrame = requestAnimationFrame(() => { farmPathsFrame = 0; updateFarmPaths(); });
@@ -1803,6 +1869,13 @@ window.onBuildingClick = function(zone) {
       farmer.style.top = `${bTop + 80}px`;
       farmer.style.left = `${bLeft + 30}px`;
     }
+  }
+
+  // La biblioteca abre su libro (no necesita sesión: son fichas para leer)
+  if (zone === 'biblioteca') {
+    playBuildingEnterSound();
+    openLibraryBook();
+    return;
   }
 
   // Si es un edificio activo (Colegio o Mi Huerta), ABRIR EL DIÁLOGO DEL EDIFICIO SOBRE EL MAPA
@@ -2354,6 +2427,7 @@ function initFarmerWorkerAI() {
   const route = [
     { at: () => nearBuilding('colegio', 0.75), text: "🌱 Cuidando los bancales de la Escuela..." },
     { at: () => nearBuilding('individual', 0.75), text: "🌻 Revisando Mi Parcela..." },
+    { at: () => nearBuilding('biblioteca', 0.8), text: "📚 Leyendo sobre abonos en la biblioteca..." },
     { at: () => ({ x: BRIDGE.x - 20, y: BRIDGE.y - 150 }), text: "🌉 Cruzando el puente..." },
     { at: () => ({ x: BRIDGE.x - 20, y: BRIDGE.y + 110 }), text: "🚶 Del otro lado del río..." },
     { at: () => nearBuilding('locked_market', 0.6), text: "🧺 Mirando el Mercado Verde..." },
