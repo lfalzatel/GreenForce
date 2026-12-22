@@ -9291,3 +9291,98 @@ body.huerta-game-mode .farm-scene-wrapper {
   border-color: #ffd54f !important;
   box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.6), 0 6px 16px rgba(0,0,0,0.5);
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   BIBLIOTECA VERDE EN LA GRANJA 2.5D (library-book.js)
+   ══════════════════════════════════════════════════════════════════════════ */
+.library-pin {
+  background: #2e7d32;
+  color: #fff;
+  border: 2px solid #a5d6a7;
+}
+.building-title-plaque.library-plaque {
+  background: #6d4c41;
+  border-color: #ffcc80;
+}
+.library-sprite {
+  width: 165px;
+  height: 165px;
+}
+
+.gf-book-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(10, 20, 10, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 70px 10px 96px;
+}
+.gf-book {
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  height: 100%;
+  background: #fffaf0;
+  color: #3e2723;
+  border-radius: 18px;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font: 400 0.88rem Poppins, system-ui, sans-serif;
+  border: 3px solid #8d6e63;
+  animation: gfBookIn 0.2s ease-out;
+}
+@keyframes gfBookIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+.gf-book-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 6px; background: #efe3cf; }
+.gf-book-head strong { font-size: 1.02rem; color: #4e342e; }
+.gf-book-close { border: none; background: #fff; border-radius: 999px; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; color: #4e342e; }
+.gf-book-tabs { display: flex; gap: 4px; padding: 6px 8px; background: #efe3cf; overflow-x: auto; }
+.gf-book-tab { border: none; border-radius: 999px; padding: 6px 10px; background: #fff; color: #5d4037; cursor: pointer; font: 700 0.78rem Poppins, system-ui, sans-serif; white-space: nowrap; }
+.gf-book-tab.active { background: #6d4c41; color: #fff; }
+.gf-book-body { flex: 1; overflow-y: auto; padding: 12px 14px 18px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.gf-book-body h4 { margin: 14px 0 6px; color: #2e7d32; font-size: 0.95rem; }
+.gf-book-body h4:first-child { margin-top: 0; }
+.gf-book-body p { margin: 0 0 8px; line-height: 1.45; }
+.gf-book-body ul { margin: 0 0 6px; padding-left: 18px; line-height: 1.45; }
+.gf-book-plant-title { font-size: 1.15rem !important; }
+.gf-book-plant-title small { color: #8d6e63; font-weight: 500; font-style: italic; }
+.gf-book-plant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.gf-book-plant-card { border: 2px solid #d7ccc8; background: #fff; border-radius: 14px; padding: 10px 6px; cursor: pointer; text-align: center; font: 700 0.82rem Poppins, system-ui, sans-serif; color: #4e342e; }
+.gf-book-plant-card span { display: block; font-size: 1.9rem; }
+.gf-book-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 4px; }
+.gf-book-fact { background: #fff; border-radius: 12px; padding: 6px 8px; border: 1px solid #e0d6c8; line-height: 1.3; }
+.gf-book-fact b { display: block; font-size: 0.72rem; color: #8d6e63; font-weight: 600; }
+.gf-book-chips { display: flex; flex-direction: column; gap: 6px; }
+.gf-book-chip-row { background: #fff; border-radius: 12px; padding: 6px 10px; border-left: 4px solid #66bb6a; line-height: 1.35; }
+.gf-book-chip-row.bad { border-left-color: #e57373; }
+.gf-book-card { background: #fff; border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e0d6c8; line-height: 1.4; }
+.gf-book-card strong { color: #4e342e; }
+.gf-book-back { border: none; background: #efe3cf; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: 700 0.8rem Poppins, system-ui, sans-serif; color: #5d4037; margin-bottom: 8px; }
+.gf-book-stages { display: flex; flex-wrap: wrap; gap: 4px; }
+.gf-book-stage { background: #e8f5e9; border-radius: 999px; padding: 3px 9px; font-size: 0.76rem; }
+.gf-book-note { background: #fff8e1; border-radius: 12px; padding: 8px 10px; border: 1px dashed #ffb300; line-height: 1.4; }
+/* Bitácora de la biblioteca: quién regó, abonó o cosechó y cuándo */
+.gf-log-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.gf-log-chip { border: 2px solid #d7ccc8; background: #fff; border-radius: 999px; padding: 5px 10px; cursor: pointer; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; }
+.gf-log-chip.active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.gf-log-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.gf-log-select { width: 100%; min-width: 0; border: 2px solid #d7ccc8; border-radius: 10px; padding: 6px 8px; background: #fff; color: #4e342e; font: 600 0.8rem Poppins, system-ui, sans-serif; }
+.gf-log-summary { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.gf-log-person { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; border: 2px solid #c8e6c9; background: #f1f8e9; border-radius: 12px; padding: 6px 10px; cursor: pointer; font: 500 0.72rem Poppins, system-ui, sans-serif; color: #33691e; text-align: left; }
+.gf-log-person b { font-size: 0.8rem; color: #1b5e20; }
+.gf-log-person.active { background: #2e7d32; border-color: #2e7d32; color: #e8f5e9; }
+.gf-log-person.active b { color: #fff; }
+.gf-log-list { margin-top: 6px; }
+.gf-log-day { position: sticky; top: -12px; z-index: 1; margin: 10px 0 4px; padding: 4px 8px; background: #efe3cf; border-radius: 8px; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; }
+.gf-log-row { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1px solid #e0d6c8; border-radius: 12px; padding: 7px 10px; margin-bottom: 5px; line-height: 1.35; font-size: 0.84rem; }
+.gf-log-icon { font-size: 1.2rem; line-height: 1.2; }
+.gf-log-main { flex: 1; min-width: 0; }
+.gf-log-main small { color: #8d6e63; }
+.gf-log-who { color: #2e7d32; font-weight: 600; font-size: 0.8rem; }
+.gf-log-note { color: #6d4c41; font-size: 0.78rem; margin-top: 2px; }
+.gf-log-time { flex: 0 0 auto; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; background: #fff8e1; border-radius: 999px; padding: 2px 8px; }
+.bed-menu-log-btn { display: block; width: 100%; margin-top: 8px; border: none; border-radius: 10px; padding: 7px 8px; background: #6d4c41; color: #fff; cursor: pointer; font: 700 0.76rem Poppins, system-ui, sans-serif; }
+.bed-menu-log-btn:hover { background: #5d4037; }

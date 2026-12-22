@@ -12,7 +12,7 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=69";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=72";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 const MODEL_FILES = ["dirt", "fence", "smallplant", "lettuce", "carrot", "tomato", "berries", "radish"];
@@ -730,7 +730,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=69`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=72`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1391,7 +1391,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
     if (!libData) {
       book.innerHTML = '<div class="h3d-book-body"><p>📖 Abriendo el libro…</p></div>';
       try {
-        libData = await import("./library-data.js?v=71");
+        libData = await import("./library-data.js?v=72");
       } catch (err) {
         book.innerHTML = '<div class="h3d-book-body"><p>📶 No se pudo abrir el libro. Revisa tu conexión.</p></div>';
         return;

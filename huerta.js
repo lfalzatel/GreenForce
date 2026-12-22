@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=69";
+import { auth, db } from "./firebase-config.js?v=72";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -27,11 +27,11 @@ import {
   getCropStageInfo,
   getGardenBeds,
   DEFAULT_CROP_TYPES
-} from "./huerta-service.js?v=69";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=69";
-import { renderFarmGame } from "./farm-game.js?v=69";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=69";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=69";
+} from "./huerta-service.js?v=72";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=72";
+import { renderFarmGame } from "./farm-game.js?v=72";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=72";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=72";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
@@ -740,6 +740,14 @@ async function run3DPlant(cropTypeId, plotId, quantity) {
   }
 }
 
+// La Biblioteca verde de la Granja 2.5D (library-book.js) usa el mismo catálogo
+window.getHuertaCatalog = () => build3DCatalog();
+// La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
+window.getHuertaGardenCrops = () => {
+  const src = gardenSource || {};
+  return { crops: [...(src.schoolCrops || []), ...(src.personalCrops || [])], user: currentUser || null };
+};
+
 // Catálogo de semillas para la 3D (siembra y biblioteca): datos reales de cropTypes
 function build3DCatalog() {
   // Sin sesión Firebase no entrega el catálogo: la biblioteca usa el que trae la app
@@ -836,7 +844,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=72");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=73");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
