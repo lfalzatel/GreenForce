@@ -797,16 +797,14 @@ export async function mountHuerta3D(container, state, opts = {}) {
         <span class="gf-chip gf-stats" hidden><span title="Experiencia">⭐ <b data-xp>0</b> XP</span><span title="Monedas verdes">🪙 <b data-coins>0</b></span></span>
       </div>
       <div class="gf-hud-row">
-        <span class="gf-tools" role="group" aria-label="Opciones">
-          <button class="gf-tool" data-quiz="1" title="Pon a prueba tus conocimientos">🧠</button>
-          <button class="gf-tool" data-view="clasica" title="Vista clásica">📋</button>
-        </span>
         <span class="gf-chip gf-place" hidden><span class="h3d-place-icon">🌍</span><span class="h3d-place-label">La granja</span></span>
       </div>
     </div>
     <div class="gf-view-switch" role="group" aria-label="Cambiar versión">
       <button class="gf-view-btn" data-view="juego" title="Granja 2D">2D</button>
       <button class="gf-view-btn active" data-view="3d" title="Huerta 3D (Beta)">3D</button>
+      <button class="gf-view-btn" data-quiz="1" title="Pon a prueba tus conocimientos">🧠</button>
+      <button class="gf-view-btn" data-view="clasica" title="Vista clásica">📋</button>
     </div>
   `;
   root.appendChild(hud);

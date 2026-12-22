@@ -150,9 +150,7 @@ export function renderOverworldMap(container, {
             ${gameHudPlayerChip(user)}
             <span class="gf-chip gf-stats"><span title="Experiencia">⭐ <b id="hudXpValue">${user ? (user.farmXp || 0) : 0}</b> XP</span><span title="Monedas verdes">🪙 <b id="hudCoinsValue">${user ? (user.farmCoins || 0) : 0}</b></span></span>
           </div>
-          <div class="gf-tools" role="group" aria-label="Opciones">
-            <button class="gf-tool" onclick="window.openGreenQuiz && window.openGreenQuiz()" title="Pon a prueba tus conocimientos">🧠</button>
-            <button class="gf-tool" onclick="window.switchHuertaViewMode('clasica')" title="Vista clásica">📋</button>
+          <div class="gf-tools" role="group" aria-label="Opciones del mapa">
             <button class="gf-tool" id="btnToggleEditMode" onclick="window.toggleMapEditMode()" title="Mover / Reubicar Edificios">🏗️</button>
             <button class="gf-tool" onclick="document.getElementById('huertaSettingsModal')?.classList.add('active')" title="Sonido y animaciones">⚙️</button>
           </div>
@@ -160,6 +158,8 @@ export function renderOverworldMap(container, {
         <div class="gf-view-switch" role="group" aria-label="Cambiar versión">
           <button class="gf-view-btn active" title="Granja 2D">2D</button>
           <button class="gf-view-btn" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)">3D</button>
+          <button class="gf-view-btn" onclick="window.openGreenQuiz && window.openGreenQuiz()" title="Pon a prueba tus conocimientos">🧠</button>
+          <button class="gf-view-btn" onclick="window.switchHuertaViewMode('clasica')" title="Vista clásica">📋</button>
         </div>
       </div>
 
