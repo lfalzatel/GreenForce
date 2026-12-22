@@ -34,6 +34,12 @@ const DOOR_REACH = 1.6;
 // Los interiores se construyen lejos del mundo, para que nunca se vean desde afuera
 const INTERIOR_ORIGIN = new THREE.Vector3(400, 0, 0);
 const INTERIOR = { w: 10, d: 8, h: 3.4 };
+const LIBRARY_ORIGIN = new THREE.Vector3(400, 0, 100);
+const LIBRARY_ROOM = { w: 9, d: 7, h: 3.4 };
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 const COLORS = {
   sky: 0xbfe6ff,
@@ -108,6 +114,44 @@ function injectStyles() {
     .h3d-toast { position: absolute; left: 50%; top: auto; bottom: calc(var(--game-bottom-safe, 16px) + 104px); transform: translateX(-50%); z-index: 4;
       background: rgba(20, 40, 20, 0.85); color: #fff; border-radius: 14px; padding: 8px 14px; font: 600 0.85rem Poppins, system-ui, sans-serif;
       white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+    .h3d-seeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; max-height: 38vh; overflow-y: auto; }
+    .h3d-seed { border: 2px solid #c8e6c9; background: #f1f8e9; border-radius: 12px; padding: 6px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 1px; font: 700 0.72rem Poppins, system-ui, sans-serif; color: #33691e; }
+    .h3d-seed .h3d-seed-icon { font-size: 1.5rem; line-height: 1.1; }
+    .h3d-seed small { font-weight: 500; color: #689f38; }
+    .h3d-seed.chosen { border-color: #2e7d32; background: #dcedc8; }
+    .h3d-book { position: absolute; z-index: 3; left: 10px; right: 10px; margin: 0 auto; max-width: 640px;
+      top: calc(var(--game-top-safe, 10px) + 50px); bottom: calc(var(--game-bottom-safe, 16px) + 100px);
+      background: #fffaf0; color: #3e2723; border-radius: 18px; box-shadow: 0 12px 34px rgba(0,0,0,0.35);
+      display: none; flex-direction: column; overflow: hidden; font: 400 0.88rem Poppins, system-ui, sans-serif;
+      border: 3px solid #8d6e63; animation: h3dPanelIn 0.2s ease-out; }
+    .h3d-book-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 6px; background: #efe3cf; }
+    .h3d-book-head strong { font-size: 1.02rem; color: #4e342e; }
+    .h3d-book-tabs { display: flex; gap: 4px; padding: 6px 8px; background: #efe3cf; overflow-x: auto; }
+    .h3d-book-tab { border: none; border-radius: 999px; padding: 6px 10px; background: #fff; color: #5d4037; cursor: pointer;
+      font: 700 0.78rem Poppins, system-ui, sans-serif; white-space: nowrap; }
+    .h3d-book-tab.active { background: #6d4c41; color: #fff; }
+    .h3d-book-body { flex: 1; overflow-y: auto; padding: 12px 14px 18px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    .h3d-book-body h4 { margin: 14px 0 6px; color: #2e7d32; font-size: 0.95rem; }
+    .h3d-book-body h4:first-child { margin-top: 0; }
+    .h3d-book-body p { margin: 0 0 8px; line-height: 1.45; }
+    .h3d-book-body ul { margin: 0 0 6px; padding-left: 18px; line-height: 1.45; }
+    .h3d-plant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+    .h3d-plant-card { border: 2px solid #d7ccc8; background: #fff; border-radius: 14px; padding: 10px 6px; cursor: pointer; text-align: center;
+      font: 700 0.82rem Poppins, system-ui, sans-serif; color: #4e342e; }
+    .h3d-plant-card span { display: block; font-size: 1.9rem; }
+    .h3d-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 4px; }
+    .h3d-fact { background: #fff; border-radius: 12px; padding: 6px 8px; border: 1px solid #e0d6c8; line-height: 1.3; }
+    .h3d-fact b { display: block; font-size: 0.72rem; color: #8d6e63; font-weight: 600; }
+    .h3d-chips { display: flex; flex-direction: column; gap: 6px; }
+    .h3d-chip-row { background: #fff; border-radius: 12px; padding: 6px 10px; border-left: 4px solid #66bb6a; line-height: 1.35; }
+    .h3d-chip-row.bad { border-left-color: #e57373; }
+    .h3d-card-row { background: #fff; border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e0d6c8; line-height: 1.4; }
+    .h3d-card-row strong { color: #4e342e; }
+    .h3d-back { border: none; background: #efe3cf; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: 700 0.8rem Poppins, system-ui, sans-serif; color: #5d4037; margin-bottom: 8px; }
+    .h3d-stages { display: flex; flex-wrap: wrap; gap: 4px; }
+    .h3d-stage { background: #e8f5e9; border-radius: 999px; padding: 3px 9px; font-size: 0.76rem; }
+    .h3d-note { background: #fff8e1; border-radius: 12px; padding: 8px 10px; border: 1px dashed #ffb300; line-height: 1.4; }
     .h3d-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       z-index: 3; padding: 20px; background: rgba(191, 230, 255, 0.55); }
     .h3d-card { background: #fff; color: #263238; border-radius: 18px; padding: 20px 22px; max-width: 340px; text-align: center;
@@ -395,6 +439,83 @@ function makeMarket() {
   return g;
 }
 
+// Biblioteca: casita de ladrillo con techo rojo, ventanas y un libro gigante en el frente
+function makeLibrary(w, d, h) {
+  const g = new THREE.Group();
+  const wallH = h * 0.6;
+  const walls = box(w, wallH, d, 0xc77b5a);
+  walls.position.y = wallH / 2;
+  g.add(walls);
+  const base = box(w + 0.2, 0.25, d + 0.2, 0x8d6e63);
+  base.position.y = 0.12;
+  g.add(base);
+  const roofRise = h - wallH;
+  const slope = Math.hypot(d / 2 + 0.3, roofRise);
+  const angle = Math.atan2(roofRise, d / 2 + 0.3);
+  for (const sz of [-1, 1]) {
+    const roof = box(w + 0.5, 0.14, slope + 0.1, 0x9c3d2e);
+    roof.position.set(0, wallH + roofRise / 2, sz * (d / 4 + 0.08));
+    roof.rotation.x = sz * angle;
+    g.add(roof);
+  }
+  const door = box(1.1, 1.8, 0.12, COLORS.woodDark);
+  door.position.set(0, 0.9 + 0.1, d / 2 + 0.03);
+  g.add(door);
+  for (const sx of [-1, 1]) {
+    const win = box(0.9, 0.8, 0.08, 0xbfe6ff);
+    win.position.set(sx * w * 0.3, wallH * 0.6, d / 2 + 0.03);
+    g.add(win);
+    const frame = box(1.02, 0.1, 0.12, 0xffffff);
+    frame.position.set(sx * w * 0.3, wallH * 0.6 - 0.45, d / 2 + 0.05);
+    g.add(frame);
+  }
+  // Libro abierto gigante sobre la puerta
+  const bookL = box(0.7, 0.08, 0.5, 0xfffde7);
+  bookL.position.set(-0.36, wallH + 0.15, d / 2 + 0.2);
+  bookL.rotation.z = 0.25;
+  g.add(bookL);
+  const bookR = bookL.clone();
+  bookR.position.x = 0.36;
+  bookR.rotation.z = -0.25;
+  g.add(bookR);
+  const spine = box(0.08, 0.1, 0.52, 0x2e7d32);
+  spine.position.set(0, wallH + 0.08, d / 2 + 0.2);
+  g.add(spine);
+  return g;
+}
+
+function makeBookshelf(width = 2.2, height = 2.4) {
+  const g = new THREE.Group();
+  const frame = box(width, height, 0.45, COLORS.woodDark);
+  frame.position.y = height / 2;
+  g.add(frame);
+  const back = box(width - 0.12, height - 0.12, 0.05, 0xa1887f);
+  back.position.set(0, height / 2, 0.2);
+  g.add(back);
+  const colors = [0xe53935, 0x1e88e5, 0x43a047, 0xfdd835, 0x8e24aa, 0xfb8c00, 0x00897b, 0x6d4c41];
+  const shelves = 4;
+  for (let s = 0; s < shelves; s++) {
+    const y = 0.12 + s * (height - 0.2) / shelves;
+    const plank = box(width - 0.1, 0.05, 0.42, COLORS.wood);
+    plank.position.set(0, y, 0.25);
+    g.add(plank);
+    let x = -width / 2 + 0.12;
+    let i = s * 3;
+    while (x < width / 2 - 0.2) {
+      const bw = 0.07 + ((i * 7) % 5) * 0.015;
+      const bh = 0.32 + ((i * 3) % 4) * 0.04;
+      const b = box(bw, bh, 0.3, colors[i % colors.length]);
+      b.castShadow = false;
+      b.position.set(x + bw / 2, y + bh / 2 + 0.03, 0.27);
+      if (i % 11 === 5) b.rotation.z = 0.25;
+      g.add(b);
+      x += bw + 0.012;
+      i++;
+    }
+  }
+  return g;
+}
+
 function makeTree(scale = 1) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.2, 6), lambert(COLORS.woodDark));
@@ -656,13 +777,15 @@ export async function mountHuerta3D(container, state, opts = {}) {
     { id: "colegio", kind: "vivero", icon: "🏫", name: "Vivero del colegio", x: -7, z: -6, w: 9, d: 7, h: 3.6 },
     { id: "individual", kind: "vivero", icon: "🙋", name: "Mi vivero", x: 7, z: -6, w: 7, d: 6, h: 3.2 },
     { id: "compost", kind: "locked", icon: "🍂", name: "Compostera", x: -10, z: 6, w: 4, d: 1.6, h: 1.2, lockedText: "🔒 Se abre en el nivel 5" },
-    { id: "market", kind: "locked", icon: "🧺", name: "Mercado verde", x: 10, z: 6, w: 3.4, d: 1.8, h: 2.6, lockedText: "🔒 Se abre en el nivel 10" }
+    { id: "market", kind: "locked", icon: "🧺", name: "Mercado verde", x: 10, z: 6, w: 3.4, d: 1.8, h: 2.6, lockedText: "🔒 Se abre en el nivel 10" },
+    { id: "biblioteca", kind: "biblioteca", icon: "📚", name: "Biblioteca verde", x: 0, z: -12.3, w: 5.4, d: 3.6, h: 3.6 }
   ];
   const tapTargets = []; // mallas invisibles para saber qué edificio se tocó
 
   BUILDINGS.forEach((b) => {
     let mesh;
     if (b.kind === "vivero") mesh = makeGreenhouse(b.w, b.d, b.h, { accent: b.id === "individual" ? 0x1e88e5 : 0x2e7d32 });
+    else if (b.kind === "biblioteca") mesh = makeLibrary(b.w, b.d, b.h);
     else if (b.id === "compost") mesh = makeCompost();
     else mesh = makeMarket();
     mesh.position.set(b.x, 0, b.z);
@@ -729,7 +852,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
 
   // Árboles dentro y fuera de la cerca (lejos de edificios y caminos)
   const treeSpots = [
-    [-13, -13, 1.1], [-2.5, -12.5, 0.9], [13, -12, 1.2], [-13.5, 1, 1], [13.5, 0, 0.95],
+    [-13, -13, 1.1], [-5, -13.8, 0.9], [13, -12, 1.2], [-13.5, 1, 1], [13.5, 0, 0.95],
     [-4, 9.5, 0.8], [5, 10.5, 0.9], [-13, 13, 1], [13, 13.5, 1.1],
     [-22, -8, 1.6], [21, -14, 1.8], [-20, 12, 1.5], [24, 6, 1.7], [-6, -22, 1.6], [8, -21, 1.9], [-15, 22, 1.4], [16, 21, 1.5]
   ];
@@ -773,10 +896,19 @@ export async function mountHuerta3D(container, state, opts = {}) {
   player.position.copy(SPAWN);
   player.rotation.y = Math.PI;
   scene.add(player);
-  const nameTag = makeLabel(`👩‍🌾 ${currentState.playerName || "Tú"}`, null, { width: 1.5 });
-  nameTag.position.set(0, 2.2, 0);
-  nameTag.scale.multiplyScalar(0.8);
-  player.add(nameTag);
+  let nameTag = null;
+  let shownName = null;
+  // El nombre puede llegar después (cuando carga la sesión): se rehace el letrero
+  function setNameTag(name) {
+    if (name === shownName) return;
+    shownName = name;
+    if (nameTag) { player.remove(nameTag); nameTag.material.map?.dispose(); nameTag.material.dispose(); }
+    nameTag = makeLabel(`👩‍🌾 ${name}`, null, { width: 1.5 });
+    nameTag.position.set(0, 2.2, 0);
+    nameTag.scale.multiplyScalar(0.8);
+    player.add(nameTag);
+  }
+  setNameTag(currentState.playerName || "Tú");
 
   let walkTarget = null;     // Vector3 a donde camina
   let walkGoal = null;       // edificio al que va (para ofrecer "Entrar" al llegar)
@@ -833,6 +965,84 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const inDoor = box(1.3, 2.1, 0.12, COLORS.wood);
   inDoor.position.set(-INTERIOR.w / 2 + 1.1, 1.05, INTERIOR.d / 2);
   interior.add(inDoor);
+
+  const libraryRoom = new THREE.Group();
+  libraryRoom.position.copy(LIBRARY_ORIGIN);
+  libraryRoom.visible = false;
+  scene.add(libraryRoom);
+  const libTargets = [];
+  {
+    const L = LIBRARY_ROOM;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(L.w, L.d), lambert(0xa1765a));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    libraryRoom.add(floor);
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(1.6, 28), lambert(0x2e7d32));
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(0, 0.01, 0.6);
+    libraryRoom.add(rug);
+    const backWall = box(L.w, L.h, 0.15, 0xf3e5c5);
+    backWall.position.set(0, L.h / 2, -L.d / 2);
+    libraryRoom.add(backWall);
+    for (const sx of [-1, 1]) {
+      const side = box(0.15, L.h, L.d, 0xead7b0);
+      side.position.set(sx * L.w / 2, L.h / 2, 0);
+      libraryRoom.add(side);
+    }
+    // Estantes llenos de libros (tocarlos abre el libro)
+    [[-2.7, -L.d / 2 + 0.3, 0], [0, -L.d / 2 + 0.3, 0], [2.7, -L.d / 2 + 0.3, 0], [-L.w / 2 + 0.3, -0.6, Math.PI / 2], [L.w / 2 - 0.3, -0.6, -Math.PI / 2]]
+      .forEach(([x, z, ry]) => {
+        const sh = makeBookshelf(2.3, 2.5);
+        sh.position.set(x, 0, z);
+        sh.rotation.y = ry;
+        libraryRoom.add(sh);
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.5, 0.8), new THREE.MeshBasicMaterial({ visible: false }));
+        hit.userData.ownGeometry = true;
+        hit.position.set(x, 1.25, z);
+        hit.rotation.y = ry;
+        libraryRoom.add(hit);
+        libTargets.push(hit);
+      });
+    // Mesa de lectura con el libro abierto, una lámpara y un globo terráqueo
+    const table = box(2, 0.1, 1, COLORS.wood);
+    table.position.set(0, 0.78, 0.6);
+    libraryRoom.add(table);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const leg = box(0.08, 0.78, 0.08, COLORS.woodDark);
+      leg.position.set(sx * 0.9, 0.39, 0.6 + sz * 0.42);
+      libraryRoom.add(leg);
+    }
+    const pageL = box(0.5, 0.04, 0.36, 0xfffde7);
+    pageL.position.set(-0.26, 0.86, 0.6);
+    pageL.rotation.z = 0.12;
+    libraryRoom.add(pageL);
+    const pageR = pageL.clone();
+    pageR.position.x = 0.26;
+    pageR.rotation.z = -0.12;
+    libraryRoom.add(pageR);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), lambert(0x42a5f5));
+    globe.position.set(0.75, 1.1, 0.5);
+    libraryRoom.add(globe);
+    const globeLand = new THREE.Mesh(new THREE.SphereGeometry(0.205, 8, 6), lambert(0x66bb6a, { wireframe: true }));
+    globeLand.position.copy(globe.position);
+    libraryRoom.add(globeLand);
+    animated.push({ obj: globeLand, kind: "spin" });
+    const stand = box(0.06, 0.22, 0.06, COLORS.woodDark);
+    stand.position.set(0.75, 0.95, 0.5);
+    libraryRoom.add(stand);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.35, 12), lambert(0xd84315));
+    pot.position.set(-L.w / 2 + 0.6, 0.17, L.d / 2 - 1.2);
+    libraryRoom.add(pot);
+    const ficus = instance(protos.smallplant, 0.7);
+    ficus.position.set(pot.position.x, 0.33, pot.position.z);
+    libraryRoom.add(ficus);
+    const tableHit = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 1), new THREE.MeshBasicMaterial({ visible: false }));
+    tableHit.userData.ownGeometry = true;
+    tableHit.position.set(0, 0.45, 0.6);
+    libraryRoom.add(tableHit);
+    libTargets.push(tableHit);
+  }
+  const libraryPlayerSpot = new THREE.Vector3(-1.4, 0, LIBRARY_ROOM.d / 2 - 1.2).add(LIBRARY_ORIGIN);
 
   const bedsGroup = new THREE.Group();
   bedsGroup.position.z = -0.4;
@@ -1025,6 +1235,75 @@ export async function mountHuerta3D(container, state, opts = {}) {
     }));
   }
 
+  // Panel de siembra: elegir semilla y cuántas plantas
+  function renderPlantPanel(bed) {
+    selectedBed = bed.index;
+    const p = bedWorldPos(bed.index).sub(INTERIOR_ORIGIN);
+    selectRing.position.set(p.x, 0.04, p.z);
+    selectRing.visible = true;
+    const seeds = currentState.catalog || [];
+    bedPanel.innerHTML = `
+      <div class="h3d-panel-head">
+        <span class="h3d-panel-title">🌱 Sembrar en la cama ${bed.index + 1}</span>
+        <button class="h3d-panel-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="h3d-panel-sub">${escapeHtml(bed.plotName || "Cama libre")} · elige la semilla</div>
+      ${seeds.length ? `<div class="h3d-seeds">${seeds.map((s) => `
+        <button class="h3d-seed" data-seed="${escapeHtml(s.id)}"><span class="h3d-seed-icon">${escapeHtml(s.icon)}</span>${escapeHtml(s.name)}
+          <small>🧺 ~${Math.round(s.daysToHarvest / 7)} sem · 💧 c/${s.wateringIntervalDays}d</small></button>`).join("")}</div>`
+        : "<p>Cargando semillas… vuelve a tocar la cama en un momento.</p>"}`;
+    bedPanel.style.display = "block";
+    bedPanel.querySelector(".h3d-panel-close").addEventListener("click", closeBedPanel);
+    bedPanel.querySelectorAll(".h3d-seed").forEach((btn) => btn.addEventListener("click", () => {
+      const seed = seeds.find((s) => s.id === btn.dataset.seed);
+      if (seed) showSowStepper(bed, seed);
+    }));
+  }
+
+  function showSowStepper(bed, seed) {
+    let qty = Math.max(1, seed.lastSown || 4);
+    bedPanel.querySelectorAll(".h3d-seed").forEach((b) => b.classList.toggle("chosen", b.dataset.seed === seed.id));
+    bedPanel.querySelector(".h3d-stepper")?.remove();
+    const step = document.createElement("div");
+    step.className = "h3d-stepper";
+    step.style.marginTop = "10px";
+    step.innerHTML = `<span class="h3d-stepper-label">${escapeHtml(seed.icon)} ${escapeHtml(seed.name)}: ¿cuántas plantas vas a sembrar?</span>
+      <button class="h3d-step" data-step="-1">−</button><strong class="h3d-qty">${qty}</strong>
+      <button class="h3d-step" data-step="1">+</button>
+      <button class="h3d-harvest-go" style="background:#43a047;color:#fff">🌱 Sembrar</button>`;
+    bedPanel.appendChild(step);
+    step.querySelectorAll(".h3d-step").forEach((s) => s.addEventListener("click", () => {
+      qty = Math.max(1, Math.min(9999, qty + Number(s.dataset.step)));
+      step.querySelector(".h3d-qty").textContent = qty;
+    }));
+    step.querySelector(".h3d-harvest-go").addEventListener("click", () => doPlant(bed, seed, qty));
+  }
+
+  async function doPlant(bed, seed, qty) {
+    if (actionRunning) return;
+    if (!opts.onPlant) { showToast("La siembra no está disponible"); return; }
+    if (!bed.plotId) { showToast("Esta cama aún no está lista para sembrar"); return; }
+    actionRunning = true;
+    bedPanel.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    playBedFx(bed.index, "siembra", seed.icon);
+    let res;
+    try {
+      res = await opts.onPlant(seed.id, bed.plotId, qty);
+    } catch (err) {
+      res = { ok: false, message: "⚠️ " + err.message };
+    }
+    actionRunning = false;
+    if (disposed) return;
+    if (res && res.ok) {
+      spawnFloatText(bed.index, `${seed.icon} ${qty} × ${seed.name} · +${res.xp} XP`);
+      showToast(`🌱 ¡Sembraste ${seed.name}! Quedó registrado`);
+      closeBedPanel();
+    } else {
+      showToast((res && res.message) || "No se pudo sembrar");
+      bedPanel.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+    }
+  }
+
   function showHarvestStepper(bed) {
     let qty = Math.max(1, parseInt(bed.crop.quantity, 10) || 1);
     const actions = bedPanel.querySelector(".h3d-panel-actions");
@@ -1044,12 +1323,12 @@ export async function mountHuerta3D(container, state, opts = {}) {
   function onBedTapped(index) {
     const bed = currentBeds.find((x) => x.index === index);
     if (!bed) return;
-    if (!bed.crop) {
+    if (!bed.crop && bed.isLocked) {
       closeBedPanel();
-      showToast(bed.isLocked ? "🔒 Esta cama está bloqueada" : "🌱 Cama libre: siembra desde la Granja 2.5D");
+      showToast("🔒 Esta cama está bloqueada: cosecha para desbloquear más");
       return;
     }
-    renderBedPanel(bed);
+    if (bed.crop) renderBedPanel(bed); else renderPlantPanel(bed);
     // El personaje camina por el pasillo hasta el frente de la cama
     const front = bedWorldPos(index, BED_D / 2 + 0.35);
     const aisleZ = bedWorldPos(COLS, BED_D / 2 + 0.45).z; // pasillo delante de la fila de adelante
@@ -1083,12 +1362,122 @@ export async function mountHuerta3D(container, state, opts = {}) {
     }
   }
 
+  // ── Libro de la biblioteca: fichas de plantas, abonos, aliados y remedios ──
+  const book = document.createElement("div");
+  book.className = "h3d-book";
+  root.appendChild(book);
+  let libData = null;
+  let bookTab = "plantas";
+  let bookPlant = null;
+
+  function closeBook() {
+    book.style.display = "none";
+    if (insideId === "biblioteca") showHint("📖 Toca un estante o la mesa para abrir el libro", 4000);
+  }
+
+  async function openBook() {
+    book.style.display = "flex";
+    if (!libData) {
+      book.innerHTML = '<div class="h3d-book-body"><p>📖 Abriendo el libro…</p></div>';
+      try {
+        libData = await import("./library-data.js?v=69");
+      } catch (err) {
+        book.innerHTML = '<div class="h3d-book-body"><p>📶 No se pudo abrir el libro. Revisa tu conexión.</p></div>';
+        return;
+      }
+    }
+    if (disposed) return;
+    renderBook();
+  }
+
+  function seedName(id) {
+    const s = (currentState.catalog || []).find((c) => c.id === id);
+    return s ? `${s.icon} ${s.name}` : id;
+  }
+
+  function neighborRow(n, bad) {
+    const label = n.id ? seedName(n.id) : `${n.icon || "🌱"} ${n.nombre}`;
+    return `<div class="h3d-chip-row ${bad ? "bad" : ""}"><strong>${escapeHtml(label)}</strong>: ${escapeHtml(n.por)}</div>`;
+  }
+
+  function methodLabel(s) {
+    if (s.method === "trasplante") return `Semillero de ${s.seedbedDays || "unos"} días y luego trasplante`;
+    if (s.method === "directa") return "Siembra directa en la cama";
+    return s.method ? escapeHtml(s.method) : "—";
+  }
+
+  function plantSheet(s) {
+    const g = (libData.PLANT_GUIDE || {})[s.id];
+    const range = (a) => Array.isArray(a) && a.length === 2 ? `${a[0]} a ${a[1]}` : null;
+    const facts = [
+      ["🌱 Cómo se siembra", methodLabel(s)],
+      ["⏳ Germina en", range(s.germinationDays) ? `${range(s.germinationDays)} días` : "—"],
+      ["🧺 Cosecha", `~${s.daysToHarvest} días${range(s.harvestRangeDays) ? ` (${range(s.harvestRangeDays)})` : ""}`],
+      ["☀️ Luz", escapeHtml(s.sunlight || "—")],
+      ["💧 Riego", `cada ${s.wateringIntervalDays} días`],
+      ["🍃 Abono", `cada ${s.fertilizingIntervalDays} días`]
+    ];
+    let html = `<button class="h3d-back">← Todas las plantas</button>
+      <h4 style="font-size:1.15rem">${escapeHtml(s.icon)} ${escapeHtml(s.name)} <small style="color:#8d6e63;font-weight:500;font-style:italic">${escapeHtml(s.scientificName)}</small></h4>
+      <h4>⏱️ Tiempos</h4>
+      <div class="h3d-facts">${facts.map(([k, v]) => `<div class="h3d-fact"><b>${k}</b>${v}</div>`).join("")}</div>`;
+    if (s.stages && s.stages.length) {
+      html += `<h4>📈 Etapas</h4><div class="h3d-stages">${s.stages.map((st) => `<span class="h3d-stage">${escapeHtml(st.icon || "")} ${escapeHtml(st.name)} · hasta el día ${st.untilDay}</span>`).join("")}</div>`;
+    }
+    if (g) {
+      html += `<h4>🧪 Mejor abono</h4><ul>${g.abono.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>`;
+      html += `<h4>🤝 Buenas vecinas (siémbralas juntas)</h4><div class="h3d-chips">${g.buenas.map((n) => neighborRow(n, false)).join("")}</div>`;
+      html += `<h4>🚫 Malas vecinas (sepáralas)</h4><div class="h3d-chips">${g.malas.map((n) => neighborRow(n, true)).join("")}</div>`;
+      html += `<h4>🐛 Plagas y cómo controlarlas</h4>${g.plagas.map((p) => `<div class="h3d-card-row"><strong>${p.icon} ${escapeHtml(p.nombre)}</strong><br>${escapeHtml(p.control)}</div>`).join("")}`;
+      if (g.dato) html += `<h4>💡 Dato</h4><div class="h3d-note">${escapeHtml(g.dato)}</div>`;
+    } else {
+      html += `<h4>📖 Ficha</h4><p>Pronto agregaremos su abono, vecinas y plagas.</p>`;
+    }
+    if (s.notes) html += `<h4>📝 En nuestra huerta</h4><p>${escapeHtml(s.notes)}</p>`;
+    return html;
+  }
+
+  function renderBook() {
+    const tabs = [["plantas", "🌱 Plantas"], ["abonos", "🧪 Abonos"], ["aliados", "🐞 Animales aliados"], ["remedios", "🛡️ Plagas y remedios"]];
+    let body = "";
+    if (bookTab === "plantas") {
+      const s = bookPlant && (currentState.catalog || []).find((c) => c.id === bookPlant);
+      if (s) body = plantSheet(s);
+      else {
+        const list = currentState.catalog || [];
+        body = `<p>Toca una planta para ver cuándo se cosecha, su mejor abono, con cuáles sembrarla y cómo cuidarla de las plagas.</p>
+          <div class="h3d-plant-grid">${list.map((c) => `<button class="h3d-plant-card" data-plant="${escapeHtml(c.id)}"><span>${escapeHtml(c.icon)}</span>${escapeHtml(c.name)}</button>`).join("")}</div>`;
+        if (!list.length) body += "<p>Cargando el catálogo de plantas…</p>";
+      }
+    } else if (bookTab === "abonos") {
+      body = `<p>Abonos naturales que podemos hacer en el colegio. Una planta bien alimentada resiste mejor las plagas.</p>
+        ${libData.FERTILIZERS.map((a) => `<div class="h3d-card-row"><strong>${a.icon} ${escapeHtml(a.nombre)}</strong><br>${escapeHtml(a.que)}<br><b>Cuándo:</b> ${escapeHtml(a.cuando)}<br><b>Sirve para:</b> ${escapeHtml(a.sirve)}</div>`).join("")}`;
+    } else if (bookTab === "aliados") {
+      body = `<p>Estos animales controlan las plagas gratis: es el <b>control biológico</b>. Si usamos venenos, también los matamos a ellos.</p>
+        ${libData.ALLIES.map((a) => `<div class="h3d-card-row"><strong>${a.icon} ${escapeHtml(a.nombre)}</strong><br>${escapeHtml(a.come)}<br><b>Cómo atraerlo:</b> ${escapeHtml(a.atraer)}</div>`).join("")}`;
+    } else {
+      body = `<h4>⚠️ Reglas de oro</h4><ul>${libData.REMEDY_RULES.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        <h4>🧴 Remedios caseros y naturales</h4>
+        ${libData.REMEDIES.map((a) => `<div class="h3d-card-row"><strong>${a.icon} ${escapeHtml(a.nombre)}</strong><br><b>Contra:</b> ${escapeHtml(a.contra)}<br>${escapeHtml(a.como)}</div>`).join("")}`;
+    }
+    book.innerHTML = `
+      <div class="h3d-book-head"><strong>📚 Biblioteca verde</strong><button class="h3d-panel-close" aria-label="Cerrar el libro">✕</button></div>
+      <div class="h3d-book-tabs">${tabs.map(([id, label]) => `<button class="h3d-book-tab ${bookTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`).join("")}</div>
+      <div class="h3d-book-body">${body}</div>`;
+    book.querySelector(".h3d-panel-close").addEventListener("click", closeBook);
+    book.querySelectorAll(".h3d-book-tab").forEach((b) => b.addEventListener("click", () => { bookTab = b.dataset.tab; bookPlant = null; renderBook(); }));
+    book.querySelectorAll(".h3d-plant-card").forEach((b) => b.addEventListener("click", () => { bookPlant = b.dataset.plant; renderBook(); }));
+    book.querySelector(".h3d-back")?.addEventListener("click", () => { bookPlant = null; renderBook(); });
+    // El libro se lee con scroll: que el dedo no gire la cámara de fondo
+    book.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
   const fx = [];
   const dropGeo = new THREE.SphereGeometry(0.035, 6, 4);
   function playBedFx(index, action, icon) {
     const p = bedWorldPos(index).sub(INTERIOR_ORIGIN);
-    const color = action === "riego" ? 0x4fc3f7 : action === "fertilizacion" ? 0x6d4c41 : 0xffd54f;
+    const color = action === "riego" ? 0x4fc3f7 : action === "fertilizacion" ? 0x6d4c41 : action === "siembra" ? 0x8bc34a : 0xffd54f;
     const count = action === "cosecha" ? 0 : 46;
     for (let i = 0; i < count; i++) {
       const m = new THREE.Mesh(dropGeo, lambert(color));
@@ -1160,10 +1549,10 @@ export async function mountHuerta3D(container, state, opts = {}) {
     const portrait = root.clientWidth < root.clientHeight;
     camera.position.copy(controls.target).add(portrait ? new THREE.Vector3(0, 10, 11) : new THREE.Vector3(0, 6.5, 8.5));
   }
-  function placeCameraInside() {
+  function placeCameraInside(origin = INTERIOR_ORIGIN) {
     controls.minDistance = 3.5;
     controls.maxDistance = 9.5;
-    controls.target.copy(INTERIOR_ORIGIN).add(new THREE.Vector3(0, 0.3, -0.4));
+    controls.target.copy(origin).add(new THREE.Vector3(0, 0.3, -0.4));
     const portrait = root.clientWidth < root.clientHeight;
     const dist = portrait ? 9 : 7;
     camera.position.copy(controls.target).add(new THREE.Vector3(0, dist * 0.75, dist * 0.7));
@@ -1196,6 +1585,8 @@ export async function mountHuerta3D(container, state, opts = {}) {
     } else if (b.id === "individual" && !(currentState.personal && currentState.personal.available)) {
       actionBtn.textContent = (currentState.personal && currentState.personal.lockedText) || "🔒 Inicia sesión para entrar";
       actionBtn.classList.add("locked");
+    } else if (b.kind === "biblioteca") {
+      actionBtn.textContent = "📚 Entrar a la biblioteca";
     } else {
       actionBtn.textContent = b.id === "individual" ? "🚪 Entrar a mi vivero" : "🚪 Entrar al vivero del colegio";
     }
@@ -1205,6 +1596,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   actionBtn.addEventListener("click", () => {
     if (insideId) { exitVivero(); return; }
     const b = nearBuilding;
+    if (b && b.kind === "biblioteca") { enterLibrary(b); return; }
     if (!b || b.kind !== "vivero") return;
     if (b.id === "individual" && !(currentState.personal && currentState.personal.available)) return;
     enterVivero(b);
@@ -1228,9 +1620,28 @@ export async function mountHuerta3D(container, state, opts = {}) {
     showHint("👆 Toca una cama para regar, abonar o cosechar", 6000);
   }
 
+  function enterLibrary(b) {
+    insideId = "biblioteca";
+    world.visible = false;
+    clouds.visible = false;
+    libraryRoom.visible = true;
+    walkTarget = null;
+    walkQueue = [];
+    marker.visible = false;
+    player.position.copy(libraryPlayerSpot);
+    player.rotation.y = Math.PI * 0.85;
+    setPlace(b.icon, b.name);
+    placeCameraInside(LIBRARY_ORIGIN);
+    scene.fog.near = 40; scene.fog.far = 90;
+    updateActionButton();
+    openBook();
+  }
+
   function exitVivero() {
     const b = BUILDINGS.find((x) => x.id === insideId);
     insideId = null;
+    libraryRoom.visible = false;
+    closeBook();
     closeBedPanel();
     fx.splice(0).forEach((e) => { if (e.kind !== "shake" && e.obj.parent) e.obj.parent.remove(e.obj); });
     disposeSprites(bedsGroup);
@@ -1266,6 +1677,10 @@ export async function mountHuerta3D(container, state, opts = {}) {
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    if (insideId === "biblioteca") {
+      if (raycaster.intersectObjects(libTargets, false)[0]) openBook();
+      return;
+    }
     if (insideId) {
       const hitBed = raycaster.intersectObjects(bedTargets, false)[0];
       if (hitBed) onBedTapped(hitBed.object.userData.bedIndex);
@@ -1454,8 +1869,9 @@ export async function mountHuerta3D(container, state, opts = {}) {
       sun.position.copy(player.position).add(SUN_OFFSET);
       sun.target.position.copy(player.position);
     } else {
-      sun.position.copy(INTERIOR_ORIGIN).add(SUN_OFFSET);
-      sun.target.position.copy(INTERIOR_ORIGIN);
+      const roomOrigin = insideId === "biblioteca" ? LIBRARY_ORIGIN : INTERIOR_ORIGIN;
+      sun.position.copy(roomOrigin).add(SUN_OFFSET);
+      sun.target.position.copy(roomOrigin);
     }
     controls.update(dt);
 
@@ -1463,6 +1879,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
     if (marker.visible) marker.material.opacity = 0.55 + Math.sin(t * 6) * 0.3;
     for (const a of animated) {
       if (a.kind === "tree") a.obj.rotation.z = Math.sin(t * 0.8 + a.phase) * 0.02;
+      else if (a.kind === "spin" && libraryRoom.visible) a.obj.rotation.y += dt * 0.6;
     }
     for (const a of bedAnimated) {
       if (a.kind === "sway") a.obj.rotation.z = Math.sin(t * 1.6 + a.phase) * 0.05;
@@ -1495,7 +1912,8 @@ export async function mountHuerta3D(container, state, opts = {}) {
     update(s) {
       if (disposed || !s) return;
       currentState = s;
-      if (insideId) {
+      setNameTag(s.playerName || "Tú");
+      if (insideId && insideId !== "biblioteca") {
         const data = viveroData(insideId);
         buildBeds(data ? data.beds : []);
       }

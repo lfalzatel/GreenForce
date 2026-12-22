@@ -25,7 +25,8 @@ import {
   createPracticePlot,
   assignIndividualRealPlot,
   getCropStageInfo,
-  getGardenBeds
+  getGardenBeds,
+  DEFAULT_CROP_TYPES
 } from "./huerta-service.js?v=67";
 import { uploadOrCompressPhoto } from "./image-utils.js?v=65";
 import { renderFarmGame } from "./farm-game.js?v=67";
@@ -718,13 +719,48 @@ async function run3DBedAction(action, cropId, quantity = 1) {
   }
 }
 
+// Sembrar desde la Huerta 3D: mismo createCrop y premio que la Granja 2.5D
+async function run3DPlant(cropTypeId, plotId, quantity) {
+  if (!currentUser) {
+    playActionBlocked3D();
+    return { ok: false, message: "🔒 Inicia sesión para sembrar." };
+  }
+  const qty = Math.max(1, Math.round(Number(quantity) || 1));
+  try {
+    playFertilizing3D();
+    await createCrop({ cropTypeId, plotId, quantity: qty, notes: "Sembrado desde la Huerta 3D", user: currentUser });
+    try { localStorage.setItem(`hh_last_sown_count_${cropTypeId}`, String(qty)); } catch (e) {}
+    await awardUserGamification(currentUser.uid, 20, 10);
+    setTimeout(loadHuertaData, 1000);
+    return { ok: true, xp: 20, coins: 10 };
+  } catch (err) {
+    console.error("Error al sembrar desde la Huerta 3D:", err);
+    playActionBlocked3D();
+    return { ok: false, message: "⚠️ No se pudo sembrar: " + err.message };
+  }
+}
+
+// Catálogo de semillas para la 3D (siembra y biblioteca): datos reales de cropTypes
+function build3DCatalog() {
+  // Sin sesión Firebase no entrega el catálogo: la biblioteca usa el que trae la app
+  const types = (cropTypesList && cropTypesList.length) ? cropTypesList : DEFAULT_CROP_TYPES;
+  return types.map((t) => ({
+    id: t.id, name: t.name, icon: t.icon || "🌱", scientificName: t.scientificName || "",
+    method: t.method || "", seedbedDays: t.seedbedDays || 0, germinationDays: t.germinationDays || null,
+    daysToHarvest: t.daysToHarvest || 60, harvestRangeDays: t.harvestRangeDays || null,
+    wateringIntervalDays: t.wateringIntervalDays || 2, fertilizingIntervalDays: t.fertilizingIntervalDays || 21,
+    sunlight: t.sunlight || "", stages: t.stages || [], notes: t.notes || "",
+    lastSown: Number(localStorage.getItem(`hh_last_sown_count_${t.id}`)) || 4
+  }));
+}
+
 // Estado de las 6 camas de un vivero (colegio o personal), listo para dibujar en 3D
 function build3DBeds(crops, plots) {
   const nowMs = Date.now();
   const dueLimit = nowMs + 43200000; // mismo margen de 12 h que usa la Granja 2.5D
 
   const beds = getGardenBeds(crops, plots).map((bed) => {
-    if (!bed.crop) return { index: bed.index, isLocked: bed.isLocked, crop: null };
+    if (!bed.crop) return { index: bed.index, isLocked: bed.isLocked, crop: null, plotId: bed.plot ? bed.plot.id : null, plotName: bed.plot ? bed.plot.name : null };
     const crop = bed.crop;
     const cropType = cropTypesList.find(t => t.id === crop.cropTypeId) || null;
     const info = getCropStageInfo(crop, cropType, nowMs);
@@ -763,6 +799,7 @@ function build3DState() {
   const name = currentUser ? (currentUser.displayName || "").split(" ")[0] : "";
   return {
     playerName: name || "Tú",
+    catalog: build3DCatalog(),
     school: { label: "Vivero del colegio", beds: build3DBeds(src.schoolCrops || [], src.schoolPlots || []) },
     personal: {
       label: "Mi vivero",
@@ -799,13 +836,14 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=67");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=69");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
       onFallback: () => switchViewTab("juego"),
       onSwitchView: (view) => switchViewTab(view),
-      onBedAction: run3DBedAction
+      onBedAction: run3DBedAction,
+      onPlant: run3DPlant
     });
     if (abort.signal.aborted) {
       if (controller) controller.dispose();
