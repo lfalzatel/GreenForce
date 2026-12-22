@@ -5,7 +5,7 @@
 
 import { auth, db } from "./firebase-config.js?v=72";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import { doc, getDoc, updateDoc, arrayUnion, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
   seedHuertaIfNeeded,
   getCropTypes,
@@ -743,7 +743,35 @@ async function run3DPlant(cropTypeId, plotId, quantity) {
 // La Biblioteca verde de la Granja 2.5D (library-book.js) usa el mismo catálogo
 window.getHuertaCatalog = () => build3DCatalog();
 // Pon a prueba tus conocimientos: botón 🧠 en las tres vistas y en la Biblioteca verde
-window.openGreenQuiz = () => import("./quiz.js?v=74").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
+// El quiz guarda en la cuenta (users/{uid}) qué preguntas ya se acertaron y da los puntos:
+//  quizDone: las que ya no vuelven a salir (se vacía con "Empezar de nuevo")
+//  quizRewarded: las que ya dieron XP (nunca se vacía: cada pregunta paga una sola vez)
+window.greenQuizAccount = {
+  async load() {
+    if (!currentUser) return null;
+    const snap = await getDoc(doc(db, "users", currentUser.uid));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    return { uid: currentUser.uid, done: d.quizDone || [], rewarded: d.quizRewarded || [] };
+  },
+  async correct(id, xp) {
+    if (!currentUser) return;
+    const data = { quizDone: arrayUnion(id), updatedAt: serverTimestamp() };
+    if (xp > 0) { data.quizRewarded = arrayUnion(id); data.farmXp = increment(xp); }
+    await updateDoc(doc(db, "users", currentUser.uid), data);
+  },
+  async setDone(ids) {
+    if (!currentUser) return;
+    await updateDoc(doc(db, "users", currentUser.uid), { quizDone: ids, updatedAt: serverTimestamp() });
+  },
+  async bonus(coins) {
+    if (!currentUser || !(coins > 0)) return;
+    await updateDoc(doc(db, "users", currentUser.uid), { farmCoins: increment(coins), updatedAt: serverTimestamp() });
+  },
+  // Al cerrar el quiz con puntos ganados se recarga la huerta para que el HUD muestre el XP nuevo
+  refresh() { loadHuertaData(); }
+};
+window.openGreenQuiz = () => import("./quiz.js?v=75").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#quizBtn")) window.openGreenQuiz(); });
 // La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
 window.getHuertaGardenCrops = () => {
@@ -847,7 +875,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=74");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=75");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,

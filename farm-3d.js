@@ -12,9 +12,10 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=72";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=75";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
+// Animales: animal_cow, animal_hen, animal_chick, animal_cat, animal_pigeon (se cargan aparte, sin bloquear)
 const MODEL_FILES = ["dirt", "fence", "smallplant", "lettuce", "carrot", "tomato", "berries", "radish"];
 
 // Disposición de las 6 camas dentro de un vivero: 3 columnas × 2 filas
@@ -1079,7 +1080,9 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const species = {
     cow: { make: () => makeCow(), speed: 0.55, step: 4, home: [-8, 11, 6], pause: [3, 8] },
     chicken: { make: (i) => makeChicken(i === 0), speed: 0.9, step: 11, home: [-8, 4, 5], pause: [1, 3] },
-    cat: { make: (i) => makeCat(i === 0 ? 0xff9800 : 0x616161), speed: 0.8, step: 7, home: [3, 3, 11], pause: [2, 7] }
+    cat: { make: (i) => makeCat(i === 0 ? 0xff9800 : 0x616161), speed: 0.8, step: 7, home: [3, 3, 11], pause: [2, 7] },
+    chick: { speed: 0.7, step: 3, home: [-8, 4, 5], pause: [1, 3] },
+    pigeon: { speed: 0.5, step: 4, home: [0, 1.5, 4], pause: [1, 4] }
   };
   const herd = lowEnd ? { cow: 2, chicken: 4, cat: 1 } : { cow: 3, chicken: 6, cat: 2 };
   Object.entries(herd).forEach(([kind, n]) => {
@@ -1115,6 +1118,79 @@ export async function mountHuerta3D(container, state, opts = {}) {
       flies.push({ obj: fl, cx: b.x, cz: b.z, y: (id === "compost" ? 1.2 : 2.2) + Math.random() * 0.6, r: 0.6 + Math.random() * 0.9, seed: Math.random() * 100, speed: 1.6 + Math.random() * 1.4 });
     }
   });
+
+  // ── Animales con modelo animado (Quaternius, CC0; ver CREDITOS.txt) ──
+  // Se cargan después de abrir la granja: mientras llegan se ven los de figuras simples,
+  // y si no cargan (sin conexión) esos se quedan.
+  const ANIMAL_MODELS = {
+    cow: { file: "animal_cow", height: 1.6, walk: "Walk", idle: ["Idle", "Eating", "Eating"] },
+    chicken: { file: "animal_hen", height: 0.62, walk: "Run", idle: ["Idle", "Idle_Peck", "Idle_Peck"] },
+    chick: { file: "animal_chick", height: 0.32, walk: "Run", idle: ["Idle", "Idle_Peck"] },
+    cat: { file: "animal_cat", height: 0.55, walk: "Walk", idle: ["Idle", "Idle_Eating"] },
+    pigeon: { file: "animal_pigeon", height: 0.38, walk: "Walk", idle: ["Idle", "Idle", "Jump"] }
+  };
+  const animalProtos = {};
+  function modelAnimal(kind) {
+    const p = animalProtos[kind];
+    const inner = THREE.cloneSkinned(p.scene);
+    inner.scale.setScalar(p.scale);
+    inner.position.y = -p.minY * p.scale;
+    const g = new THREE.Group();
+    g.add(inner);
+    const mixer = new THREE.AnimationMixer(inner);
+    const actions = {};
+    p.clips.forEach((clip) => { actions[clip.name] = mixer.clipAction(clip); });
+    g.userData = { model: true, mixer, actions, current: null };
+    return g;
+  }
+  function playAction(obj, name) {
+    const ud = obj.userData;
+    if (ud.current === name || !ud.actions[name]) return;
+    const next = ud.actions[name];
+    next.reset();
+    next.time = Math.random() * next.getClip().duration; // que no se muevan todos iguales
+    next.fadeIn(0.25).play();
+    if (ud.current && ud.actions[ud.current]) ud.actions[ud.current].fadeOut(0.25);
+    ud.current = name;
+  }
+  (async () => {
+    try {
+      await Promise.all(Object.entries(ANIMAL_MODELS).map(async ([kind, m]) => {
+        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=75`);
+        toLambert(gltf.scene);
+        const bb = new THREE.Box3().setFromObject(gltf.scene);
+        const h = bb.max.y - bb.min.y;
+        animalProtos[kind] = { scene: gltf.scene, clips: gltf.animations, scale: m.height / (h || 1), minY: bb.min.y };
+      }));
+    } catch (err) {
+      console.warn("[Huerta 3D] Los animales se quedan con figuras simples:", err);
+      return;
+    }
+    if (disposed) return;
+    // Cambiar los de figuras simples por los modelos
+    critters.forEach((c) => {
+      const g = modelAnimal(c.kind);
+      g.position.copy(c.obj.position);
+      g.rotation.y = c.obj.rotation.y;
+      world.remove(c.obj);
+      c.obj.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+      world.add(g);
+      c.obj = g;
+    });
+    // Pollitos junto a las gallinas y palomas cerca de la plazoleta
+    const extra = lowEnd ? { chick: 2, pigeon: 2 } : { chick: 4, pigeon: 4 };
+    Object.entries(extra).forEach(([kind, n]) => {
+      const sp = species[kind];
+      for (let i = 0; i < n; i++) {
+        const start = randomSpot(sp.home[0], sp.home[1], sp.home[2]) || new THREE.Vector3(sp.home[0], 0, sp.home[1]);
+        const g = modelAnimal(kind);
+        g.position.copy(start);
+        g.rotation.y = Math.random() * Math.PI * 2;
+        world.add(g);
+        critters.push({ obj: g, kind, sp, home: sp.home, target: null, wait: Math.random() * 3, phase: Math.random() * 10 });
+      }
+    });
+  })();
 
   const tmpV = new THREE.Vector3();
   function updateAnimals(dt, t) {
@@ -1157,6 +1233,16 @@ export async function mountHuerta3D(container, state, opts = {}) {
             }
           }
         }
+      }
+      if (ud.model) {
+        const m = ANIMAL_MODELS[kind];
+        if (moving) { playAction(obj, m.walk); c.idleAnim = null; }
+        else {
+          if (!c.idleAnim) c.idleAnim = m.idle[Math.floor(Math.random() * m.idle.length)];
+          playAction(obj, c.idleAnim);
+        }
+        ud.mixer.update(dt);
+        continue;
       }
       c.phase += dt * (moving ? sp.speed * 9 : 0);
       const swing = moving ? Math.sin(c.phase) * (kind === "cow" ? 0.35 : 0.6) : 0;
@@ -1721,7 +1807,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=74").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=75").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──

@@ -4,8 +4,9 @@ export {
   CircleGeometry, PlaneGeometry, SphereGeometry, RingGeometry,
   BoxGeometry, CylinderGeometry, ConeGeometry, IcosahedronGeometry,
   MeshLambertMaterial, MeshBasicMaterial, SpriteMaterial, CanvasTexture,
-  SRGBColorSpace, PCFShadowMap, DoubleSide
+  SRGBColorSpace, PCFShadowMap, DoubleSide, AnimationMixer
 } from 'three';
 export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 export { MeshoptDecoder } from './node_modules/meshoptimizer/meshopt_decoder.mjs';
+export { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';

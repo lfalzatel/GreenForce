@@ -14,3 +14,12 @@ carrot.glb       Carrot                 Quaternius   https://poly.pizza/m/l4YmYv
 tomato.glb       Tomato                 Quaternius   https://poly.pizza/m/ByggGxctjw
 berries.glb      Bush with Berries      Quaternius   https://poly.pizza/m/TSbIxkDtxF
 radish.glb       Radish                 Kenney       https://poly.pizza/m/L7AHSKtgSL
+
+Animales (animados; se dejaron solo las animaciones que usa la granja y se
+comprimieron igual, con gltfpack -cc -kn):
+animal_cow.glb     Cow (Walk, Eating, Idle)          Quaternius   https://poly.pizza/m/26zM1outCr
+animal_hen.glb     Chicken (Run, Idle, Idle_Peck)    Quaternius   https://poly.pizza/m/Z3RCoCYss4
+animal_chick.glb   Chick (Run, Idle, Idle_Peck)      Quaternius   https://poly.pizza/m/LH96IMq0rE
+animal_cat.glb     Cat (Walk, Idle, Idle_Eating)     Quaternius   https://poly.pizza/m/qKICY6xla2
+animal_pigeon.glb  Pigeon (Walk, Idle, Jump)         Quaternius   https://poly.pizza/m/9NGlBTpDEr
+Todos CC0 1.0 según su página en Poly Pizza (revisado el 2026-12-22).

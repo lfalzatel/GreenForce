@@ -1,8 +1,11 @@
 // ══════════════════════════════════════════════════════════════════════════
 //  Green Force — Pon a prueba tus conocimientos
 //  quiz.js — Ronda de preguntas de la huerta. Se elige cuántas responder y el
-//  tema; las que ya acertaste no vuelven a salir (se guardan en este
-//  dispositivo, por cuenta). Las que fallas siguen pendientes.
+//  tema; las que ya acertaste no vuelven a salir y las que fallas siguen
+//  pendientes. Con sesión, el avance se guarda en la cuenta (sirve en
+//  cualquier dispositivo) y cada pregunta nueva acertada da XP una sola vez;
+//  una ronda perfecta de 5 o más da monedas. Sin sesión se guarda solo en
+//  este dispositivo y no da puntos.
 //  Se abre desde el botón 🧠 de la Huerta (2.5D, 3D, clásica) y desde la
 //  Biblioteca verde.
 // ══════════════════════════════════════════════════════════════════════════
@@ -13,6 +16,14 @@ let round = null;      // { list, i, picked, hits, misses }
 let catFilter = "todas";
 
 const COUNTS = [5, 10, 20, 50];
+const XP_PER_ANSWER = 5;
+const PERFECT_COINS = 10;
+const PERFECT_MIN = 5;
+
+let account = null;          // { uid, done, rewarded } con sesión; null sin sesión
+let doneSet = new Set();     // las que ya no vuelven a salir
+let rewardedSet = new Set(); // las que ya dieron XP (nunca se reinicia)
+let earned = { xp: 0, coins: 0 };
 
 function escapeHtml(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -27,12 +38,34 @@ function userKey() {
   return `gf_quiz_aciertos_v1_${uid}`;
 }
 
-function loadLearned() {
+function loadLocal() {
   try { return new Set(JSON.parse(localStorage.getItem(userKey()) || "[]")); } catch (e) { return new Set(); }
 }
 
-function saveLearned(set) {
+function saveLocal(set) {
   try { localStorage.setItem(userKey(), JSON.stringify([...set])); } catch (e) { /* almacenamiento lleno o bloqueado */ }
+}
+
+const bridge = () => (typeof window.greenQuizAccount === "object" ? window.greenQuizAccount : null);
+
+// Trae de la cuenta lo ya acertado y lo junta con lo que había en este dispositivo
+async function loadProgress() {
+  const local = loadLocal();
+  account = null;
+  try { account = bridge() ? await bridge().load() : null; } catch (e) { console.warn("Quiz: sin acceso a la cuenta", e); }
+  if (!account) { doneSet = local; rewardedSet = new Set(); return; }
+  doneSet = new Set([...account.done, ...local]);
+  rewardedSet = new Set(account.rewarded);
+  saveLocal(doneSet);
+  // Lo acertado antes en este dispositivo pasa a la cuenta (sin dar puntos por eso)
+  if (doneSet.size > account.done.length) bridge().setDone([...doneSet]).catch((e) => console.warn("Quiz:", e));
+}
+
+function loadLearned() { return doneSet; }
+
+function saveLearned(set) {
+  doneSet = set;
+  saveLocal(set);
 }
 
 function shuffle(arr) {
@@ -88,6 +121,8 @@ function injectStyles() {
     .gfq-big { text-align: center; font-size: 3rem; margin: 4px 0; }
     .gfq-score { text-align: center; font-size: 1.3rem; font-weight: 800; color: #1b5e20; margin-bottom: 6px; }
     .gfq-miss { background: #fff; border: 1px solid #ffe0b2; border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.86rem; line-height: 1.35; }
+    .gfq-points { background: #fff8e1; border-radius: 12px; padding: 8px 10px; font-size: 0.86rem; }
+    .gfq-xp { display: inline-block; margin-left: 6px; background: #fff3c4; color: #8d6e00; border-radius: 99px; padding: 1px 8px; font-weight: 800; }
     .gfq-pop { animation: gfqPop .35s ease; }
     @keyframes gfqPop { 0% { transform: scale(0.9); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
   `;
@@ -132,6 +167,9 @@ function renderStart() {
       <div class="gfq-bar"><span style="width:${(done / total) * 100}%"></span></div>
     </div>
     <p>Las que aciertes ya no te vuelven a salir. Las que falles, sí, para que las repases.</p>
+    ${account
+      ? `<p class="gfq-points">⭐ <b>+${XP_PER_ANSWER} XP</b> por cada pregunta nueva que aciertes · 🪙 <b>+${PERFECT_COINS} monedas</b> por una ronda perfecta de ${PERFECT_MIN} o más</p>`
+      : `<p class="gfq-points">🔒 <b>Inicia sesión</b> para ganar ⭐ XP y 🪙 monedas, y guardar tu avance en tu cuenta.</p>`}
     <div class="gfq-label">📚 Tema</div>
     <div class="gfq-chips">${cats.map(([id, icon, label]) => {
       const left = catPending(id);
@@ -152,7 +190,12 @@ function bindCommon() {
   overlay.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
     const act = b.dataset.act;
     if (act === "close") closeQuiz();
-    else if (act === "reset") { saveLearned(new Set()); catFilter = "todas"; renderStart(); }
+    else if (act === "reset") {
+      saveLearned(new Set());
+      if (account) bridge().setDone([]).catch((e) => console.warn("Quiz:", e));
+      catFilter = "todas";
+      renderStart();
+    }
     else if (act === "again") renderStart();
   }));
 }
@@ -161,7 +204,7 @@ function startRound(count) {
   const list = shuffle(pendingList(loadLearned())).slice(0, count)
     .map((q) => ({ ...q, order: shuffle(q.options.map((_, i) => i)) }));
   if (!list.length) { renderStart(); return; }
-  round = { list, i: 0, hits: 0, misses: [] };
+  round = { list, i: 0, hits: 0, misses: [], xp: 0 };
   renderQuestion();
 }
 
@@ -188,17 +231,23 @@ function answer(opt) {
     if (oi === q.answer) b.classList.add("ok");
     else if (oi === opt) b.classList.add("bad");
   });
+  let gained = 0;
   if (ok) {
     round.hits += 1;
     const learned = loadLearned();
     learned.add(q.id);
     saveLearned(learned);
+    if (account) {
+      gained = rewardedSet.has(q.id) ? 0 : XP_PER_ANSWER;
+      if (gained) { rewardedSet.add(q.id); round.xp += gained; earned.xp += gained; }
+      bridge().correct(q.id, gained).catch((e) => console.warn("Quiz: no se guardó en la cuenta", e));
+    }
   } else {
     round.misses.push(q);
   }
   const last = round.i >= round.list.length - 1;
   overlay.querySelector(".gfq-feedback").innerHTML = `
-    <div class="gfq-why ${ok ? "ok" : "bad"}"><b>${ok ? "✅ ¡Correcto!" : `❌ Era: ${escapeHtml(q.options[q.answer])}`}</b><br>${escapeHtml(q.why)}</div>
+    <div class="gfq-why ${ok ? "ok" : "bad"}"><b>${ok ? `✅ ¡Correcto!${gained ? `<span class="gfq-xp">+${gained} XP</span>` : ""}` :`❌ Era: ${escapeHtml(q.options[q.answer])}`}</b><br>${escapeHtml(q.why)}</div>
     <button class="gfq-main" type="button">${last ? "Ver resultado" : "Siguiente ➜"}</button>`;
   const next = overlay.querySelector(".gfq-feedback .gfq-main");
   next.addEventListener("click", () => {
@@ -215,10 +264,21 @@ function renderEnd() {
   const msg = pct === 1 ? "¡Perfecto! Todas correctas." : pct >= 0.7 ? "¡Muy bien! Ya sabes mucho de la huerta." : pct >= 0.4 ? "¡Vas creciendo! Repasa en la Biblioteca verde." : "La Biblioteca verde tiene todas las respuestas. ¡Inténtalo otra vez!";
   const learned = loadLearned();
   const done = data.QUIZ_QUESTIONS.filter((q) => learned.has(q.id)).length;
+  let coins = 0;
+  if (account && pct === 1 && total >= PERFECT_MIN) {
+    coins = PERFECT_COINS;
+    earned.coins += coins;
+    bridge().bonus(coins).catch((e) => console.warn("Quiz: no se guardaron las monedas", e));
+  }
+  const prizeParts = [round.xp ? `⭐ <b>${round.xp} XP</b>` : "", coins ? `🪙 <b>${coins} monedas</b>` : ""].filter(Boolean);
+  const prize = prizeParts.length
+    ? `<p class="gfq-points" style="text-align:center">Ganaste ${prizeParts.join(" y ")}</p>`
+    : (account ? "" : `<p class="gfq-points" style="text-align:center">🔒 Inicia sesión para ganar puntos con tus aciertos.</p>`);
   render(`
     <div class="gfq-big">${face}</div>
     <div class="gfq-score">${round.hits} de ${total} correctas</div>
     <p style="text-align:center">${msg}</p>
+    ${prize}
     <div class="gfq-progress">En total llevas <b>${done} de ${data.QUIZ_QUESTIONS.length}</b> aprendidas.
       <div class="gfq-bar"><span style="width:${(done / data.QUIZ_QUESTIONS.length) * 100}%"></span></div></div>
     ${round.misses.length ? `<div class="gfq-label">🔁 Para repasar (te volverán a salir)</div>
@@ -235,6 +295,9 @@ function onKey(e) {
 }
 
 export function closeQuiz() {
+  // Si ganó puntos, la huerta se recarga para mostrar el XP y las monedas nuevas
+  if (overlay && (earned.xp || earned.coins) && bridge() && typeof bridge().refresh === "function") bridge().refresh();
+  earned = { xp: 0, coins: 0 };
   if (overlay) overlay.remove();
   overlay = null;
   round = null;
@@ -254,11 +317,12 @@ export async function openQuiz() {
   document.addEventListener("keydown", onKey);
   if (!data) {
     try {
-      data = await import("./quiz-data.js?v=74");
+      data = await import("./quiz-data.js?v=75");
     } catch (err) {
       if (overlay) overlay.querySelector(".gfq-card").innerHTML = '<div class="gfq-body"><p>📶 No se pudieron cargar las preguntas. Revisa tu conexión.</p></div>';
       return;
     }
   }
+  await loadProgress();
   if (overlay) renderStart();
 }
