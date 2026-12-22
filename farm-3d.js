@@ -818,11 +818,22 @@ export async function mountHuerta3D(container, state, opts = {}) {
     p.receiveShadow = true;
     world.add(p);
   }
-  addPath(0, FARM_HALF + 2, 0, 1.5, 2);
-  BUILDINGS.forEach((b) => addPath(0, 1.5, b.door.x, b.door.z));
-  const plaza = new THREE.Mesh(new THREE.CircleGeometry(2.2, 24), pathMat);
+  // Trazado en cuadrícula: una avenida de la entrada a la biblioteca y dos calles
+  // que la cruzan; de cada calle sale un ramal corto hasta la puerta de cada edificio.
+  const byId = Object.fromEntries(BUILDINGS.map((b) => [b.id, b]));
+  const front = (b) => b.z + b.d / 2;           // fachada donde está la puerta
+  const VIVERO_ST = -0.9;                        // calle de los viveros
+  const SERVICE_ST = 8.2;                        // calle de la compostera y el mercado
+  const lib = byId.biblioteca;
+  addPath(0, FARM_HALF + 2, 0, front(lib), 2);   // avenida principal
+  addPath(byId.colegio.x, VIVERO_ST, byId.individual.x, VIVERO_ST, 1.8);
+  addPath(byId.compost.x, SERVICE_ST, byId.market.x, SERVICE_ST, 1.6);
+  [byId.colegio, byId.individual].forEach((b) => addPath(b.x, VIVERO_ST, b.x, front(b), 1.5));
+  [byId.compost, byId.market].forEach((b) => addPath(b.x, SERVICE_ST, b.x, front(b), 1.3));
+  // Plazoleta donde se cruzan la avenida y la calle de los viveros
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(2, 28), pathMat);
   plaza.rotation.x = -Math.PI / 2;
-  plaza.position.set(0, 0.025, 1.5);
+  plaza.position.set(0, 0.025, VIVERO_ST);
   world.add(plaza);
 
   // Cerca alrededor de la granja, con entrada al sur
@@ -853,7 +864,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   // Árboles dentro y fuera de la cerca (lejos de edificios y caminos)
   const treeSpots = [
     [-13, -13, 1.1], [-5, -13.8, 0.9], [13, -12, 1.2], [-13.5, 1, 1], [13.5, 0, 0.95],
-    [-4, 9.5, 0.8], [5, 10.5, 0.9], [-13, 13, 1], [13, 13.5, 1.1],
+    [-4.5, 11.3, 0.8], [5, 11.8, 0.9], [-13, 13, 1], [13, 13.5, 1.1],
     [-22, -8, 1.6], [21, -14, 1.8], [-20, 12, 1.5], [24, 6, 1.7], [-6, -22, 1.6], [8, -21, 1.9], [-15, 22, 1.4], [16, 21, 1.5]
   ];
   const treeBoxes = [];
