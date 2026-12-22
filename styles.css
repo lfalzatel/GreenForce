@@ -9832,3 +9832,7 @@ html[data-tema="claro"] .page-card .text-xs.font-bold.rounded-full { color: #123
 #timeline-container .agenda-ver-mas:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 html[data-tema="claro"] #timeline-container .agenda-ver-mas { color: #047857; }
 #timeline-container .agenda-details p:has(+ .agenda-ver-mas[aria-expanded="true"]) { white-space: pre-line; }
+
+/* Vista clásica: regar/abonar en espera (todavía no toca) */
+.crop-card-actions .btn.btn-waiting { opacity: .55; filter: grayscale(.6); cursor: not-allowed; }
+
