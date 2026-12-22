@@ -9102,6 +9102,120 @@ body.huerta-game-mode .farm-scene-wrapper {
   font-weight: 800;
   cursor: pointer;
   font-family: inherit;
+  white-space: nowrap;
+}
+
+.bed-menu-count-btns { display: flex; gap: 5px; }
+
+.bed-menu-count-btn.bed-menu-dead-btn {
+  background: #5d2a2a;
+  border-color: #ef9a9a;
+}
+.bed-menu-count-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* Plantas muertas: cuántas y por qué */
+.dead-plants-panel { display: flex; flex-direction: column; gap: 6px; }
+
+.dead-cause-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffccbc;
+}
+
+.dead-cause-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.dead-cause-chip {
+  border: 1.5px solid rgba(239, 154, 154, 0.55);
+  background: rgba(0, 0, 0, 0.3);
+  color: #fbe9e7;
+  border-radius: 14px;
+  padding: 3px 8px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.dead-cause-chip.is-active {
+  background: #8e3b3b;
+  border-color: #ffab91;
+  color: #fff;
+}
+
+.dead-all-warning {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #ffd54f;
+  background: rgba(255, 213, 79, 0.12);
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+
+.bed-action-btn.btn-action-dead {
+  background: linear-gradient(180deg, #8e3b3b, #5d2a2a);
+  color: #fff;
+  border-color: #ef9a9a;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   AVES (vistas desde arriba, aletean y planean; no se apagan con "menos movimiento")
+   ══════════════════════════════════════════════════════════════════════════ */
+.farm-birds-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.farm-bird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.farm-bird-body,
+.farm-bird-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.farm-bird .bird-svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* La sombra cae lejos del ave: se nota que va alto */
+.farm-bird-shadow {
+  margin: 38px 0 0 18px;
+  width: 30px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+  filter: blur(3px);
+}
+.farm-bird-gavilan .farm-bird-shadow { width: 44px; height: 32px; margin: 52px 0 0 26px; }
+
+.farm-bird .bird-wing {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: birdFlap var(--flap, 0.32s) ease-in-out infinite;
+}
+.farm-bird.is-gliding .bird-wing {
+  animation: birdGlide 2.4s ease-in-out infinite;
+}
+
+@keyframes birdFlap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.25); }
+}
+@keyframes birdGlide {
+  0%, 100% { transform: scaleY(1) rotate(0deg); }
+  50% { transform: scaleY(0.92) rotate(2deg); }
 }
 
 .bed-menu-stepper-label small {
