@@ -6667,6 +6667,16 @@ body[data-theme] {
   background: #2e7d32;
 }
 
+/* Botón para abrir la Huerta 3D (Beta): siempre visible sobre la barra oscura */
+.hud-toggle-btn.hud-toggle-3d {
+  background: #ff9800;
+  color: #1b1b1b;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.3px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
 /* Quest Tracker Flotante (Abajo Izquierda) */
 .hud-quest-tracker {
   position: absolute;
@@ -7212,8 +7222,9 @@ body[data-theme] {
   pointer-events: none;
   animation: flyAcrossMap 22s linear infinite;
 }
-.flying-bird.bird-1 { top: 18%; left: -10%; animation-duration: 18s; animation-delay: 2s; }
-.flying-bird.bird-2 { top: 35%; left: -15%; animation-duration: 24s; animation-delay: 9s; }
+/* Vuelan por la mitad del mapa, por debajo de la tarjeta de nivel, para que se alcancen a ver */
+.flying-bird.bird-1 { top: 40%; left: -10%; animation-duration: 18s; animation-delay: 2s; }
+.flying-bird.bird-2 { top: 54%; left: -15%; animation-duration: 24s; animation-delay: 9s; }
 
 @keyframes flyAcrossMap {
   0% { transform: translate(0, 0) scale(0.9); }
@@ -7254,14 +7265,32 @@ body[data-theme] {
 /* Animales Caminando en el Terreno */
 .iso-animal-walker {
   position: absolute;
-  z-index: 18;
+  z-index: 14; /* por debajo de los edificios (15): si se cruzan, pasan por detrás */
   display: flex;
   flex-direction: column;
   align-items: center;
   transition: top 3.5s ease-in-out, left 3.5s ease-in-out;
 }
-.cow-walker { top: 78%; left: 24%; font-size: 2.2rem; }
-.chicken-walker { top: 44%; left: 74%; font-size: 1.4rem; }
+/* Los animales miran hacia donde caminan (los emojis miran a la izquierda) */
+.iso-animal-walker.facing-right .animal-sprite { scale: -1 1; }
+
+/* Moscas zumbando sobre el abono y la fruta */
+.iso-fly {
+  position: absolute;
+  z-index: 27;
+  font-size: 0.85rem;
+  pointer-events: none;
+  animation: flyBuzz 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+}
+@keyframes flyBuzz {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  20%  { transform: translate(14px, -9px) rotate(18deg); }
+  40%  { transform: translate(4px, -18px) rotate(-12deg); }
+  60%  { transform: translate(-12px, -8px) rotate(10deg); }
+  80%  { transform: translate(-6px, 4px) rotate(-16deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
 
 .animal-sprite {
   display: inline-block;
@@ -7283,8 +7312,8 @@ body[data-theme] {
 }
 .tree-tl { top: 6%; left: 3%; font-size: 3rem; }
 .tree-tr { top: 6%; right: 6%; font-size: 3rem; }
-.tree-bl { bottom: 6%; left: 5%; font-size: 3.2rem; z-index: 26; }
-.tree-br { bottom: 6%; right: 6%; font-size: 3.2rem; z-index: 26; }
+.tree-bl { bottom: 24%; left: 1%; font-size: 3.2rem; z-index: 26; }
+.tree-br { bottom: 24%; right: 0.5%; font-size: 3.2rem; z-index: 26; }
 .tree-mid { top: 48%; left: 2%; font-size: 2.8rem; }
 .flowers-l { top: 42%; left: 14%; font-size: 1.6rem; }
 .flowers-r { top: 76%; right: 12%; font-size: 1.6rem; }
@@ -8865,13 +8894,8 @@ body.huerta-game-mode .farm-scene-wrapper {
   animation: fxFloatUp 1.3s ease-out forwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .iso-crop-bed-cell.bed-cell-planted .bed-sprite-crop,
-  .bed-menu-btn.is-due,
-  .world-fx {
-    animation-duration: 0.01ms !important;
-  }
-}
+/* Las animaciones del juego siguen activas aunque el equipo pida "menos movimiento" (decisión de Luis).
+   Antes aquí se acortaban a 0.01 ms, y en animaciones infinitas eso hacía vibrar las plantas. */
 
 /* Etapa del cultivo en el menú del bancal */
 .bed-menu-stage {

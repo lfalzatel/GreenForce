@@ -136,7 +136,7 @@ export function renderOverworldMap(container, {
         <div class="hud-view-toggle">
           <button class="hud-toggle-btn active" onclick="window.switchHuertaViewMode('juego')" title="Vista de Juego 2.5D">🌻</button>
           <button class="hud-toggle-btn" onclick="window.switchHuertaViewMode('clasica')" title="Vista Lista Clásica">📋</button>
-          <button class="hud-toggle-btn" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)" style="font-weight: 800; font-size: 0.8rem;">3D</button>
+          <button class="hud-toggle-btn hud-toggle-3d" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)">3D</button>
         </div>
       </div>
 
@@ -193,27 +193,29 @@ export function renderOverworldMap(container, {
 
           <!-- SVG DE CAMINOS Y RÍO NATURAL (SIN CARRETES NI RAYAS EXTRAÑAS) -->
           <svg class="iso-paths-svg" viewBox="0 0 1200 1000" preserveAspectRatio="none">
-            <!-- Orilla y Río Caudaloso con Aguas Turquesa Naturales -->
-            <path d="M 0 740 Q 300 650 600 720 T 1200 760" stroke="#bcaaa4" stroke-width="110" fill="none" opacity="0.6" stroke-linecap="round" />
-            <path d="M 0 740 Q 300 650 600 720 T 1200 760" stroke="#0288d1" stroke-width="84" fill="none" opacity="0.9" stroke-linecap="round" />
-            <path d="M 0 740 Q 300 650 600 720 T 1200 760" stroke="#4fc3f7" stroke-width="40" stroke-dasharray="16, 12" fill="none" class="river-flow" opacity="0.75" />
-            <path d="M 0 740 Q 300 650 600 720 T 1200 760" stroke="#ffffff" stroke-width="6" stroke-dasharray="6, 24" fill="none" class="river-flow" opacity="0.8" />
+            <!-- Orilla y Río: corre por la franja de abajo, detrás de la compostera y el mercado (ningún edificio queda sobre el agua) -->
+            <path d="M 0 885 Q 300 845 600 885 T 1200 890" stroke="#bcaaa4" stroke-width="104" fill="none" opacity="0.6" stroke-linecap="round" />
+            <path d="M 0 885 Q 300 845 600 885 T 1200 890" stroke="#0288d1" stroke-width="78" fill="none" opacity="0.9" stroke-linecap="round" />
+            <path d="M 0 885 Q 300 845 600 885 T 1200 890" stroke="#4fc3f7" stroke-width="36" stroke-dasharray="16, 12" fill="none" class="river-flow" opacity="0.75" />
+            <path d="M 0 885 Q 300 845 600 885 T 1200 890" stroke="#ffffff" stroke-width="6" stroke-dasharray="6, 24" fill="none" class="river-flow" opacity="0.8" />
 
-            <!-- Puente de Vigas de Roble sobre el Río -->
-            <rect x="520" y="660" width="160" height="100" fill="#6d4c41" rx="8" stroke="#3e2723" stroke-width="5" />
-            <line x1="535" y1="660" x2="535" y2="760" stroke="#4e342e" stroke-width="3" />
-            <line x1="560" y1="660" x2="560" y2="760" stroke="#4e342e" stroke-width="3" />
-            <line x1="585" y1="660" x2="585" y2="760" stroke="#4e342e" stroke-width="3" />
-            <line x1="610" y1="660" x2="610" y2="760" stroke="#4e342e" stroke-width="3" />
-            <line x1="635" y1="660" x2="635" y2="760" stroke="#4e342e" stroke-width="3" />
-            <line x1="660" y1="660" x2="660" y2="760" stroke="#4e342e" stroke-width="3" />
-            <rect x="520" y="656" width="160" height="8" fill="#8d6e63" stroke="#3e2723" stroke-width="2" rx="2" />
-            <rect x="520" y="756" width="160" height="8" fill="#8d6e63" stroke="#3e2723" stroke-width="2" rx="2" />
+            <!-- Sendero que baja al puente y sigue al otro lado del río -->
+            <path d="M 600 800 L 600 1000" stroke="#bcaaa4" stroke-width="26" fill="none" opacity="0.65" stroke-linecap="round" />
+
+            <!-- Puente de Vigas de Roble: vertical, de orilla a orilla, para cruzar el río -->
+            <rect x="565" y="822" width="70" height="128" fill="#6d4c41" rx="6" stroke="#3e2723" stroke-width="4" />
+            <line x1="565" y1="842" x2="635" y2="842" stroke="#4e342e" stroke-width="3" />
+            <line x1="565" y1="864" x2="635" y2="864" stroke="#4e342e" stroke-width="3" />
+            <line x1="565" y1="886" x2="635" y2="886" stroke="#4e342e" stroke-width="3" />
+            <line x1="565" y1="908" x2="635" y2="908" stroke="#4e342e" stroke-width="3" />
+            <line x1="565" y1="930" x2="635" y2="930" stroke="#4e342e" stroke-width="3" />
+            <rect x="559" y="818" width="9" height="136" fill="#8d6e63" stroke="#3e2723" stroke-width="2" rx="2" />
+            <rect x="632" y="818" width="9" height="136" fill="#8d6e63" stroke="#3e2723" stroke-width="2" rx="2" />
 
             <!-- Senderos Naturales de Tierra Suave entre Edificios -->
             <path d="M 290 280 Q 420 360 600 470 Q 720 360 790 280" stroke="#d7ccc8" stroke-width="40" fill="none" opacity="0.4" stroke-linecap="round" />
             <path d="M 290 280 Q 420 360 600 470 Q 720 360 790 280" stroke="#bcaaa4" stroke-width="24" fill="none" opacity="0.65" stroke-linecap="round" />
-            <path d="M 600 470 L 600 660" stroke="#bcaaa4" stroke-width="26" fill="none" opacity="0.65" stroke-linecap="round" />
+            <path d="M 600 470 L 600 820" stroke="#bcaaa4" stroke-width="26" fill="none" opacity="0.65" stroke-linecap="round" />
             <path d="M 290 680 Q 450 560 600 470 Q 750 560 790 680" stroke="#bcaaa4" stroke-width="24" fill="none" opacity="0.65" stroke-linecap="round" />
           </svg>
 
@@ -227,14 +229,7 @@ export function renderOverworldMap(container, {
           <div class="iso-decor flowers-r">🌼</div>
 
           <!-- ANIMALES CAMINANDO Y PASTANDO EN EL TERRENO -->
-          <div class="iso-animal-walker cow-walker" id="cowWalker">
-            <span class="animal-sprite">🐮</span>
-            <span class="farmer-shadow" style="width: 32px; height: 10px;"></span>
-          </div>
-          <div class="iso-animal-walker chicken-walker" id="chickenWalker">
-            <span class="animal-sprite">🐔</span>
-            <span class="farmer-shadow" style="width: 18px; height: 6px;"></span>
-          </div>
+          ${getFarmAnimalsHtml()}
 
           <!-- AGRICULTOR CAMINANTE EN EL SENDEROS (AVATAR TRABAJADOR) -->
           <div class="iso-farmer-avatar" id="farmerAvatar" style="top: 470px; left: 580px;">
@@ -291,6 +286,7 @@ export function renderOverworldMap(container, {
             </div>
             <div class="iso-building-sprite compost-sprite">
               <img src="assets/images/farm/building_compost.webp?v=65" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              ${getFliesHtml([[30, 38], [44, 30], [38, 48]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
           </div>
@@ -304,6 +300,7 @@ export function renderOverworldMap(container, {
             </div>
             <div class="iso-building-sprite market-sprite">
               <img src="assets/images/farm/building_market.webp?v=65" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              ${getFliesHtml([[58, 52], [66, 60]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
           </div>
@@ -367,6 +364,7 @@ export function renderOverworldMap(container, {
 
   setupCameraControls();
   setupBuildingDragHandlers();
+  requestAnimationFrame(keepBuildingsInsideField);
   playAmbientChirp();
   initFarmerWorkerAI();
   initAnimalWanderingAI();
@@ -1162,34 +1160,65 @@ function setupCameraControls() {
     if (cameraState.isEditMode && e.target.closest('.iso-building-structure')) {
       return;
     }
-    cameraState.isDragging = true;
-    cameraState.startX = e.clientX - cameraState.x;
-    cameraState.startY = e.clientY - cameraState.y;
-    viewport.classList.add("is-panning");
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      startPanFrom(e.clientX, e.clientY);
+      viewport.classList.add("is-panning");
+    } else if (activePointers.size === 2) {
+      // Segundo dedo: deja de arrastrar y empieza a pellizcar
+      cameraState.isDragging = false;
+      pinchState = readPinch();
+    }
   });
 
-  setupPinchZoom(viewport);
+  setupWheelZoom(viewport);
 
   if (hasWindowCameraListeners) return;
   hasWindowCameraListeners = true;
 
   window.addEventListener("pointermove", (e) => {
-    if (!cameraState.isDragging) return;
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const vp = document.getElementById("overworldViewport");
     if (!vp) return;
+
+    if (activePointers.size >= 2 && pinchState) {
+      const now = readPinch();
+      const factor = now.dist / (pinchState.dist || 1);
+      zoomCameraAt(vp, now.midX, now.midY, cameraState.scale * factor);
+      // Mover también con los dos dedos
+      cameraState.x += now.midX - pinchState.midX;
+      cameraState.y += now.midY - pinchState.midY;
+      clampCameraBounds(vp.clientWidth, vp.clientHeight);
+      applyCameraTransform();
+      pinchState = now;
+      return;
+    }
+    if (!cameraState.isDragging) return;
     cameraState.x = e.clientX - cameraState.startX;
     cameraState.y = e.clientY - cameraState.startY;
     clampCameraBounds(vp.clientWidth, vp.clientHeight);
     applyCameraTransform();
   });
 
-  window.addEventListener("pointerup", () => {
-    if (cameraState.isDragging) {
+  const endPointer = (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchState = null;
+    if (activePointers.size === 1) {
+      // Queda un dedo: seguir arrastrando desde donde está, sin saltos
+      const [p] = activePointers.values();
+      startPanFrom(p.x, p.y);
+      return;
+    }
+    if (activePointers.size === 0 && cameraState.isDragging) {
       cameraState.isDragging = false;
       const vp = document.getElementById("overworldViewport");
       if (vp) vp.classList.remove("is-panning");
     }
-  });
+  };
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
 
   window.addEventListener("resize", () => {
     const vp = document.getElementById("overworldViewport");
@@ -1208,31 +1237,52 @@ function centerCameraOnWorld(viewport) {
   clampCameraBounds(vpWidth, vpHeight);
 }
 
-function setupPinchZoom(viewport) {
+// Límites de zoom del mapa (también los usan los botones ➕ ➖)
+const MIN_CAMERA_SCALE = 0.4;
+const MAX_CAMERA_SCALE = 1.6;
 
-  viewport.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 2) {
-      cameraState.isDragging = false;
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      cameraState.initialDistance = Math.hypot(dx, dy);
+const activePointers = new Map();
+let pinchState = null;
+
+function startPanFrom(clientX, clientY) {
+  cameraState.isDragging = true;
+  cameraState.startX = clientX - cameraState.x;
+  cameraState.startY = clientY - cameraState.y;
+}
+
+function readPinch() {
+  const [a, b] = [...activePointers.values()];
+  return { dist: Math.hypot(a.x - b.x, a.y - b.y), midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+}
+
+// Acercar o alejar dejando quieto el punto que está bajo los dedos (o el puntero)
+function zoomCameraAt(viewport, clientX, clientY, newScale) {
+  const rect = viewport.getBoundingClientRect();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+  const scale = Math.max(MIN_CAMERA_SCALE, Math.min(MAX_CAMERA_SCALE, newScale));
+  const worldX = (px - cameraState.x) / cameraState.scale;
+  const worldY = (py - cameraState.y) / cameraState.scale;
+  cameraState.scale = scale;
+  cameraState.x = px - worldX * scale;
+  cameraState.y = py - worldY * scale;
+}
+
+// Touchpad del computador: pellizcar llega como rueda + Ctrl; deslizar con dos dedos mueve el mapa
+function setupWheelZoom(viewport) {
+  viewport.addEventListener("wheel", (e) => {
+    if (e.target.closest('.farm-building-modal-overlay, .bed-action-menu')) return;
+    e.preventDefault();
+    if (e.ctrlKey) {
+      zoomCameraAt(viewport, e.clientX, e.clientY, cameraState.scale * Math.exp(-e.deltaY * 0.01));
+    } else {
+      // Deslizar con dos dedos (o la rueda) mueve el mapa; para acercar están ➕ ➖ y el pellizco
+      cameraState.x -= e.deltaX;
+      cameraState.y -= e.deltaY;
     }
-  }, { passive: true });
-
-  viewport.addEventListener("touchmove", (e) => {
-    if (e.touches.length === 2 && cameraState.initialDistance > 0) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const currentDistance = Math.hypot(dx, dy);
-      const factor = currentDistance / cameraState.initialDistance;
-
-      let newScale = cameraState.scale * factor;
-      newScale = Math.max(0.55, Math.min(1.5, newScale));
-      cameraState.scale = newScale;
-      cameraState.initialDistance = currentDistance;
-      applyCameraTransform();
-    }
-  }, { passive: true });
+    clampCameraBounds(viewport.clientWidth, viewport.clientHeight);
+    applyCameraTransform();
+  }, { passive: false });
 }
 
 function clampCameraBounds(vpWidth, vpHeight) {
@@ -1241,8 +1291,9 @@ function clampCameraBounds(vpWidth, vpHeight) {
 
   const minX = Math.min(0, vpWidth - scaledWidth - 100);
   const maxX = 100;
-  const minY = Math.min(0, vpHeight - scaledHeight - 100);
-  const maxY = 100;
+  // Margen extra arriba y abajo para poder ver lo que queda tras la barra de nivel y el menú inferior
+  const minY = Math.min(0, vpHeight - scaledHeight - 140);
+  const maxY = 180;
 
   cameraState.x = Math.max(minX, Math.min(maxX, cameraState.x));
   cameraState.y = Math.max(minY, Math.min(maxY, cameraState.y));
@@ -1255,7 +1306,7 @@ function applyCameraTransform() {
 }
 
 window.mapZoomIn = function() {
-  cameraState.scale = Math.min(1.5, cameraState.scale + 0.15);
+  cameraState.scale = Math.min(MAX_CAMERA_SCALE, cameraState.scale + 0.15);
   const viewport = document.getElementById("overworldViewport");
   if (viewport) clampCameraBounds(viewport.clientWidth, viewport.clientHeight);
   applyCameraTransform();
@@ -1263,7 +1314,7 @@ window.mapZoomIn = function() {
 };
 
 window.mapZoomOut = function() {
-  cameraState.scale = Math.max(0.55, cameraState.scale - 0.15);
+  cameraState.scale = Math.max(MIN_CAMERA_SCALE, cameraState.scale - 0.15);
   const viewport = document.getElementById("overworldViewport");
   if (viewport) clampCameraBounds(viewport.clientWidth, viewport.clientHeight);
   applyCameraTransform();
@@ -1296,6 +1347,71 @@ window.toggleMapEditMode = function() {
   if (btn) btn.classList.toggle("active-mode", cameraState.isEditMode);
 };
 
+const MAP_W = 1200;
+const MAP_H = 1000;
+const FIELD_MARGIN = 12;
+const BUILDING_VISIBLE_SELECTOR = 'img, svg.iso-svg-building, .building-map-pin, .building-title-plaque, .iso-fenced-garden, [class*="lock"], [class*="plaque"], [class*="badge"]';
+
+function mapRectOf(domRect) {
+  const grid = document.getElementById("isoTerrainGrid");
+  if (!grid) return null;
+  const g = grid.getBoundingClientRect();
+  if (!g.width) return null;
+  const s = MAP_W / g.width;
+  return {
+    x1: (domRect.left - g.left) * s, y1: (domRect.top - g.top) * s,
+    x2: (domRect.right - g.left) * s, y2: (domRect.bottom - g.top) * s
+  };
+}
+
+// Caja de lo visible del edificio. La caja del elemento mide 480 px aunque el dibujo sea más angosto,
+// por eso los límites se calculan con esto y no con style.left
+function getBuildingVisibleBounds(el) {
+  let u = null;
+  el.querySelectorAll(BUILDING_VISIBLE_SELECTOR).forEach((child) => {
+    const b = child.getBoundingClientRect();
+    if (!b.width || !b.height) return;
+    const m = mapRectOf(b);
+    if (!m) return;
+    u = u ? { x1: Math.min(u.x1, m.x1), y1: Math.min(u.y1, m.y1), x2: Math.max(u.x2, m.x2), y2: Math.max(u.y2, m.y2) } : m;
+  });
+  return u;
+}
+
+// Rango permitido para style.left / style.top de modo que todo lo visible quede dentro del campo
+function getBuildingPositionLimits(el) {
+  const left = parseFloat(el.style.left) || 0;
+  const top = parseFloat(el.style.top) || 0;
+  const v = getBuildingVisibleBounds(el);
+  if (!v) return { minLeft: 0, maxLeft: MAP_W - 100, minTop: 0, maxTop: MAP_H - 100 };
+  const offL = v.x1 - left, offR = v.x2 - left, offT = v.y1 - top, offB = v.y2 - top;
+  return {
+    minLeft: Math.round(FIELD_MARGIN - offL),
+    maxLeft: Math.round(MAP_W - FIELD_MARGIN - offR),
+    minTop: Math.round(FIELD_MARGIN - offT),
+    maxTop: Math.round(MAP_H - FIELD_MARGIN - offB)
+  };
+}
+
+// Devuelve al campo los edificios que hayan quedado por fuera (p. ej. guardados con la versión anterior)
+function keepBuildingsInsideField() {
+  document.querySelectorAll(".iso-building-structure").forEach((el) => {
+    const lim = getBuildingPositionLimits(el);
+    const left = parseFloat(el.style.left) || 0;
+    const top = parseFloat(el.style.top) || 0;
+    const newLeft = Math.max(lim.minLeft, Math.min(lim.maxLeft, left));
+    const newTop = Math.max(lim.minTop, Math.min(lim.maxTop, top));
+    if (newLeft === left && newTop === top) return;
+    el.style.left = `${newLeft}px`;
+    el.style.top = `${newTop}px`;
+    const zone = el.getAttribute("data-zone");
+    if (zone && currentLayout[zone]) {
+      currentLayout[zone].x = newLeft;
+      currentLayout[zone].y = newTop;
+    }
+  });
+}
+
 function setupBuildingDragHandlers() {
   const buildings = document.querySelectorAll(".iso-building-structure");
 
@@ -1306,6 +1422,7 @@ function setupBuildingDragHandlers() {
     let origTop = 0;
     let isDraggingThis = false;
     let isTapCandidate = false;
+    let limits = null;
 
     const onPointerDown = (e) => {
       startX = e.clientX;
@@ -1324,6 +1441,7 @@ function setupBuildingDragHandlers() {
 
       origLeft = parseFloat(el.style.left) || 0;
       origTop = parseFloat(el.style.top) || 0;
+      limits = getBuildingPositionLimits(el);
       el.setPointerCapture(e.pointerId);
     };
 
@@ -1342,8 +1460,11 @@ function setupBuildingDragHandlers() {
       let newLeft = Math.round(origLeft + dx);
       let newTop = Math.round(origTop + dy);
 
-      newLeft = Math.max(40, Math.min(1000, newLeft));
-      newTop = Math.max(60, Math.min(840, newTop));
+      // Mismo tope por los cuatro lados: lo que se ve del edificio no sale del campo
+      if (limits) {
+        newLeft = Math.max(limits.minLeft, Math.min(limits.maxLeft, newLeft));
+        newTop = Math.max(limits.minTop, Math.min(limits.maxTop, newTop));
+      }
 
       el.style.left = `${newLeft}px`;
       el.style.top = `${newTop}px`;
@@ -1858,7 +1979,7 @@ function initFarmerWorkerAI() {
     { x: 310, y: 260, text: "🌱 Cuidando los bancales de la Escuela...", tool: "💧" },
     { x: 600, y: 470, text: "🪵 Cruzando el sendero central...", tool: "🚶" },
     { x: 790, y: 260, text: "🌻 Sembrando flores en Mi Parcela...", tool: "🪴" },
-    { x: 600, y: 660, text: "🌉 Limpiando las maderas del puente...", tool: "🧹" },
+    { x: 580, y: 830, text: "🌉 Limpiando las maderas del puente...", tool: "🧹" },
     { x: 310, y: 680, text: "🍂 Aireando el abono en la compostera...", tool: "🛠️" }
   ];
 
@@ -1888,44 +2009,95 @@ function initFarmerWorkerAI() {
   }, 10000);
 }
 
+// Prados libres del mapa (en % de 1200 × 1000): ahí no hay edificios, huertas ni río
+const ANIMAL_ZONES = {
+  izquierda: { left: [7, 13], top: [62, 76] },
+  centro: { left: [46, 64], top: [57, 76] },
+  arriba: { left: [46, 63], top: [9, 27] },
+  derecha: { left: [85, 93], top: [60, 76] }
+};
+
+// Animales que caminan. Emojis de cuerpo entero (no solo la cara).
+// Tamaños con proporción: vacas y toro los más grandes, luego gallos, gatos y pollitos
+const FARM_ANIMALS = [
+  { id: "cow1", emoji: "🐄", size: 2.7, zone: "izquierda", shadow: 40 },
+  { id: "cow2", emoji: "🐄", size: 2.6, zone: "derecha", shadow: 38 },
+  { id: "cow3", emoji: "🐂", size: 2.8, zone: "centro", shadow: 42 },
+  { id: "hen1", emoji: "🐓", size: 1.4, zone: "centro", shadow: 16 },
+  { id: "hen2", emoji: "🐓", size: 1.4, zone: "arriba", shadow: 16 },
+  { id: "hen3", emoji: "🐓", size: 1.35, zone: "izquierda", shadow: 15 },
+  { id: "chick1", emoji: "🐤", size: 0.9, zone: "centro", shadow: 9 },
+  { id: "chick2", emoji: "🐤", size: 0.9, zone: "centro", shadow: 9 },
+  { id: "chick3", emoji: "🐥", size: 0.85, zone: "arriba", shadow: 9 },
+  { id: "cat1", emoji: "🐈", size: 1.3, zone: "arriba", shadow: 15 },
+  { id: "cat2", emoji: "🐈‍⬛", size: 1.25, zone: "derecha", shadow: 14 }
+];
+
+function randomIn([a, b]) { return a + Math.random() * (b - a); }
+
+function getFarmAnimalsHtml() {
+  const walkers = FARM_ANIMALS.map((a) => {
+    const z = ANIMAL_ZONES[a.zone];
+    return `
+          <div class="iso-animal-walker" id="animal_${a.id}" data-zone="${a.zone}"
+               style="top: ${randomIn(z.top).toFixed(1)}%; left: ${randomIn(z.left).toFixed(1)}%; font-size: ${a.size}rem;">
+            <span class="animal-sprite" style="animation-delay: -${(Math.random() * 3).toFixed(2)}s;">${a.emoji}</span>
+            <span class="farmer-shadow" style="width: ${a.shadow}px; height: ${Math.round(a.shadow / 3)}px;"></span>
+          </div>`;
+  }).join('');
+  return walkers;
+}
+
+// Moscas zumbando sobre el abono y la fruta: van dentro del dibujo del edificio,
+// así siguen a la compostera y al mercado aunque se cambien de lugar ([left%, top%] del dibujo)
+function getFliesHtml(spots) {
+  return spots.map(([left, top], i) => `
+              <div class="iso-fly" style="top: ${top}%; left: ${left}%; animation-delay: -${(i * 0.37).toFixed(2)}s; animation-duration: ${(1.6 + (i % 3) * 0.35).toFixed(2)}s;">🪰</div>`).join('');
+}
+
+let animalMoveTimers = [];
+
 function initAnimalWanderingAI() {
   if (animalTimer) clearInterval(animalTimer);
+  animalMoveTimers.forEach(clearTimeout);
+  animalMoveTimers = [];
 
-  const cow = document.getElementById("cowWalker");
-  const chicken = document.getElementById("chickenWalker");
+  const overlapsBuilding = (leftPct, topPct, sizePx) => {
+    const x = leftPct / 100 * MAP_W, y = topPct / 100 * MAP_H;
+    const pad = 10;
+    return [...document.querySelectorAll(".iso-building-structure")].some((b) => {
+      const v = getBuildingVisibleBounds(b);
+      return v && x < v.x2 + pad && x + sizePx > v.x1 - pad && y < v.y2 + pad && y + sizePx > v.y1 - pad;
+    });
+  };
 
-  const cowSpots = [
-    { top: "78%", left: "24%" },
-    { top: "82%", left: "30%" },
-    { top: "75%", left: "20%" },
-    { top: "80%", left: "26%" }
-  ];
-
-  const chickenSpots = [
-    { top: "44%", left: "74%" },
-    { top: "40%", left: "78%" },
-    { top: "48%", left: "72%" },
-    { top: "42%", left: "76%" }
-  ];
-
-  let cIndex = 0;
-  let chIndex = 0;
-
-  animalTimer = setInterval(() => {
-    if (cameraState.isEditMode) return;
-
-    cIndex = (cIndex + 1) % cowSpots.length;
-    chIndex = (chIndex + 1) % chickenSpots.length;
-
-    if (cow) {
-      cow.style.top = cowSpots[cIndex].top;
-      cow.style.left = cowSpots[cIndex].left;
+  const moveAnimal = (el) => {
+    if (!el.isConnected) return;
+    if (!cameraState.isEditMode) {
+      const sizePx = (parseFloat(el.style.fontSize) || 1.5) * 18;
+      // Primero su prado; si alguien puso un edificio encima, se muda a otro prado libre
+      const zoneOrder = [el.dataset.zone, ...Object.keys(ANIMAL_ZONES).filter((k) => k !== el.dataset.zone)];
+      for (let tries = 0; tries < 12 * zoneOrder.length; tries++) {
+        const zoneKey = zoneOrder[Math.floor(tries / 12)];
+        const z = ANIMAL_ZONES[zoneKey];
+        const newLeft = randomIn(z.left);
+        const newTop = randomIn(z.top);
+        if (overlapsBuilding(newLeft, newTop, sizePx)) continue;
+        const oldLeft = parseFloat(el.style.left) || 0;
+        // Mirar hacia donde camina (los emojis miran a la izquierda)
+        el.classList.toggle("facing-right", newLeft > oldLeft);
+        el.style.top = `${newTop.toFixed(1)}%`;
+        el.style.left = `${newLeft.toFixed(1)}%`;
+        el.dataset.zone = zoneKey;
+        break;
+      }
     }
-    if (chicken) {
-      chicken.style.top = chickenSpots[chIndex].top;
-      chicken.style.left = chickenSpots[chIndex].left;
-    }
-  }, 7000);
+    animalMoveTimers.push(setTimeout(() => moveAnimal(el), 5000 + Math.random() * 6000));
+  };
+
+  document.querySelectorAll(".iso-animal-walker[data-zone]").forEach((el, i) => {
+    animalMoveTimers.push(setTimeout(() => moveAnimal(el), 300 + i * 150));
+  });
 }
 
 // Generador de Efectos Flotantes de Partículas (+XP)

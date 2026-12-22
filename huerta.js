@@ -648,11 +648,8 @@ function hasWebGL() {
   }
 }
 
-function build3DState() {
-  const isSchool = activeScope !== "individual";
-  const src = gardenSource || {};
-  const crops = (isSchool ? src.schoolCrops : src.personalCrops) || [];
-  const plots = (isSchool ? src.schoolPlots : src.personalPlots) || [];
+// Estado de las 6 camas de un vivero (colegio o personal), listo para dibujar en 3D
+function build3DBeds(crops, plots) {
   const nowMs = Date.now();
   const dueLimit = nowMs + 43200000; // mismo margen de 12 h que usa la Granja 2.5D
 
@@ -682,10 +679,22 @@ function build3DState() {
     };
   });
 
+  return beds;
+}
+
+// La Huerta 3D es un mundo con los dos viveros: el del colegio y el del estudiante
+function build3DState() {
+  const src = gardenSource || {};
+  const name = currentUser ? (currentUser.displayName || "").split(" ")[0] : "";
   return {
-    scope: isSchool ? "colegio" : "individual",
-    scopeLabel: isSchool ? "Huerta del colegio" : "Mi huerta",
-    beds
+    playerName: name || "Tú",
+    school: { label: "Vivero del colegio", beds: build3DBeds(src.schoolCrops || [], src.schoolPlots || []) },
+    personal: {
+      label: "Mi vivero",
+      available: !!currentUser,
+      lockedText: "🔒 Inicia sesión para entrar",
+      beds: currentUser ? build3DBeds(src.personalCrops || [], src.personalPlots || []) : []
+    }
   };
 }
 
@@ -715,13 +724,12 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=65");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=66");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
       onFallback: () => switchViewTab("juego"),
-      onSwitchView: (view) => switchViewTab(view),
-      onSwitchScope: (scope) => window.switchScopeGlobal && window.switchScopeGlobal(scope)
+      onSwitchView: (view) => switchViewTab(view)
     });
     if (abort.signal.aborted) {
       if (controller) controller.dispose();
