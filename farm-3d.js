@@ -12,7 +12,7 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=77";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=78";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 // Animales: animal_cow, animal_hen, animal_chick, animal_cat, animal_pigeon (se cargan aparte, sin bloquear)
@@ -78,6 +78,7 @@ function injectStyles() {
       box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
     .h3d-left { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .h3d-stats { gap: 10px; }
+    .h3d-stats[hidden] { display: none; }
     .h3d-stats b { color: #ffd54f; }
     .h3d-beta { background: #ff9800; color: #1b1b1b; border-radius: 999px; padding: 1px 7px; font-size: 0.68rem; font-weight: 800; }
     .h3d-btn-group { display: inline-flex; gap: 4px; background: rgba(20, 40, 20, 0.72); border-radius: 999px; padding: 4px; }
@@ -719,6 +720,48 @@ function makeTree(scale = 1) {
   return g;
 }
 
+// Mariposa: cuerpo y dos alas planas con dibujo (hecha con código, sin modelo)
+const wingTexCache = new Map();
+function butterflyWingTexture(color, spot) {
+  if (wingTexCache.has(color)) return wingTexCache.get(color);
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const x = c.getContext("2d");
+  const lobe = (cx, cy, rx, ry, rot) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); };
+  x.lineWidth = 7;
+  x.strokeStyle = "#1b1b1b";
+  x.fillStyle = color;
+  lobe(46, 40, 52, 34, -0.45); x.fill(); x.stroke();   // ala de adelante
+  lobe(40, 94, 36, 28, 0.35); x.fill(); x.stroke();    // ala de atrás
+  x.fillStyle = spot;
+  [[78, 22, 6], [92, 38, 5], [62, 106, 5], [24, 30, 4]].forEach(([sx, sy, sr]) => { x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill(); });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  wingTexCache.set(color, tex);
+  return tex;
+}
+function makeButterfly(color, spot) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.01, 0.16, 5), lambert(0x212121));
+  body.rotation.x = Math.PI / 2;
+  g.add(body);
+  const mat = new THREE.MeshLambertMaterial({ map: butterflyWingTexture(color, spot), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  const wings = [];
+  for (const sx of [1, -1]) {
+    const pivot = new THREE.Group();
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.24), mat);
+    w.rotation.x = -Math.PI / 2;
+    w.position.x = sx * 0.1;
+    if (sx < 0) w.scale.x = -1;
+    pivot.add(w);
+    pivot.userData.side = sx;
+    g.add(pivot);
+    wings.push(pivot);
+  }
+  g.userData.wings = wings;
+  return g;
+}
+
 // Personaje sencillo: sombrero de paja, camiseta verde, piernas que se mueven al caminar
 function makeFarmer() {
   const g = new THREE.Group();
@@ -929,7 +972,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=77`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=78`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1067,12 +1110,15 @@ export async function mountHuerta3D(container, state, opts = {}) {
     [-22, -8, 1.6], [21, -14, 1.8], [-20, 12, 1.5], [24, 6, 1.7], [-6, -22, 1.6], [8, -21, 1.9], [-15, 22, 1.4], [16, 21, 1.5]
   ];
   const treeBoxes = [];
+  const innerTrees = []; // los de adentro de la cerca se vuelven frutales al cargar el modelo
   treeSpots.forEach(([x, z, s], i) => {
     const t = makeTree(s);
     t.position.set(x, 0, z);
     t.rotation.y = i * 1.3;
     world.add(t);
-    animated.push({ obj: t, kind: "tree", phase: i });
+    const anim = { obj: t, kind: "tree", phase: i };
+    animated.push(anim);
+    if (Math.abs(x) < F && Math.abs(z) < F) innerTrees.push({ x, z, s, anim });
     const r = 0.35 * s + PLAYER_RADIUS;
     treeBoxes.push({ x1: x - r, x2: x + r, z1: z - r, z2: z + r });
   });
@@ -1134,6 +1180,185 @@ export async function mountHuerta3D(container, state, opts = {}) {
     }
   });
 
+  // ── Frutales, flores, mariposas y abejas ──
+  // Árbol, flor y abeja: modelos de Quaternius (CC0; ver CREDITOS.txt). Las frutas y las
+  // mariposas se hacen con código. Los árboles de adentro de la cerca pasan a ser frutales
+  // cuando llega el modelo; si no carga, se quedan los de siempre.
+  const FRUITS = [
+    { name: "Manzano", color: 0xe53935, r: 0.12, squash: 0.9 },
+    { name: "Naranjo", color: 0xfb8c00, r: 0.13, squash: 1 },
+    { name: "Limonero", color: 0xfdd835, r: 0.1, squash: 1.25 },
+    { name: "Mango", color: 0xffa000, r: 0.13, squash: 1.3 },
+    { name: "Mandarino", color: 0xff6d00, r: 0.1, squash: 0.85 },
+    { name: "Guayabo", color: 0xc0ca33, r: 0.11, squash: 1.1 }
+  ];
+  const PETALS = [0xf06292, 0xab47bc, 0xe53935, 0xffeb3b, 0xfafafa, 0xff7043, 0x42a5f5, 0xec407a];
+  const BUTTERFLIES = [["#ff9800", "#fff3e0"], ["#29b6f6", "#e1f5fe"], ["#ffee58", "#212121"], ["#fafafa", "#212121"], ["#ab47bc", "#f3e5f5"], ["#ef5350", "#ffebee"]];
+  // Jardines de flores a los lados de la avenida, frente a la biblioteca y junto a los frutales
+  const flowerPatches = [[-2.7, 12.6], [2.7, 12.6], [-2.7, 5], [2.7, 5.2], [-4.2, -11.2], [4.2, -11.2], [-12.8, -3.4], [12.8, 3.4]]
+    .map(([cx, cz], i) => {
+      const n = lowEnd ? 6 : 10;
+      const spots = [];
+      for (let k = 0; k < n; k++) {
+        const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 0.85;
+        spots.push({ x: cx + Math.cos(a) * d, z: cz + Math.sin(a) * d, s: 0.8 + Math.random() * 0.45, c: PETALS[(i * 3 + (k % 2) * 5) % PETALS.length] });
+      }
+      return { cx, cz, spots };
+    });
+
+  // Mariposas: revolotean sobre su jardín y a ratos se posan en una flor
+  const butterflies = [];
+  flowerPatches.forEach((p, i) => {
+    const n = lowEnd ? 1 : 2;
+    for (let k = 0; k < n; k++) {
+      const [col, spot] = BUTTERFLIES[(i * 2 + k) % BUTTERFLIES.length];
+      const b = makeButterfly(col, spot);
+      b.position.set(p.cx, 0.9, p.cz);
+      world.add(b);
+      butterflies.push({ obj: b, patch: p, target: new THREE.Vector3(p.cx, 1, p.cz), rest: 0, seed: Math.random() * 100 });
+    }
+  });
+  const bees = [];
+  const natureTmp = new THREE.Vector3();
+  function pickButterflyTarget(bf) {
+    const p = bf.patch;
+    if (Math.random() < 0.35) {
+      const f = p.spots[Math.floor(Math.random() * p.spots.length)];
+      bf.target.set(f.x, 0.42 * f.s + 0.03, f.z);
+      bf.landing = true;
+    } else {
+      const a = Math.random() * Math.PI * 2, d = 0.4 + Math.random() * 1.4;
+      bf.target.set(p.cx + Math.cos(a) * d, 0.5 + Math.random() * 1.1, p.cz + Math.sin(a) * d);
+      bf.landing = false;
+    }
+  }
+  butterflies.forEach(pickButterflyTarget);
+
+  function updateNature(dt, t) {
+    for (const bf of butterflies) {
+      const o = bf.obj;
+      let f;
+      if (bf.rest > 0) {
+        bf.rest -= dt;
+        f = 0.55 + Math.sin(t * 3 + bf.seed) * 0.45; // abre y cierra despacio
+        if (bf.rest <= 0) pickButterflyTarget(bf);
+      } else {
+        natureTmp.subVectors(bf.target, o.position);
+        const dist = natureTmp.length();
+        if (dist < 0.06) {
+          if (bf.landing) bf.rest = 1.5 + Math.random() * 3;
+          else pickButterflyTarget(bf);
+        } else {
+          const step = Math.min(dist, 0.8 * dt);
+          natureTmp.multiplyScalar(step / dist);
+          o.position.add(natureTmp);
+          o.position.y += Math.sin(t * 7 + bf.seed) * 0.006; // vuelo a saltitos
+          o.rotation.y = Math.atan2(natureTmp.x, natureTmp.z);
+        }
+        f = 0.35 + Math.sin(t * 24 + bf.seed) * 0.85;
+      }
+      for (const w of o.userData.wings) w.rotation.z = w.userData.side * f;
+    }
+    for (const b of bees) {
+      const k = t * b.speed + b.seed;
+      const x = b.cx + Math.sin(k) * 0.8 + Math.sin(k * 3.3) * 0.15;
+      const z = b.cz + Math.cos(k * 1.4) * 0.7;
+      const y = 0.7 + Math.sin(k * 2.2) * 0.2 + Math.sin(t * 40 + b.seed) * 0.01;
+      b.obj.rotation.y = Math.atan2(x - b.obj.position.x, z - b.obj.position.z) + b.yaw;
+      b.obj.position.set(x, y, z);
+    }
+  }
+
+  (async () => {
+    const load = async (name, height) => {
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=78`);
+      gltf.scene.traverse((o) => { if (o.isMesh && o.material) o.userData.matName = o.material.name; });
+      toLambert(gltf.scene);
+      gltf.scene.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(gltf.scene);
+      return { scene: gltf.scene, scale: height / ((bb.max.y - bb.min.y) || 1), minY: bb.min.y };
+    };
+    let tree, flower, bee;
+    try {
+      [tree, flower, bee] = await Promise.all([load("fruit_tree", 3), load("flower", 0.42), load("bee", 0.2)]);
+    } catch (err) {
+      console.warn("[Huerta 3D] Sin frutales ni flores:", err);
+      return;
+    }
+    if (disposed) return;
+
+    // Puntos sobre la copa del árbol (se buscan una sola vez con rayos hacia el centro)
+    const crown = [];
+    tree.scene.traverse((o) => { if (o.isMesh && /green/i.test(o.userData.matName || "")) crown.push(o); });
+    const cb = new THREE.Box3();
+    crown.forEach((m) => cb.expandByObject(m));
+    const center = cb.getCenter(new THREE.Vector3());
+    const size = cb.getSize(new THREE.Vector3());
+    const ray = new THREE.Raycaster();
+    const fruitPoints = [];
+    for (let i = 0; i < 40 && fruitPoints.length < 16; i++) {
+      const th = Math.random() * Math.PI * 2, ph = 0.35 * Math.PI + Math.random() * 0.45 * Math.PI;
+      const dir = new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+      const origin = center.clone().addScaledVector(dir, Math.max(size.x, size.y, size.z) * 1.5);
+      ray.set(origin, dir.clone().negate());
+      const hit = ray.intersectObjects(crown, false)[0];
+      if (hit) fruitPoints.push(hit.point.clone().addScaledVector(dir, size.y * 0.02));
+    }
+    const fruitGeo = new THREE.SphereGeometry(1, 8, 6);
+    innerTrees.forEach((it, i) => {
+      const fruit = FRUITS[i % FRUITS.length];
+      const sc = tree.scale * it.s;
+      const g = new THREE.Group();
+      const inner = tree.scene.clone(true);
+      inner.scale.setScalar(sc);
+      inner.position.y = -tree.minY * sc;
+      g.add(inner);
+      const mat = lambert(fruit.color);
+      fruitPoints.forEach((p, k) => {
+        if (lowEnd && k % 2) return;
+        const m = new THREE.Mesh(fruitGeo, mat);
+        m.scale.set(fruit.r, fruit.r * fruit.squash, fruit.r);
+        m.position.set(p.x * sc, (p.y - tree.minY) * sc, p.z * sc);
+        m.castShadow = true;
+        g.add(m);
+      });
+      g.position.set(it.x, 0, it.z);
+      g.rotation.y = i * 1.3;
+      world.remove(it.anim.obj);
+      it.anim.obj = g;
+      world.add(g);
+    });
+
+    // Flores de colores (el modelo trae pétalos "Cyan": se pintan de otro color)
+    const petalMats = new Map();
+    flowerPatches.forEach((p) => p.spots.forEach((sp) => {
+      const fl = flower.scene.clone(true);
+      fl.traverse((o) => {
+        if (o.isMesh && o.userData.matName === "Cyan") {
+          if (!petalMats.has(sp.c)) petalMats.set(sp.c, lambert(sp.c));
+          o.material = petalMats.get(sp.c);
+        }
+        if (o.isMesh) o.castShadow = false;
+      });
+      fl.scale.setScalar(flower.scale * sp.s);
+      fl.position.set(sp.x, -flower.minY * flower.scale * sp.s, sp.z);
+      fl.rotation.y = Math.random() * Math.PI * 2;
+      world.add(fl);
+    }));
+
+    // Abejas visitando los jardines
+    flowerPatches.forEach((p, i) => {
+      if (lowEnd && i % 2) return;
+      const b = bee.scene.clone(true);
+      b.scale.setScalar(bee.scale);
+      const holder = new THREE.Group();
+      b.position.y = -bee.minY * bee.scale - 0.1;
+      holder.add(b);
+      world.add(holder);
+      bees.push({ obj: holder, cx: p.cx, cz: p.cz, speed: 0.9 + Math.random() * 0.6, seed: Math.random() * 100, yaw: 0 });
+    });
+  })();
+
   // ── Animales con modelo animado (Quaternius, CC0; ver CREDITOS.txt) ──
   // Se cargan después de abrir la granja: mientras llegan se ven los de figuras simples,
   // y si no cargan (sin conexión) esos se quedan.
@@ -1171,7 +1396,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   (async () => {
     try {
       await Promise.all(Object.entries(ANIMAL_MODELS).map(async ([kind, m]) => {
-        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=77`);
+        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=78`);
         toLambert(gltf.scene);
         const bb = new THREE.Box3().setFromObject(gltf.scene);
         const h = bb.max.y - bb.min.y;
@@ -1209,6 +1434,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
 
   const tmpV = new THREE.Vector3();
   function updateAnimals(dt, t) {
+    updateNature(dt, t);
     for (const c of critters) {
       const { obj, sp, kind } = c;
       const ud = obj.userData;
@@ -1810,7 +2036,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   let bookMod = null;
   async function openBook(tab) {
     try {
-      bookMod = bookMod || await import("./library-book.js?v=77");
+      bookMod = bookMod || await import("./library-book.js?v=78");
       if (disposed || insideId !== "biblioteca") return;
       bookMod.openLibraryBook(tab);
     } catch (err) {
@@ -1822,7 +2048,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=77").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=78").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
