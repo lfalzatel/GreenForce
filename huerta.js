@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=76";
+import { auth, db } from "./firebase-config.js?v=77";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, arrayUnion, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -27,11 +27,11 @@ import {
   getCropStageInfo,
   getGardenBeds,
   DEFAULT_CROP_TYPES
-} from "./huerta-service.js?v=76";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=76";
-import { renderFarmGame } from "./farm-game.js?v=76";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=76";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=76";
+} from "./huerta-service.js?v=77";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=77";
+import { renderFarmGame } from "./farm-game.js?v=77";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=77";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=77";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
@@ -146,10 +146,32 @@ function renderUnauthenticatedState() {
   if (cropTypesContainer) cropTypesContainer.innerHTML = "";
 }
 
+// El usuario de Firebase Auth no trae el XP ni las monedas: se leen de users/{uid}
+// y se le pegan, porque la 2.5D, el tablero y la 3D los leen de ese objeto.
+async function refreshUserStats() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDoc(doc(db, "users", currentUser.uid));
+    const d = snap.exists() ? snap.data() : {};
+    currentUser.farmXp = d.farmXp || 0;
+    currentUser.farmCoins = d.farmCoins || 0;
+  } catch (err) {
+    console.warn("No se pudieron leer el XP y las monedas:", err);
+    return;
+  }
+  // Si el mapa 2.5D o el tablero ya están dibujados, se actualizan sin redibujar
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set("hudXpValue", currentUser.farmXp);
+  set("hudCoinsValue", currentUser.farmCoins);
+  set("farmXpDisplay", currentUser.farmXp);
+  set("farmCoinsDisplay", currentUser.farmCoins);
+}
+
 async function loadHuertaData() {
   try {
     const userUid = currentUser ? currentUser.uid : null;
     window.currentUserGlobal = currentUser;
+    await refreshUserStats();
     window.switchHuertaViewModeGlobal = switchViewTab;
     window.switchHuertaViewMode = switchViewTab;
 
@@ -771,7 +793,7 @@ window.greenQuizAccount = {
   // Al cerrar el quiz con puntos ganados se recarga la huerta para que el HUD muestre el XP nuevo
   refresh() { loadHuertaData(); }
 };
-window.openGreenQuiz = () => import("./quiz.js?v=76").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
+window.openGreenQuiz = () => import("./quiz.js?v=77").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#quizBtn")) window.openGreenQuiz(); });
 // La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
 window.getHuertaGardenCrops = () => {
@@ -838,6 +860,7 @@ function build3DState() {
   const name = currentUser ? (currentUser.displayName || "").split(" ")[0] : "";
   return {
     playerName: name || "Tú",
+    stats: currentUser ? { xp: currentUser.farmXp || 0, coins: currentUser.farmCoins || 0 } : null,
     catalog: build3DCatalog(),
     school: { label: "Vivero del colegio", beds: build3DBeds(src.schoolCrops || [], src.schoolPlots || []) },
     personal: {
@@ -875,7 +898,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=76");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=77");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,

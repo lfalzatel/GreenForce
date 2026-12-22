@@ -12,7 +12,7 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=76";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=77";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 // Animales: animal_cow, animal_hen, animal_chick, animal_cat, animal_pigeon (se cargan aparte, sin bloquear)
@@ -76,6 +76,9 @@ function injectStyles() {
     .h3d-chip { background: rgba(20, 40, 20, 0.72); color: #fff; border-radius: 999px; padding: 6px 12px;
       font: 600 0.8rem Poppins, system-ui, sans-serif; display: inline-flex; gap: 6px; align-items: center;
       box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+    .h3d-left { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .h3d-stats { gap: 10px; }
+    .h3d-stats b { color: #ffd54f; }
     .h3d-beta { background: #ff9800; color: #1b1b1b; border-radius: 999px; padding: 1px 7px; font-size: 0.68rem; font-weight: 800; }
     .h3d-btn-group { display: inline-flex; gap: 4px; background: rgba(20, 40, 20, 0.72); border-radius: 999px; padding: 4px; }
     .h3d-btn { border: none; border-radius: 999px; background: transparent; color: #fff; padding: 6px 10px;
@@ -799,7 +802,10 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const hud = document.createElement("div");
   hud.className = "h3d-hud";
   hud.innerHTML = `
-    <span class="h3d-chip"><span class="h3d-place-icon">🌍</span><span class="h3d-place-label">La granja</span><span class="h3d-beta">BETA</span></span>
+    <span class="h3d-left">
+      <span class="h3d-chip"><span class="h3d-place-icon">🌍</span><span class="h3d-place-label">La granja</span><span class="h3d-beta">BETA</span></span>
+      <span class="h3d-chip h3d-stats" hidden><span title="Experiencia">⭐ <b data-xp>0</b> XP</span><span title="Monedas verdes">🪙 <b data-coins>0</b></span></span>
+    </span>
     <span class="h3d-btn-group" role="group" aria-label="Cambiar vista">
       <button class="h3d-btn h3d-quiz" data-quiz="1" title="Pon a prueba tus conocimientos">🧠</button>
       <button class="h3d-btn" data-view="juego" title="Granja 2.5D">🌻</button>
@@ -808,6 +814,15 @@ export async function mountHuerta3D(container, state, opts = {}) {
     </span>
   `;
   root.appendChild(hud);
+  // XP y monedas del usuario (sin sesión no se muestran)
+  function setStats(st) {
+    const chip = hud.querySelector(".h3d-stats");
+    chip.hidden = !st;
+    if (!st) return;
+    chip.querySelector("[data-xp]").textContent = st.xp;
+    chip.querySelector("[data-coins]").textContent = st.coins;
+  }
+  setStats(state.stats);
   hud.querySelector("[data-quiz]").addEventListener("click", () => openQuizFromLibrary());
   hud.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.view !== "3d" && opts.onSwitchView) opts.onSwitchView(b.dataset.view);
@@ -914,7 +929,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=76`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=77`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1156,7 +1171,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   (async () => {
     try {
       await Promise.all(Object.entries(ANIMAL_MODELS).map(async ([kind, m]) => {
-        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=76`);
+        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=77`);
         toLambert(gltf.scene);
         const bb = new THREE.Box3().setFromObject(gltf.scene);
         const h = bb.max.y - bb.min.y;
@@ -1795,7 +1810,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   let bookMod = null;
   async function openBook(tab) {
     try {
-      bookMod = bookMod || await import("./library-book.js?v=76");
+      bookMod = bookMod || await import("./library-book.js?v=77");
       if (disposed || insideId !== "biblioteca") return;
       bookMod.openLibraryBook(tab);
     } catch (err) {
@@ -1807,7 +1822,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=76").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=77").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
@@ -2261,6 +2276,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
       if (disposed || !s) return;
       currentState = s;
       setNameTag(s.playerName || "Tú");
+      setStats(s.stats);
       if (insideId && insideId !== "biblioteca") {
         const data = viveroData(insideId);
         buildBeds(data ? data.beds : []);
