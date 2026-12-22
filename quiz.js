@@ -317,7 +317,7 @@ export async function openQuiz() {
   document.addEventListener("keydown", onKey);
   if (!data) {
     try {
-      data = await import("./quiz-data.js?v=81");
+      data = await import("./quiz-data.js?v=82");
     } catch (err) {
       if (overlay) overlay.querySelector(".gfq-card").innerHTML = '<div class="gfq-body"><p>📶 No se pudieron cargar las preguntas. Revisa tu conexión.</p></div>';
       return;
