@@ -263,6 +263,187 @@ function setMaterialColor(root, matName, colorHex) {
 }
 
 // ──────────────────────────────────────────────────────────────
+//  Animales de la granja (hechos con figuras simples, mirando hacia +z)
+// ──────────────────────────────────────────────────────────────
+
+// Pata con el pivote en la cadera, para que se balancee al caminar
+function makeLeg(w, h, color, x, y, z) {
+  const pivot = new THREE.Group();
+  pivot.position.set(x, y, z);
+  const leg = box(w, h, w, color);
+  leg.position.y = -h / 2;
+  pivot.add(leg);
+  return pivot;
+}
+
+function makeCow() {
+  const g = new THREE.Group();
+  const white = 0xfafafa, black = 0x263238, pink = 0xf8bbd0;
+  const body = box(0.8, 0.72, 1.5, white);
+  body.position.y = 1.02;
+  g.add(body);
+  // Manchas negras
+  [[0.41, 1.1, 0.2, 0.02, 0.4, 0.5], [-0.41, 0.95, -0.3, 0.02, 0.35, 0.45], [0.1, 1.39, -0.2, 0.45, 0.02, 0.5]].forEach(([x, y, z, w, h, d]) => {
+    const s = box(w || 0.02, h || 0.02, d, black);
+    s.position.set(x, y, z);
+    g.add(s);
+  });
+  const head = new THREE.Group();
+  head.position.set(0, 1.2, 0.82);
+  const skull = box(0.5, 0.5, 0.52, white);
+  head.add(skull);
+  const snout = box(0.44, 0.26, 0.16, pink);
+  snout.position.set(0, -0.12, 0.32);
+  head.add(snout);
+  for (const sx of [-1, 1]) {
+    const eye = box(0.07, 0.07, 0.02, black);
+    eye.position.set(sx * 0.14, 0.08, 0.27);
+    head.add(eye);
+    const horn = box(0.06, 0.16, 0.06, 0xfff8e1);
+    horn.position.set(sx * 0.18, 0.32, -0.05);
+    head.add(horn);
+    const ear = box(0.18, 0.08, 0.1, black);
+    ear.position.set(sx * 0.32, 0.14, -0.05);
+    head.add(ear);
+  }
+  g.add(head);
+  const udder = box(0.3, 0.14, 0.3, pink);
+  udder.position.set(0, 0.62, -0.35);
+  g.add(udder);
+  const tail = box(0.05, 0.5, 0.05, black);
+  tail.position.set(0, 1.05, -0.77);
+  tail.rotation.x = 0.25;
+  g.add(tail);
+  const legs = [[-0.27, 0.5], [0.27, 0.5], [-0.27, -0.5], [0.27, -0.5]].map(([x, z]) => {
+    const l = makeLeg(0.18, 0.68, white, x, 0.68, z);
+    const hoof = box(0.19, 0.1, 0.19, black);
+    hoof.position.y = -0.63;
+    l.add(hoof);
+    g.add(l);
+    return l;
+  });
+  g.userData = { legs, head, tail, headBaseY: 1.2, kind: "cow" };
+  return g;
+}
+
+function makeChicken(rooster = false) {
+  const g = new THREE.Group();
+  const color = rooster ? 0xbf6a2b : 0xfafafa;
+  const body = box(0.3, 0.28, 0.38, color);
+  body.position.y = 0.34;
+  g.add(body);
+  const tailF = box(0.22, 0.26, 0.1, rooster ? 0x1b5e20 : color);
+  tailF.position.set(0, 0.48, -0.2);
+  tailF.rotation.x = -0.4;
+  g.add(tailF);
+  const head = new THREE.Group();
+  head.position.set(0, 0.56, 0.16);
+  const skull = box(0.18, 0.2, 0.18, color);
+  head.add(skull);
+  const beak = box(0.07, 0.05, 0.1, 0xffb300);
+  beak.position.set(0, -0.01, 0.13);
+  head.add(beak);
+  const comb = box(0.04, rooster ? 0.14 : 0.08, 0.14, 0xe53935);
+  comb.position.set(0, 0.14, 0);
+  head.add(comb);
+  const wattle = box(0.04, 0.07, 0.04, 0xe53935);
+  wattle.position.set(0, -0.1, 0.1);
+  head.add(wattle);
+  for (const sx of [-1, 1]) {
+    const eye = box(0.03, 0.04, 0.02, 0x212121);
+    eye.position.set(sx * 0.09, 0.04, 0.05);
+    head.add(eye);
+  }
+  g.add(head);
+  const legs = [-0.07, 0.07].map((x) => { const l = makeLeg(0.04, 0.22, 0xffb300, x, 0.22, 0.02); g.add(l); return l; });
+  const s = rooster ? 1.15 : 1;
+  g.scale.setScalar(s);
+  g.userData = { legs, head, headBaseY: 0.56, kind: "chicken" };
+  return g;
+}
+
+function makeCat(color = 0xff9800) {
+  const g = new THREE.Group();
+  const body = box(0.26, 0.24, 0.55, color);
+  body.position.y = 0.34;
+  g.add(body);
+  const stripe = box(0.27, 0.05, 0.4, 0xe65100);
+  stripe.position.set(0, 0.45, 0);
+  if (color === 0xff9800) g.add(stripe);
+  const head = new THREE.Group();
+  head.position.set(0, 0.5, 0.3);
+  const skull = box(0.28, 0.24, 0.24, color);
+  head.add(skull);
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.12, 4), lambert(color));
+    ear.position.set(sx * 0.09, 0.16, 0);
+    head.add(ear);
+    const eye = box(0.05, 0.05, 0.02, 0x2e7d32);
+    eye.position.set(sx * 0.07, 0.03, 0.125);
+    head.add(eye);
+  }
+  const nose = box(0.04, 0.03, 0.02, 0xf48fb1);
+  nose.position.set(0, -0.04, 0.125);
+  head.add(nose);
+  g.add(head);
+  const tail = box(0.05, 0.42, 0.05, color);
+  tail.position.set(0, 0.55, -0.3);
+  tail.rotation.x = -0.35;
+  g.add(tail);
+  const legs = [[-0.08, 0.18], [0.08, 0.18], [-0.08, -0.18], [0.08, -0.18]].map(([x, z]) => { const l = makeLeg(0.07, 0.24, color, x, 0.24, z); g.add(l); return l; });
+  g.userData = { legs, head, tail, headBaseY: 0.5, kind: "cat" };
+  return g;
+}
+
+function makeBird(color = 0x37474f) {
+  const g = new THREE.Group();
+  const body = box(0.16, 0.14, 0.42, color);
+  g.add(body);
+  const head = box(0.14, 0.14, 0.14, color);
+  head.position.set(0, 0.06, 0.25);
+  g.add(head);
+  const beak = box(0.04, 0.04, 0.08, 0xffb300);
+  beak.position.set(0, 0.05, 0.35);
+  g.add(beak);
+  const wings = [-1, 1].map((sx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(sx * 0.08, 0.03, 0);
+    const w = box(0.5, 0.03, 0.22, color);
+    w.position.x = sx * 0.25;
+    pivot.add(w);
+    g.add(pivot);
+    return pivot;
+  });
+  g.userData = { wings };
+  return g;
+}
+
+function makeFly() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), lambert(0x212121));
+  body.scale.set(1, 0.9, 1.4);
+  g.add(body);
+  const eyes = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), lambert(0xb71c1c));
+  eyes.position.set(0, 0.02, 0.07);
+  g.add(eyes);
+  const wingMat = new THREE.MeshBasicMaterial({ color: 0xe3f2fd, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false });
+  const wings = [-1, 1].map((sx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(sx * 0.03, 0.05, -0.01);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(0.07, 10), wingMat);
+    w.userData.ownGeometry = true;
+    w.rotation.x = -Math.PI / 2;
+    w.scale.set(0.7, 1.2, 1);
+    w.position.x = sx * 0.06;
+    pivot.add(w);
+    g.add(pivot);
+    return pivot;
+  });
+  g.userData = { wings };
+  return g;
+}
+
+// ──────────────────────────────────────────────────────────────
 //  Etiquetas (sprites con texto y emoji)
 // ──────────────────────────────────────────────────────────────
 
@@ -619,12 +800,14 @@ export async function mountHuerta3D(container, state, opts = {}) {
   hud.innerHTML = `
     <span class="h3d-chip"><span class="h3d-place-icon">🌍</span><span class="h3d-place-label">La granja</span><span class="h3d-beta">BETA</span></span>
     <span class="h3d-btn-group" role="group" aria-label="Cambiar vista">
+      <button class="h3d-btn h3d-quiz" data-quiz="1" title="Pon a prueba tus conocimientos">🧠</button>
       <button class="h3d-btn" data-view="juego" title="Granja 2.5D">🌻</button>
       <button class="h3d-btn" data-view="clasica" title="Vista clásica">📋</button>
       <button class="h3d-btn active" data-view="3d" title="Huerta 3D (Beta)">3D</button>
     </span>
   `;
   root.appendChild(hud);
+  hud.querySelector("[data-quiz]").addEventListener("click", () => openQuizFromLibrary());
   hud.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.view !== "3d" && opts.onSwitchView) opts.onSwitchView(b.dataset.view);
   }));
@@ -878,6 +1061,145 @@ export async function mountHuerta3D(container, state, opts = {}) {
     treeBoxes.push({ x1: x - r, x2: x + r, z1: z - r, z2: z + r });
   });
 
+  // ── Animales que andan por la granja ──
+  // Caminan a un punto al azar dentro de la cerca, sin meterse a los edificios ni a los árboles,
+  // y a ratos se quedan quietos (las vacas pastan, las gallinas picotean, los gatos se sientan).
+  const critters = [];
+  const blockedBoxes = BUILDINGS.map((b) => ({ x1: b.x - b.w / 2 - 0.7, x2: b.x + b.w / 2 + 0.7, z1: b.z - b.d / 2 - 0.7, z2: b.z + b.d / 2 + 0.7 }))
+    .concat(treeBoxes.map((tb) => ({ x1: tb.x1 - 0.3, x2: tb.x2 + 0.3, z1: tb.z1 - 0.3, z2: tb.z2 + 0.3 })));
+  const freeSpot = (x, z) => Math.abs(x) < F - 1.3 && Math.abs(z) < F - 1.3 && !blockedBoxes.some((bx) => x > bx.x1 && x < bx.x2 && z > bx.z1 && z < bx.z2);
+  function randomSpot(cx, cz, radius) {
+    for (let i = 0; i < 30; i++) {
+      const x = cx + (Math.random() * 2 - 1) * radius;
+      const z = cz + (Math.random() * 2 - 1) * radius;
+      if (freeSpot(x, z)) return new THREE.Vector3(x, 0, z);
+    }
+    return null;
+  }
+  const species = {
+    cow: { make: () => makeCow(), speed: 0.55, step: 4, home: [-8, 11, 6], pause: [3, 8] },
+    chicken: { make: (i) => makeChicken(i === 0), speed: 0.9, step: 11, home: [-8, 4, 5], pause: [1, 3] },
+    cat: { make: (i) => makeCat(i === 0 ? 0xff9800 : 0x616161), speed: 0.8, step: 7, home: [3, 3, 11], pause: [2, 7] }
+  };
+  const herd = lowEnd ? { cow: 2, chicken: 4, cat: 1 } : { cow: 3, chicken: 6, cat: 2 };
+  Object.entries(herd).forEach(([kind, n]) => {
+    const sp = species[kind];
+    for (let i = 0; i < n; i++) {
+      const home = kind === "cow" && i === 2 ? [9, 11, 4] : sp.home; // una vaca pasta al otro lado
+      const start = randomSpot(home[0], home[1], home[2]) || new THREE.Vector3(home[0], 0, home[1]);
+      const a = sp.make(i);
+      a.position.copy(start);
+      a.rotation.y = Math.random() * Math.PI * 2;
+      world.add(a);
+      critters.push({ obj: a, kind, sp, home, target: null, wait: Math.random() * 3, phase: Math.random() * 10 });
+    }
+  });
+
+  // Aves que vuelan en círculos sobre la granja
+  const birds = [];
+  const birdColors = [0x37474f, 0x5d4037, 0x1565c0, 0x455a64];
+  for (let i = 0; i < (lowEnd ? 2 : 4); i++) {
+    const b = makeBird(birdColors[i % birdColors.length]);
+    world.add(b);
+    birds.push({ obj: b, r: 7 + i * 2.5, h: 6.5 + (i % 2) * 1.5, speed: (0.25 + i * 0.05) * (i % 2 ? -1 : 1), ang: i * 1.7, cx: (i % 2 ? 3 : -3), cz: -2 + i });
+  }
+
+  // Moscas zumbando sobre la compostera y el mercado
+  const flies = [];
+  [["compost", lowEnd ? 3 : 5], ["market", lowEnd ? 2 : 4]].forEach(([id, n]) => {
+    const b = BUILDINGS.find((x) => x.id === id);
+    for (let i = 0; i < n; i++) {
+      const fl = makeFly();
+      fl.scale.setScalar(1.5);
+      world.add(fl);
+      flies.push({ obj: fl, cx: b.x, cz: b.z, y: (id === "compost" ? 1.2 : 2.2) + Math.random() * 0.6, r: 0.6 + Math.random() * 0.9, seed: Math.random() * 100, speed: 1.6 + Math.random() * 1.4 });
+    }
+  });
+
+  const tmpV = new THREE.Vector3();
+  function updateAnimals(dt, t) {
+    for (const c of critters) {
+      const { obj, sp, kind } = c;
+      const ud = obj.userData;
+      let moving = false;
+      if (c.wait > 0) {
+        c.wait -= dt;
+      } else {
+        if (!c.target) {
+          c.target = randomSpot(obj.position.x, obj.position.z, sp.step)
+            || randomSpot(c.home[0], c.home[1], c.home[2]);
+          if (!c.target) c.wait = 1;
+        }
+        if (c.target) {
+          tmpV.subVectors(c.target, obj.position);
+          tmpV.y = 0;
+          const dist = tmpV.length();
+          if (dist < 0.15) {
+            c.target = null;
+            c.wait = sp.pause[0] + Math.random() * (sp.pause[1] - sp.pause[0]);
+          } else {
+            const step = Math.min(dist, sp.speed * dt);
+            tmpV.normalize();
+            const nx = obj.position.x + tmpV.x * step;
+            const nz = obj.position.z + tmpV.z * step;
+            if (freeSpot(nx, nz)) {
+              obj.position.x = nx;
+              obj.position.z = nz;
+              moving = true;
+              // Girar suave hacia donde va
+              const want = Math.atan2(tmpV.x, tmpV.z);
+              let diff = want - obj.rotation.y;
+              diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+              obj.rotation.y += diff * Math.min(1, dt * 4);
+            } else {
+              c.target = null;
+              c.wait = 0.5;
+            }
+          }
+        }
+      }
+      c.phase += dt * (moving ? sp.speed * 9 : 0);
+      const swing = moving ? Math.sin(c.phase) * (kind === "cow" ? 0.35 : 0.6) : 0;
+      ud.legs.forEach((l, i) => { l.rotation.x = (i % 2 === 0 ? swing : -swing) * (i >= 2 ? -1 : 1); });
+      // Quietos: la vaca pasta, la gallina picotea, el gato menea la cola
+      if (kind === "cow") {
+        ud.head.position.y = ud.headBaseY - (moving ? 0 : 0.35);
+        ud.head.rotation.x = moving ? 0 : 0.6;
+        ud.tail.rotation.z = Math.sin(t * 2 + c.phase) * 0.3;
+      } else if (kind === "chicken") {
+        const peck = !moving && Math.sin(t * 7 + c.phase * 3) > 0.6;
+        ud.head.rotation.x = peck ? 0.9 : 0;
+        ud.head.position.y = ud.headBaseY - (peck ? 0.08 : 0);
+        obj.position.y = moving ? Math.abs(Math.sin(c.phase * 2)) * 0.03 : 0;
+      } else if (kind === "cat") {
+        ud.tail.rotation.z = Math.sin(t * 3 + c.phase) * 0.4;
+        ud.head.rotation.y = moving ? 0 : Math.sin(t * 0.7 + c.phase) * 0.5;
+      }
+    }
+    for (const b of birds) {
+      b.ang += b.speed * dt;
+      const x = b.cx + Math.cos(b.ang) * b.r;
+      const z = b.cz + Math.sin(b.ang) * b.r;
+      b.obj.position.set(x, b.h + Math.sin(t * 1.3 + b.r) * 0.4, z);
+      // Mira hacia donde vuela (tangente del círculo)
+      b.obj.rotation.y = Math.atan2(-Math.sin(b.ang) * Math.sign(b.speed), Math.cos(b.ang) * Math.sign(b.speed));
+      const flap = Math.sin(t * 9 + b.r) * 0.7;
+      b.obj.userData.wings[0].rotation.z = flap;
+      b.obj.userData.wings[1].rotation.z = -flap;
+    }
+    for (const fl of flies) {
+      const k = t * fl.speed + fl.seed;
+      const x = fl.cx + Math.sin(k) * fl.r + Math.sin(k * 2.7) * 0.25;
+      const z = fl.cz + Math.cos(k * 1.3) * fl.r * 0.7 + Math.cos(k * 3.1) * 0.2;
+      const y = fl.y + Math.sin(k * 2.1) * 0.3;
+      fl.obj.rotation.y = Math.atan2(x - fl.obj.position.x, z - fl.obj.position.z);
+      fl.obj.position.set(x, y, z);
+      const buzz = Math.sin(t * 60 + fl.seed) * 0.9;
+      fl.obj.userData.wings[0].rotation.z = buzz;
+      fl.obj.userData.wings[1].rotation.z = -buzz;
+    }
+  }
+
   // Nubes que pasan
   const clouds = new THREE.Group();
   const cloudMat = lambert(0xffffff);
@@ -1000,9 +1322,10 @@ export async function mountHuerta3D(container, state, opts = {}) {
       side.position.set(sx * L.w / 2, L.h / 2, 0);
       libraryRoom.add(side);
     }
-    // Estantes llenos de libros (tocarlos abre el libro)
-    [[-2.7, -L.d / 2 + 0.3, 0], [0, -L.d / 2 + 0.3, 0], [2.7, -L.d / 2 + 0.3, 0], [-L.w / 2 + 0.3, -0.6, Math.PI / 2], [L.w / 2 - 0.3, -0.6, -Math.PI / 2]]
-      .forEach(([x, z, ry]) => {
+    // Estantes llenos de libros: cada uno es una sección del libro y tiene su letrero
+    [[-2.7, -L.d / 2 + 0.3, 0, "bitacora", "📋 Bitácora"], [0, -L.d / 2 + 0.3, 0, "plantas", "🌱 Plantas"], [2.7, -L.d / 2 + 0.3, 0, "abonos", "🧪 Abonos"],
+      [-L.w / 2 + 0.3, -0.6, Math.PI / 2, "aliados", "🐞 Animales aliados"], [L.w / 2 - 0.3, -0.6, -Math.PI / 2, "remedios", "🛡️ Plagas y remedios"]]
+      .forEach(([x, z, ry, tab, title]) => {
         const sh = makeBookshelf(2.3, 2.5);
         sh.position.set(x, 0, z);
         sh.rotation.y = ry;
@@ -1011,8 +1334,12 @@ export async function mountHuerta3D(container, state, opts = {}) {
         hit.userData.ownGeometry = true;
         hit.position.set(x, 1.25, z);
         hit.rotation.y = ry;
+        hit.userData.bookTab = tab;
         libraryRoom.add(hit);
         libTargets.push(hit);
+        const sign = makeLabel(title, null, { accent: "#6d4c41", width: ry ? 1.7 : 2.1 });
+        sign.position.set(x + Math.sin(ry) * (ry ? 1 : 0.55), 2.75, z + Math.cos(ry) * 0.55);
+        libraryRoom.add(sign);
       });
     // Mesa de lectura con el libro abierto, una lámpara y un globo terráqueo
     const table = box(2, 0.1, 1, COLORS.wood);
@@ -1050,8 +1377,12 @@ export async function mountHuerta3D(container, state, opts = {}) {
     const tableHit = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 1), new THREE.MeshBasicMaterial({ visible: false }));
     tableHit.userData.ownGeometry = true;
     tableHit.position.set(0, 0.45, 0.6);
+    tableHit.userData.quiz = true;
     libraryRoom.add(tableHit);
     libTargets.push(tableHit);
+    const quizSign = makeLabel("🧠 Pon a prueba", "tus conocimientos", { accent: "#2e7d32", width: 1.9 });
+    quizSign.position.set(0, 1.75, 0.6);
+    libraryRoom.add(quizSign);
   }
   const libraryPlayerSpot = new THREE.Vector3(-1.4, 0, LIBRARY_ROOM.d / 2 - 1.2).add(LIBRARY_ORIGIN);
 
@@ -1373,114 +1704,24 @@ export async function mountHuerta3D(container, state, opts = {}) {
     }
   }
 
-  // ── Libro de la biblioteca: fichas de plantas, abonos, aliados y remedios ──
-  const book = document.createElement("div");
-  book.className = "h3d-book";
-  root.appendChild(book);
-  let libData = null;
-  let bookTab = "plantas";
-  let bookPlant = null;
-
+  // ── Biblioteca: el mismo libro de la Granja 2.5D (library-book.js), con Bitácora ──
+  // Cada estante abre su sección; la mesa abre "Pon a prueba tus conocimientos".
+  let bookMod = null;
+  async function openBook(tab) {
+    try {
+      bookMod = bookMod || await import("./library-book.js?v=74");
+      if (disposed || insideId !== "biblioteca") return;
+      bookMod.openLibraryBook(tab);
+    } catch (err) {
+      showToast("📶 No se pudo abrir el libro. Revisa tu conexión.");
+    }
+  }
   function closeBook() {
-    book.style.display = "none";
-    if (insideId === "biblioteca") showHint("📖 Toca un estante o la mesa para abrir el libro", 4000);
+    if (bookMod) bookMod.closeLibraryBook();
   }
-
-  async function openBook() {
-    book.style.display = "flex";
-    if (!libData) {
-      book.innerHTML = '<div class="h3d-book-body"><p>📖 Abriendo el libro…</p></div>';
-      try {
-        libData = await import("./library-data.js?v=72");
-      } catch (err) {
-        book.innerHTML = '<div class="h3d-book-body"><p>📶 No se pudo abrir el libro. Revisa tu conexión.</p></div>';
-        return;
-      }
-    }
-    if (disposed) return;
-    renderBook();
-  }
-
-  function seedName(id) {
-    const s = (currentState.catalog || []).find((c) => c.id === id);
-    return s ? `${s.icon} ${s.name}` : id;
-  }
-
-  function neighborRow(n, bad) {
-    const label = n.id ? seedName(n.id) : `${n.icon || "🌱"} ${n.nombre}`;
-    return `<div class="h3d-chip-row ${bad ? "bad" : ""}"><strong>${escapeHtml(label)}</strong>: ${escapeHtml(n.por)}</div>`;
-  }
-
-  function methodLabel(s) {
-    if (s.method === "trasplante") return `Semillero de ${s.seedbedDays || "unos"} días y luego trasplante`;
-    if (s.method === "directa") return "Siembra directa en la cama";
-    return s.method ? escapeHtml(s.method) : "—";
-  }
-
-  function plantSheet(s) {
-    const g = (libData.PLANT_GUIDE || {})[s.id];
-    const range = (a) => Array.isArray(a) && a.length === 2 ? `${a[0]} a ${a[1]}` : null;
-    const facts = [
-      ["🌱 Cómo se siembra", methodLabel(s)],
-      ["⏳ Germina en", range(s.germinationDays) ? `${range(s.germinationDays)} días` : "—"],
-      ["🧺 Cosecha", `~${s.daysToHarvest} días${range(s.harvestRangeDays) ? ` (${range(s.harvestRangeDays)})` : ""}`],
-      ["☀️ Luz", escapeHtml(s.sunlight || "—")],
-      ["💧 Riego", `cada ${s.wateringIntervalDays} días`],
-      ["🍃 Abono", `cada ${s.fertilizingIntervalDays} días`]
-    ];
-    let html = `<button class="h3d-back">← Todas las plantas</button>
-      <h4 style="font-size:1.15rem">${escapeHtml(s.icon)} ${escapeHtml(s.name)} <small style="color:#8d6e63;font-weight:500;font-style:italic">${escapeHtml(s.scientificName)}</small></h4>
-      <h4>⏱️ Tiempos</h4>
-      <div class="h3d-facts">${facts.map(([k, v]) => `<div class="h3d-fact"><b>${k}</b>${v}</div>`).join("")}</div>`;
-    if (s.stages && s.stages.length) {
-      html += `<h4>📈 Etapas</h4><div class="h3d-stages">${s.stages.map((st) => `<span class="h3d-stage">${escapeHtml(st.icon || "")} ${escapeHtml(st.name)} · hasta el día ${st.untilDay}</span>`).join("")}</div>`;
-    }
-    if (g) {
-      html += `<h4>🧪 Mejor abono</h4><ul>${g.abono.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>`;
-      html += `<h4>🤝 Buenas vecinas (siémbralas juntas)</h4><div class="h3d-chips">${g.buenas.map((n) => neighborRow(n, false)).join("")}</div>`;
-      html += `<h4>🚫 Malas vecinas (sepáralas)</h4><div class="h3d-chips">${g.malas.map((n) => neighborRow(n, true)).join("")}</div>`;
-      html += `<h4>🐛 Plagas y cómo controlarlas</h4>${g.plagas.map((p) => `<div class="h3d-card-row"><strong>${p.icon} ${escapeHtml(p.nombre)}</strong><br>${escapeHtml(p.control)}</div>`).join("")}`;
-      if (g.dato) html += `<h4>💡 Dato</h4><div class="h3d-note">${escapeHtml(g.dato)}</div>`;
-    } else {
-      html += `<h4>📖 Ficha</h4><p>Pronto agregaremos su abono, vecinas y plagas.</p>`;
-    }
-    if (s.notes) html += `<h4>📝 En nuestra huerta</h4><p>${escapeHtml(s.notes)}</p>`;
-    return html;
-  }
-
-  function renderBook() {
-    const tabs = [["plantas", "🌱 Plantas"], ["abonos", "🧪 Abonos"], ["aliados", "🐞 Animales aliados"], ["remedios", "🛡️ Plagas y remedios"]];
-    let body = "";
-    if (bookTab === "plantas") {
-      const s = bookPlant && (currentState.catalog || []).find((c) => c.id === bookPlant);
-      if (s) body = plantSheet(s);
-      else {
-        const list = currentState.catalog || [];
-        body = `<p>Toca una planta para ver cuándo se cosecha, su mejor abono, con cuáles sembrarla y cómo cuidarla de las plagas.</p>
-          <div class="h3d-plant-grid">${list.map((c) => `<button class="h3d-plant-card" data-plant="${escapeHtml(c.id)}"><span>${escapeHtml(c.icon)}</span>${escapeHtml(c.name)}</button>`).join("")}</div>`;
-        if (!list.length) body += "<p>Cargando el catálogo de plantas…</p>";
-      }
-    } else if (bookTab === "abonos") {
-      body = `<p>Abonos naturales que podemos hacer en el colegio. Una planta bien alimentada resiste mejor las plagas.</p>
-        ${libData.FERTILIZERS.map((a) => `<div class="h3d-card-row"><strong>${a.icon} ${escapeHtml(a.nombre)}</strong><br>${escapeHtml(a.que)}<br><b>Cuándo:</b> ${escapeHtml(a.cuando)}<br><b>Sirve para:</b> ${escapeHtml(a.sirve)}</div>`).join("")}`;
-    } else if (bookTab === "aliados") {
-      body = `<p>Estos animales controlan las plagas gratis: es el <b>control biológico</b>. Si usamos venenos, también los matamos a ellos.</p>
-        ${libData.ALLIES.map((a) => `<div class="h3d-card-row"><strong>${a.icon} ${escapeHtml(a.nombre)}</strong><br>${escapeHtml(a.come)}<br><b>Cómo atraerlo:</b> ${escapeHtml(a.atraer)}</div>`).join("")}`;
-    } else {
-      body = `<h4>⚠️ Reglas de oro</h4><ul>${libData.REMEDY_RULES.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
-        <h4>🧴 Remedios caseros y naturales</h4>
-        ${libData.REMEDIES.map((a) => `<div class="h3d-card-row"><strong>${a.icon} ${escapeHtml(a.nombre)}</strong><br><b>Contra:</b> ${escapeHtml(a.contra)}<br>${escapeHtml(a.como)}</div>`).join("")}`;
-    }
-    book.innerHTML = `
-      <div class="h3d-book-head"><strong>📚 Biblioteca verde</strong><button class="h3d-panel-close" aria-label="Cerrar el libro">✕</button></div>
-      <div class="h3d-book-tabs">${tabs.map(([id, label]) => `<button class="h3d-book-tab ${bookTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`).join("")}</div>
-      <div class="h3d-book-body">${body}</div>`;
-    book.querySelector(".h3d-panel-close").addEventListener("click", closeBook);
-    book.querySelectorAll(".h3d-book-tab").forEach((b) => b.addEventListener("click", () => { bookTab = b.dataset.tab; bookPlant = null; renderBook(); }));
-    book.querySelectorAll(".h3d-plant-card").forEach((b) => b.addEventListener("click", () => { bookPlant = b.dataset.plant; renderBook(); }));
-    book.querySelector(".h3d-back")?.addEventListener("click", () => { bookPlant = null; renderBook(); });
-    // El libro se lee con scroll: que el dedo no gire la cámara de fondo
-    book.addEventListener("pointerdown", (e) => e.stopPropagation());
+  function openQuizFromLibrary() {
+    if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
+    else import("./quiz.js?v=74").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
@@ -1565,6 +1806,13 @@ export async function mountHuerta3D(container, state, opts = {}) {
     controls.maxDistance = 9.5;
     controls.target.copy(origin).add(new THREE.Vector3(0, 0.3, -0.4));
     const portrait = root.clientWidth < root.clientHeight;
+    if (origin === LIBRARY_ORIGIN) {
+      // En la biblioteca se mira de frente y un poco más bajo, para leer los letreros de los estantes
+      controls.maxDistance = 12;
+      controls.target.copy(origin).add(new THREE.Vector3(0, 1.4, -0.9));
+      camera.position.copy(controls.target).add(portrait ? new THREE.Vector3(0, 4.6, 10) : new THREE.Vector3(0, 3.4, 7.6));
+      return;
+    }
     const dist = portrait ? 9 : 7;
     camera.position.copy(controls.target).add(new THREE.Vector3(0, dist * 0.75, dist * 0.7));
   }
@@ -1645,7 +1893,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
     placeCameraInside(LIBRARY_ORIGIN);
     scene.fog.near = 40; scene.fog.far = 90;
     updateActionButton();
-    openBook();
+    showHint("📚 Cada estante es una sección: tócalo para leer. La mesa es el quiz 🧠", 7000);
   }
 
   function exitVivero() {
@@ -1689,7 +1937,9 @@ export async function mountHuerta3D(container, state, opts = {}) {
     pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     if (insideId === "biblioteca") {
-      if (raycaster.intersectObjects(libTargets, false)[0]) openBook();
+      const hitLib = raycaster.intersectObjects(libTargets, false)[0];
+      if (hitLib && hitLib.object.userData.quiz) openQuizFromLibrary();
+      else if (hitLib) openBook(hitLib.object.userData.bookTab);
       return;
     }
     if (insideId) {
@@ -1900,6 +2150,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
       } else if (a.kind === "bob") a.obj.position.y = a.baseY + Math.sin(t * 2.2 + a.phase) * 0.08;
       else if (a.kind === "pulse") a.obj.material.opacity = 0.45 + Math.sin(t * 3 + a.phase) * 0.3;
     }
+    if (world.visible) updateAnimals(dt, t);
     if (clouds.visible) clouds.children.forEach((c) => {
       c.position.x += c.userData.speed * dt;
       if (c.position.x > 50) c.position.x = -50;
@@ -1933,6 +2184,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
     setActive,
     dispose() {
       disposed = true;
+      closeBook();
       renderer.setAnimationLoop(null);
       clearTimeout(hintTimer);
       clearTimeout(toastTimer);

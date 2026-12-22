@@ -27,7 +27,7 @@ import {
   logDeadPlants,
   DEAD_PLANT_CAUSES
 } from "./huerta-service.js?v=72";
-import { openLibraryBook } from "./library-book.js?v=72";
+import { openLibraryBook } from "./library-book.js?v=74";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -156,6 +156,7 @@ export function renderOverworldMap(container, {
         <div class="hud-view-toggle">
           <button class="hud-toggle-btn active" onclick="window.switchHuertaViewMode('juego')" title="Vista de Juego 2.5D">🌻</button>
           <button class="hud-toggle-btn" onclick="window.switchHuertaViewMode('clasica')" title="Vista Lista Clásica">📋</button>
+          <button class="hud-toggle-btn" onclick="window.openGreenQuiz && window.openGreenQuiz()" title="Pon a prueba tus conocimientos">🧠</button>
           <button class="hud-toggle-btn hud-toggle-3d" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)">3D</button>
         </div>
       </div>

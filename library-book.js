@@ -188,7 +188,7 @@ function plantSheet(s) {
 function renderBook() {
   if (!overlay) return;
   const book = overlay.querySelector(".gf-book");
-  const tabs = [["bitacora", "📋 Bitácora"], ["plantas", "🌱 Plantas"], ["abonos", "🧪 Abonos"], ["aliados", "🐞 Animales aliados"], ["remedios", "🛡️ Plagas y remedios"]];
+  const tabs = [["bitacora", "📋 Bitácora"], ["plantas", "🌱 Plantas"], ["abonos", "🧪 Abonos"], ["aliados", "🐞 Animales aliados"], ["remedios", "🛡️ Plagas y remedios"], ["quiz", "🧠 Pon a prueba"]];
   let body = "";
   if (bookTab === "bitacora") {
     body = logBody();
@@ -218,6 +218,7 @@ function renderBook() {
     <div class="gf-book-body">${body}</div>`;
   book.querySelector(".gf-book-close").addEventListener("click", closeLibraryBook);
   book.querySelectorAll(".gf-book-tab").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.tab === "quiz") { closeLibraryBook(); if (window.openGreenQuiz) window.openGreenQuiz(); return; }
     bookTab = b.dataset.tab; bookPlant = null;
     if (bookTab === "bitacora" && !logState.loaded && !logState.loading) loadLogEvents(); else renderBook();
   }));
