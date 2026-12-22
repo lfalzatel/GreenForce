@@ -113,18 +113,18 @@ function buildHeaderHTML(basePath) {
         </div>
 
         <div class="dropdown-menu-list">
-          <!-- Selector Rápido de Tema (Primero) -->
+          <!-- Selector de tema (lo maneja tema.js) -->
           <div class="dropdown-theme-section" style="padding:10px 12px 14px 12px; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:8px;">
-            <span class="theme-label" style="font-size:0.72rem; letter-spacing:0.5px; font-weight:700; color:rgba(255,255,255,0.7); display:block; margin-bottom:8px;">TEMA RÁPIDO</span>
+            <span class="theme-label" style="font-size:0.72rem; letter-spacing:0.5px; font-weight:700; color:rgba(255,255,255,0.7); display:block; margin-bottom:8px;">TEMA</span>
             <div class="theme-selector-group">
-              <button class="theme-btn" id="themeLight" onclick="window.setTheme('light')" title="Modo Claro">
+              <button type="button" class="theme-btn" data-tema-btn="claro" title="Fondo claro y tarjetas blancas">
                 <i class="fas fa-sun"></i> Claro
               </button>
-              <button class="theme-btn" id="themeDark" onclick="window.setTheme('dark')" title="Modo Oscuro">
+              <button type="button" class="theme-btn" data-tema-btn="oscuro" title="Fondo oscuro, sin fotos">
                 <i class="fas fa-moon"></i> Oscuro
               </button>
-              <button class="theme-btn" id="themeSystem" onclick="window.setTheme('system')" title="Seguir Sistema">
-                <i class="fas fa-desktop"></i> Auto
+              <button type="button" class="theme-btn" data-tema-btn="original" title="Fotos de Green Force de fondo">
+                <i class="fas fa-leaf"></i> Original
               </button>
             </div>
           </div>
@@ -235,36 +235,8 @@ function initBackground(basePath) {
 
 // ── Tema ────────────────────────────────────────────────────────────────────
 function initTheme() {
-    window.setTheme = (theme) => {
-        document.body.classList.remove('dark-mode');
-        if (theme === 'dark' || theme === 'noche') {
-            document.body.classList.add('dark-mode');
-        } else if (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.body.classList.add('dark-mode');
-        }
-        const dataTheme = localStorage.getItem('gf_theme') || 'eco';
-        document.documentElement.setAttribute('data-theme', dataTheme);
-        document.body.setAttribute('data-theme', dataTheme);
-        localStorage.setItem('green-force-theme', theme);
-        localStorage.setItem('selected-theme', theme);
-        ['light','dark','system'].forEach(t => {
-            const btn = document.getElementById(`theme${t.charAt(0).toUpperCase() + t.slice(1)}`);
-            if (btn) btn.classList.toggle('active', t === theme);
-            document.querySelectorAll('.theme-btn').forEach(b => {
-                if (b.getAttribute('onclick')?.includes(`'${theme}'`)) b.classList.add('active');
-                else b.classList.remove('active');
-            });
-        });
-    };
-    const saved = localStorage.getItem('green-force-theme') || 'system';
-    window.setTheme(saved);
-    const dataTheme = localStorage.getItem('gf_theme') || 'eco';
-    document.documentElement.setAttribute('data-theme', dataTheme);
-    document.body.setAttribute('data-theme', dataTheme);
-
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if (localStorage.getItem('green-force-theme') === 'system') window.setTheme('system');
-    });
+    // El tema vive en tema.js; aquí solo se marca el botón activo del menú recién creado
+    window.refrescarTema && window.refrescarTema();
 }
 
 // ── Dropdowns ───────────────────────────────────────────────────────────────

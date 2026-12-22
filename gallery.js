@@ -416,6 +416,16 @@ window.currentDocuments = [];
 // --- DOCUMENTS LOGIC ---
 
 const staticDocuments = [
+    { title: 'Informe consolidado 2023 - 2026', type: 'pdf', year: '2026', url: 'assets/documents/2026-09 Informe consolidado Green Force 2023-2026.pdf', fileName: '2026-09 Informe consolidado Green Force 2023-2026.pdf' },
+    { title: 'Póster Green Force 2.0 - Encuentro Nacional 2026', type: 'pdf', year: '2026', url: 'assets/documents/2026-10 Poster Green Force 2.0 ENISI 2026.pdf', fileName: '2026-10 Poster Green Force 2.0 ENISI 2026.pdf' },
+    { title: 'Informe de actividades - Primer semestre 2026', type: 'pdf', year: '2026', url: 'assets/documents/2026-06-10 Informe de actividades primer semestre 2026.pdf', fileName: '2026-06-10 Informe de actividades primer semestre 2026.pdf' },
+    { title: 'PRAE Huella Verde Barro Blanco 2026 - 2029', type: 'pdf', year: '2026', url: 'assets/documents/PRAE Huella Verde Barro Blanco 2026-2029.pdf', fileName: 'PRAE Huella Verde Barro Blanco 2026-2029.pdf' },
+    { title: 'Permiso salida Día de Campo AGROSAVIA (Abril 2026)', type: 'pdf', year: '2026', url: 'assets/documents/2026-04-07 Permiso salida Dia de Campo Agrosavia.pdf', fileName: '2026-04-07 Permiso salida Dia de Campo Agrosavia.pdf' },
+    { title: 'Permiso salida Museo del Agua y Parque de la Conservación (Mayo 2026)', type: 'pdf', year: '2026', url: 'assets/documents/2026-03-25 Permiso salida Museo del Agua y Parque de la Conservacion.pdf', fileName: '2026-03-25 Permiso salida Museo del Agua y Parque de la Conservacion.pdf' },
+    { title: 'Solicitud de donación de árboles a EPM (Marzo 2026)', type: 'pdf', year: '2026', url: 'assets/documents/2026-03-25 Solicitud de donacion de arboles EPM.pdf', fileName: '2026-03-25 Solicitud de donacion de arboles EPM.pdf' },
+    { title: 'Solicitud de vinculación a la CAM (Febrero 2026)', type: 'pdf', year: '2026', url: 'assets/documents/2026-02-10 Solicitud de vinculacion a practicas ambientales CAM.pdf', fileName: '2026-02-10 Solicitud de vinculacion a practicas ambientales CAM.pdf' },
+    { title: 'Reconocimiento Oficial Grupo Ambiental 2026', type: 'pdf', year: '2026', url: 'assets/documents/2026-01-24 Reconocimiento oficial del Grupo Ambiental 2026.pdf', fileName: '2026-01-24 Reconocimiento oficial del Grupo Ambiental 2026.pdf' },
+    { title: 'Solicitud de insumos para 2026', type: 'pdf', year: '2026', url: 'assets/documents/2025-11-23 Solicitud de insumos Green Force 2026.pdf', fileName: '2025-11-23 Solicitud de insumos Green Force 2026.pdf' },
     { title: 'Reconocimiento Oficial Grupo Ambiental 2024', type: 'pdf', year: '2024', url: 'assets/documents/1.1 Reconocimiento Oficial del Grupo Ambiental 2024.pdf', fileName: '1.1 Reconocimiento Oficial del Grupo Ambiental 2024.pdf', backgroundImage: 'assets/images/1. logo 1.jpg' },
     { title: 'Solicitud vinculación CORNARE', type: 'pdf', year: '2025', url: 'assets/documents/1.10. 6. Carta Solicitud de vinculación a prácticas ambientales y visitas pedagógicas CAM CORNARE.pdf', fileName: '1.10. 6. Carta Solicitud de vinculación.pdf', backgroundImage: 'assets/images/10. Capacitación CORNARE - 1.jpg' },
     { title: 'Solicitud visita Planta Tratamiento', type: 'pdf', year: '2025', url: 'assets/documents/1.11. 11. Carta Solicitud de pedagógica a la planta de tratamiento y participación en jornada de siembra de árboles.pdf', fileName: '1.11. 11. Carta Solicitud visita.pdf', backgroundImage: 'assets/images/13. Segunda siembra - 1.jpg' },
@@ -1193,8 +1203,9 @@ document.getElementById('uploadForm')?.addEventListener('submit', async (e) => {
 // --- MODAL LOGIC (Global attachment) ---
 let currentLightboxIndex = 0;
 
-window.openGalleryModal = (index) => {
-    const activity = window.currentGalleryActivities[index];
+window.openGalleryModal = (index) => mostrarAlbum(window.currentGalleryActivities[index]);
+
+function mostrarAlbum(activity) {
     if (!activity) return;
 
     const modal = document.getElementById('galleryModal');
@@ -1231,7 +1242,7 @@ window.openGalleryModal = (index) => {
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
     }
-};
+}
 
 // Open modal by activity ID — safe against filtered arrays
 window.openGalleryModalById = (activityId) => {
@@ -1816,130 +1827,217 @@ window.filterActivitiesByYear = (year) => {
 };
 
 // --- CRONOGRAMA LOGIC ---
+// La agenda abre con los meses que tienen actividades y, del mes elegido, solo sus días
+// con actividad. El calendario completo queda guardado detrás de un botón.
 
-// Calendar Component Logic
-let currentCalendarDate = new Date();
-let selectedCalendarDay = null; // Track selected day for filtering
+let agendaMes = null;                 // 'AAAA-MM', 'todo' (todos los meses) o null = elegir solo
+let selectedCalendarDay = null;       // Día elegido dentro del mes
+let calendarioAbierto = false;
 
-export function renderCalendar() {
-    const container = document.getElementById('calendar-container');
-    if (!container) return;
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-    const year = currentCalendarDate.getFullYear();
-    const month = currentCalendarDate.getMonth();
-
-    // First and last day of month
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-
-    // Day of week of first day (0-6, Adjust to start on Monday if needed, but standard is Sunday 0)
-    let startingDay = firstDay.getDay();
-
-    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    ];
-
-    // Prepare events for this month
-    const monthEvents = (window.currentCronogramaItems || []).filter(item => {
-        let d = null;
-        if (item.date && item.date.toDate) d = item.date.toDate();
-        else if (item.date) d = new Date(item.date);
-        return d && d.getFullYear() === year && d.getMonth() === month;
-    });
-
-    let html = `
-        <div class="calendar-header">
-            <h3>${monthNames[month]} ${year}</h3>
-            <div class="calendar-nav">
-                <button class="cal-btn" onclick="window.changeCalendarMonth(-1)"><i class="fas fa-chevron-left"></i></button>
-                <button class="cal-btn" onclick="window.changeCalendarMonth(1)"><i class="fas fa-chevron-right"></i></button>
-            </div>
-        </div>
-        <div class="calendar-grid">
-            <div class="cal-weekday">Dom</div>
-            <div class="cal-weekday">Lun</div>
-            <div class="cal-weekday">Mar</div>
-            <div class="cal-weekday">Mié</div>
-            <div class="cal-weekday">Jue</div>
-            <div class="cal-weekday">Vie</div>
-            <div class="cal-weekday">Sáb</div>
-    `;
-
-    // Fill empty days
-    for (let i = 0; i < startingDay; i++) {
-        html += `<div class="cal-day empty"></div>`;
-    }
-
-    // Fill actual days
-    const today = new Date();
-    for (let day = 1; day <= lastDay.getDate(); day++) {
-        const dateObj = new Date(year, month, day);
-        const isToday = dateObj.toDateString() === today.toDateString() ? 'today' : '';
-
-        // Check for events on this day
-        const dayEvents = (window.currentCronogramaItems || []).filter(item => {
-            let d = null;
-            if (item.date && item.date.toDate) d = item.date.toDate();
-            else if (item.date) d = new Date(item.date);
-            // Compare components to avoid timezone shifts
-            return d && d.getFullYear() === year && d.getMonth() === month && d.getDate() === day;
-        });
-
-        const hasEvent = dayEvents.length > 0 ? 'has-event' : '';
-        const eventStatus = hasEvent ? (dateObj < today ? 'done' : 'upcoming') : '';
-
-        const isSelected = selectedCalendarDay === day ? 'selected' : '';
-        html += `
-            <div class="cal-day ${isToday} ${hasEvent} ${eventStatus} ${isSelected}" onclick="window.scrollToEventOnDay(${day})">
-                ${day}
-                ${hasEvent ? '<div class="event-dot"></div>' : ''}
-            </div>
-        `;
-    }
-
-    html += `</div>`;
-    container.innerHTML = html;
-}
-
-// Global window functions for calendar interaction
-window.changeCalendarMonth = (offset) => {
-    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + offset);
-    renderCalendar();
+// Álbum de la galería que corresponde a cada evento de la agenda.
+// Se enlaza por id y no por fecha: el 20 de mayo hubo dos eventos distintos.
+const ALBUM_POR_EVENTO = {
+    n7EwSLpqBeZNu9HLU39Z: 'seed_2026_mantenimiento_feb',
+    tZpd4xTBqc6UZQLGY3RK: 'seed_2026_agrosavia',
+    '1tyzTFafwIevcD3wr29b': 'seed_2026_museo_agua',
+    ww4xuTaCiTNA4Qshd6Yj: 'seed_2026_cubo',
+    '56wgS4pmqEXZInqUMCLc': 'seed_2026_huerta_jul',
+    q3ivWPmBtud9JfllsFZS: 'seed_2026_huerta_ago',
+    rr23xBefWNM0DdhM6BLR: 'seed_2026_expotalento',
+    MB97OYrAt7E6lmJi71RW: 'seed_2026_enisi'
 };
 
-window.scrollToEventOnDay = (day) => {
-    const year = currentCalendarDate.getFullYear();
-    const month = currentCalendarDate.getMonth();
+// Álbum con fotos de un evento: las suyas propias o las del álbum enlazado
+function albumDeEvento(event) {
+    if (event.images && event.images.length > 0) return event;
+    const albumId = event.albumId || ALBUM_POR_EVENTO[event.id];
+    if (!albumId) return null;
+    const album = (window.currentGalleryActivities || []).find(a => a.id === albumId)
+        || seedData.activities.find(a => a.id === albumId);
+    return album && album.images && album.images.length > 0 ? album : null;
+}
 
-    // Toggle selection: if clicking the same day, clear filter
-    if (selectedCalendarDay === day) {
-        selectedCalendarDay = null;
-        loadCronograma(); // Reload all events
-        renderCalendar(); // Re-render calendar to remove selection
-        return;
-    }
+window.verFotosDeEvento = (eventId) => {
+    const event = (window.currentCronogramaItems || []).find(e => e.id === eventId);
+    const album = event && albumDeEvento(event);
+    if (album) mostrarAlbum(album);
+};
 
-    selectedCalendarDay = day;
+function fechaDeEvento(event) {
+    if (event.date && event.date.toDate) return event.date.toDate();
+    if (typeof event.date === 'string') return new Date(event.date.length === 10 ? event.date + 'T00:00:00' : event.date);
+    if (event.date) return new Date(event.date);
+    return null;
+}
 
-    // Filter events for this specific day
-    const filteredEvents = (window.currentCronogramaItems || []).filter(item => {
-        let d = null;
-        if (item.date && item.date.toDate) d = item.date.toDate();
-        else if (item.date) d = new Date(item.date);
-        return d && d.getFullYear() === year && d.getMonth() === month && d.getDate() === day;
+const claveMes = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+function inicioDeHoy() {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return hoy;
+}
+
+// Eventos según los filtros de año y estado
+function eventosFiltrados() {
+    const year = document.getElementById('cronogramaYearSelect')?.value || 'all';
+    const status = document.getElementById('cronogramaStatusSelect')?.value || 'all';
+    const hoy = inicioDeHoy();
+
+    return (window.currentCronogramaItems || []).filter(event => {
+        const fecha = fechaDeEvento(event);
+        if (!fecha) return false;
+        if (year !== 'all' && String(fecha.getFullYear()) !== year) return false;
+        if (status === 'upcoming') return fecha >= hoy;
+        if (status === 'past') return fecha < hoy;
+        return true;
     });
+}
 
-    // Render filtered events
-    renderCronogramaItems(filteredEvents, true);
+// Mes con el que abre la agenda: el actual, si no el próximo con actividades, si no el último
+function mesInicial(claves) {
+    const actual = claveMes(new Date());
+    return claves.find(c => c >= actual) || claves[claves.length - 1] || null;
+}
 
-    // Re-render calendar to show selection
-    renderCalendar();
+function eventosVisibles(eventos) {
+    if (agendaMes === 'todo') return eventos;
+    return eventos.filter(e => {
+        const f = fechaDeEvento(e);
+        return claveMes(f) === agendaMes && (selectedCalendarDay === null || f.getDate() === selectedCalendarDay);
+    });
+}
 
-    // Scroll to timeline container
-    const container = document.getElementById('timeline-container');
-    if (container) {
-        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function renderAgenda() {
+    const eventos = eventosFiltrados();
+    const claves = [...new Set(eventos.map(e => claveMes(fechaDeEvento(e))))].sort();
+    if (agendaMes !== 'todo' && !claves.includes(agendaMes)) {
+        // Con el calendario abierto se puede mirar un mes sin actividades
+        if (!agendaMes || !calendarioAbierto) {
+            agendaMes = mesInicial(claves);
+            selectedCalendarDay = null;
+        }
     }
+    renderCalendar(eventos, claves);
+    renderCronogramaItems(eventosVisibles(eventos));
+}
+
+export function renderCalendar(eventos = eventosFiltrados(), claves = null) {
+    const container = document.getElementById('calendar-container');
+    if (!container) return;
+    if (!claves) claves = [...new Set(eventos.map(e => claveMes(fechaDeEvento(e))))].sort();
+
+    const wrapper = document.getElementById('calendar-wrapper');
+    if (wrapper) wrapper.style.display = claves.length === 0 && !calendarioAbierto ? 'none' : '';
+
+    const variosAnios = new Set(claves.map(c => c.slice(0, 4))).size > 1;
+    const cuenta = (clave) => eventos.filter(e => claveMes(fechaDeEvento(e)) === clave).length;
+
+    const pestanas = [
+        `<button type="button" class="agenda-mes ${agendaMes === 'todo' ? 'active' : ''}" aria-pressed="${agendaMes === 'todo'}" onclick="window.elegirMesAgenda('todo')">Todo <span>${eventos.length}</span></button>`,
+        ...claves.map(c => {
+            const [anio, mes] = c.split('-');
+            const activo = c === agendaMes;
+            return `<button type="button" class="agenda-mes ${activo ? 'active' : ''}" aria-pressed="${activo}" onclick="window.elegirMesAgenda('${c}')">${MESES[mes - 1].slice(0, 3)}${variosAnios ? ` ${anio.slice(2)}` : ''} <span>${cuenta(c)}</span></button>`;
+        })
+    ].join('');
+
+    let diasHtml = '';
+    if (agendaMes && agendaMes !== 'todo') {
+        const [anio, mes] = agendaMes.split('-').map(Number);
+        const hoy = inicioDeHoy();
+        const delMes = eventos.filter(e => claveMes(fechaDeEvento(e)) === agendaMes);
+        const dias = [...new Set(delMes.map(e => fechaDeEvento(e).getDate()))].sort((a, b) => a - b);
+        const chips = dias.map(dia => {
+            const fecha = new Date(anio, mes - 1, dia);
+            const n = delMes.filter(e => fechaDeEvento(e).getDate() === dia).length;
+            const elegido = selectedCalendarDay === dia;
+            return `
+                <button type="button" class="agenda-dia ${fecha < hoy ? 'done' : 'upcoming'} ${elegido ? 'selected' : ''}" aria-pressed="${elegido}"
+                        aria-label="${dia} de ${MESES[mes - 1]}, ${n} ${n === 1 ? 'actividad' : 'actividades'}" onclick="window.scrollToEventOnDay(${dia})">
+                    <small>${DIAS_CORTOS[fecha.getDay()]}</small>
+                    <strong>${dia}</strong>
+                    <span class="agenda-dia-puntos">${'<i></i>'.repeat(Math.min(n, 3))}</span>
+                </button>`;
+        }).join('');
+
+        diasHtml = `
+            <div class="agenda-mes-titulo">
+                <h3>${MESES[mes - 1]} ${anio}</h3>
+                <button type="button" class="agenda-calendario-btn" aria-expanded="${calendarioAbierto}" onclick="window.alternarCalendario()">
+                    <i class="fas fa-calendar-alt"></i> ${calendarioAbierto ? 'Ocultar calendario' : 'Ver calendario'}
+                </button>
+            </div>
+            ${calendarioAbierto ? htmlCalendario(anio, mes - 1, delMes) : `<div class="agenda-dias">${chips}</div>`}`;
+    }
+
+    container.innerHTML = `<div class="agenda-meses" role="group" aria-label="Meses con actividades">${pestanas}</div>${diasHtml}`;
+
+    // Dejar a la vista el mes elegido sin mover la página
+    const tira = container.querySelector('.agenda-meses');
+    const activo = tira.querySelector('.active');
+    if (activo) tira.scrollLeft = activo.offsetLeft - (tira.clientWidth - activo.offsetWidth) / 2;
+}
+
+// Cuadrícula del mes completo (solo cuando se pide)
+function htmlCalendario(year, month, delMes) {
+    const hoy = inicioDeHoy();
+    const totalDias = new Date(year, month + 1, 0).getDate();
+    let celdas = DIAS_CORTOS.map(d => `<div class="cal-weekday">${d}</div>`).join('');
+    celdas += '<div class="cal-day empty"></div>'.repeat(new Date(year, month, 1).getDay());
+
+    for (let day = 1; day <= totalDias; day++) {
+        const fecha = new Date(year, month, day);
+        const tiene = delMes.some(e => fechaDeEvento(e).getDate() === day);
+        const clases = [
+            fecha.getTime() === hoy.getTime() ? 'today' : '',
+            tiene ? `has-event ${fecha < hoy ? 'done' : 'upcoming'}` : '',
+            selectedCalendarDay === day ? 'selected' : ''
+        ].join(' ');
+        celdas += `<div class="cal-day ${clases}" ${tiene ? `onclick="window.scrollToEventOnDay(${day})"` : ''}>${day}${tiene ? '<div class="event-dot"></div>' : ''}</div>`;
+    }
+
+    return `
+        <div class="calendar-nav agenda-cal-nav">
+            <button type="button" class="cal-btn" aria-label="Mes anterior" onclick="window.changeCalendarMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button type="button" class="cal-btn" aria-label="Mes siguiente" onclick="window.changeCalendarMonth(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="calendar-grid">${celdas}</div>`;
+}
+
+window.elegirMesAgenda = (clave) => {
+    agendaMes = clave;
+    selectedCalendarDay = null;
+    renderAgenda();
+};
+
+window.alternarCalendario = () => {
+    calendarioAbierto = !calendarioAbierto;
+    renderAgenda();
+};
+
+window.changeCalendarMonth = (offset) => {
+    const [anio, mes] = agendaMes.split('-').map(Number);
+    const nuevo = new Date(anio, mes - 1 + offset, 1);
+    // El filtro de año acompaña al calendario para que no parezca vacío al cambiar de año
+    const yearSelect = document.getElementById('cronogramaYearSelect');
+    if (yearSelect && yearSelect.value !== 'all' && yearSelect.value !== String(nuevo.getFullYear())) {
+        const existe = [...yearSelect.options].some(o => o.value === String(nuevo.getFullYear()));
+        yearSelect.value = existe ? String(nuevo.getFullYear()) : 'all';
+    }
+    agendaMes = claveMes(nuevo);
+    selectedCalendarDay = null;
+    renderAgenda();
+};
+
+// Tocar un día muestra solo ese día; tocarlo otra vez vuelve al mes
+window.scrollToEventOnDay = (day) => {
+    selectedCalendarDay = selectedCalendarDay === day ? null : day;
+    renderAgenda();
 };
 
 export async function loadCronograma() {
@@ -1959,12 +2057,7 @@ export async function loadCronograma() {
         });
 
         window.currentCronogramaItems = events;
-
-        // Render both components
-        renderCalendar();
-
-        // Default filter for the timeline view (2026 by default and upcoming by default)
-        applyCronogramaFilters();
+        renderAgenda();
 
     } catch (e) {
         console.error("Error loading timeline:", e);
@@ -1976,98 +2069,54 @@ export function filterCronogramaByYear() {
     applyCronogramaFilters();
 }
 
-window.filterCronogramaByStatus = function (status) {
+window.verTodaLaAgenda = () => {
+    const year = document.getElementById('cronogramaYearSelect');
+    const status = document.getElementById('cronogramaStatusSelect');
+    if (status) status.value = 'all';
+    agendaMes = 'todo';
+    if (year && eventosFiltrados().length === 0) year.value = 'all';
+    selectedCalendarDay = null;
+    renderAgenda();
+};
+
+window.filterCronogramaByStatus = function () {
     applyCronogramaFilters();
 };
 
+// Al cambiar año o estado se vuelve a elegir el mes más útil
 export function applyCronogramaFilters() {
     if (!window.currentCronogramaItems) return;
-
-    // Get selected values from dropdowns
-    const yearSelect = document.getElementById('cronogramaYearSelect');
-    const statusSelect = document.getElementById('cronogramaStatusSelect');
-
-    const year = yearSelect ? yearSelect.value : 'all';
-    const status = statusSelect ? statusSelect.value : 'all';
-
-    const todayDate = new Date();
-    todayDate.setHours(0, 0, 0, 0); // Reset today's time strictly to midnight
-
-    const filtered = window.currentCronogramaItems.filter(event => {
-        let matchesYear = false;
-        let objectDate = null;
-
-        // Year logic
-        if (year === 'all') {
-            matchesYear = true;
-        } else if (event.year && event.year.toString() === year) {
-            matchesYear = true;
-        } else if (event.date && event.date.toDate) {
-            objectDate = event.date.toDate();
-            if (objectDate.getFullYear().toString() === year) {
-                matchesYear = true;
-            }
-        }
-
-        if (!matchesYear) return false;
-
-        // Status logic
-        let matchesStatus = false;
-        if (status === 'all') {
-            matchesStatus = true;
-        } else {
-            if (!objectDate && event.date && event.date.toDate) {
-                objectDate = event.date.toDate();
-            }
-
-            if (objectDate) {
-                // Ensure the event date is also midnight-aligned for direct day comparison if preferred,
-                // but usually just comparing time values is enough:
-                const eventDateZero = new Date(objectDate.getTime());
-                eventDateZero.setHours(0, 0, 0, 0);
-
-                if (status === 'upcoming') {
-                    matchesStatus = eventDateZero.getTime() >= todayDate.getTime();
-                } else if (status === 'past') {
-                    matchesStatus = eventDateZero.getTime() < todayDate.getTime();
-                }
-            } else {
-                // If it lacks a valid date object, we might just include it or exclude it. We'll include it for 'all', otherwise exclude.
-            }
-        }
-
-        return matchesStatus;
-    });
-
-    renderCronogramaItems(filtered);
+    if (agendaMes !== 'todo') agendaMes = null;
+    selectedCalendarDay = null;
+    renderAgenda();
 }
 
-function renderCronogramaItems(events, isFiltered = false) {
+function renderCronogramaItems(events) {
     const container = document.getElementById('timeline-container');
     if (!container) return;
 
     if (events.length === 0) {
-        const message = isFiltered
-            ? '<p class="text-center" style="padding: 2rem; color: #aaa;">No hay eventos en este día. <button onclick="selectedCalendarDay = null; loadCronograma(); renderCalendar();" style="color: var(--primary); text-decoration: underline; background: none; border: none; cursor: pointer; font-weight: 700;">Ver todos</button></p>'
-            : '<p class="text-center" style="padding: 2rem; color: #aaa;">No hay actividades para este año.</p>';
-        container.innerHTML = message;
+        const estado = document.getElementById('cronogramaStatusSelect')?.value;
+        const texto = eventosFiltrados().length > 0 ? 'No hay actividades en este mes.'
+            : estado === 'upcoming' ? 'Por ahora no hay actividades próximas.'
+                : 'No hay actividades con estos filtros.';
+        container.innerHTML = `
+            <div class="agenda-vacia">
+                <i class="far fa-calendar"></i>
+                <p>${texto}</p>
+                <button type="button" class="btn-view-photos-link" onclick="window.verTodaLaAgenda()">Ver todas las actividades</button>
+            </div>`;
         return;
     }
 
-    const now = new Date();
+    const hoy = inicioDeHoy();
 
     const eventsHtml = events.map((event) => {
-        let eventDate = null;
-        if (event.date && event.date.toDate) {
-            eventDate = event.date.toDate();
-        } else if (event.date) {
-            // Ensure we parse without timezone shift if it's a string from input
-            eventDate = typeof event.date === 'string' ? new Date(event.date + "T00:00:00") : new Date(event.date);
-        } else {
-            eventDate = event.createdAt?.toDate() || new Date();
-        }
+        const eventDate = fechaDeEvento(event) || event.createdAt?.toDate() || new Date();
+        const album = albumDeEvento(event);
+        const portada = album && formatImageUrl(album.thumbnail || album.images[0]);
 
-        const isPast = eventDate < now;
+        const isPast = eventDate < hoy;
         const statusClass = isPast ? 'status-done' : 'status-upcoming';
         const dateStr = eventDate.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -2119,9 +2168,11 @@ function renderCronogramaItems(events, isFiltered = false) {
                     </div>
                 </div>
 
-                ${event.images && event.images.length > 0 ? `
-                    <button class="btn-view-photos-link" onclick="window.openGalleryModalFromId('${event.id}')">
-                        <i class="fas fa-images"></i> Ver fotos de este evento
+                ${album ? `
+                    <button type="button" class="agenda-fotos" onclick="window.verFotosDeEvento('${event.id}')">
+                        <img src="${portada}" alt="" loading="lazy" onerror="this.style.display='none'">
+                        <span><i class="fas fa-images"></i> Ver ${album.images.length} ${album.images.length === 1 ? 'foto' : 'fotos'}</span>
+                        <i class="fas fa-chevron-right"></i>
                     </button>
                 ` : ''}
             </div>
@@ -2320,8 +2371,8 @@ function closeProfileDropdown() {
 // Download Cronograma as PDF
 function downloadCronogramaPDF() {
     // Get selected year from dropdown
-    const selectedYearText = document.getElementById('selectedYearText');
-    const selectedYear = selectedYearText ? selectedYearText.textContent : '2026';
+    const yearValue = document.getElementById('cronogramaYearSelect')?.value || '2026';
+    const selectedYear = yearValue === 'all' ? 'Todos' : yearValue;
 
     // Get all events
     let filteredEvents = window.currentCronogramaItems || [];

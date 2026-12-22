@@ -24,12 +24,6 @@ export function initSettingsDefaults() {
   if (localStorage.getItem('gf_voice_toggles_enabled') === null) localStorage.setItem('gf_voice_toggles_enabled', 'true');
   if (localStorage.getItem('gf_voice_gamification_enabled') === null) localStorage.setItem('gf_voice_gamification_enabled', 'true');
   if (localStorage.getItem('gf_sound_profile') === null) localStorage.setItem('gf_sound_profile', 'pop');
-  if (localStorage.getItem('gf_theme') === null) localStorage.setItem('gf_theme', 'eco');
-
-  // Aplicar tema en el elemento html
-  const theme = localStorage.getItem('gf_theme') || 'eco';
-  document.documentElement.setAttribute('data-theme', theme);
-  document.body.setAttribute('data-theme', theme);
 
   // Mostrar modal de aviso inicial de sonido en primera visita
   checkFirstVisitAudioNotice();
@@ -82,7 +76,6 @@ export function renderSettingsView(containerEl) {
   const voiceToggles = localStorage.getItem('gf_voice_toggles_enabled') !== 'false';
   const voiceGamification = localStorage.getItem('gf_voice_gamification_enabled') !== 'false';
   const soundProfile = localStorage.getItem('gf_sound_profile') || 'pop';
-  const currentTheme = localStorage.getItem('gf_theme') || 'eco';
 
   containerEl.innerHTML = `
     <div class="gf-settings-container">
@@ -266,15 +259,22 @@ export function renderSettingsView(containerEl) {
             <i class="fas fa-chevron-down chevron-icon"></i>
           </button>
           <div class="gf-accordion-body">
-            <div class="gf-setting-row" style="cursor:pointer;" id="gfOpenThemeModalBtn">
-              <div class="gf-setting-icon" style="background:rgba(6,182,212,0.15); color:#06b6d4;">
-                <i class="fas fa-paint-brush"></i>
-              </div>
-              <div class="gf-setting-info">
-                <p class="gf-setting-title">Seleccionar Tema Activo</p>
-                <p class="gf-setting-subtitle">Actualmente: <strong id="gfCurrentThemeLabel" style="text-transform:capitalize;">${currentTheme}</strong></p>
-              </div>
-              <span class="gf-badge">Cambiar</span>
+            <div class="gf-tema-opciones">
+              <button type="button" class="gf-tema-opcion" data-tema-btn="claro">
+                <span class="gf-tema-muestra claro"><i></i><i></i></span>
+                <strong>Claro</strong>
+                <small>Fondo claro, ideal a pleno sol</small>
+              </button>
+              <button type="button" class="gf-tema-opcion" data-tema-btn="oscuro">
+                <span class="gf-tema-muestra oscuro"><i></i><i></i></span>
+                <strong>Oscuro</strong>
+                <small>Descansa la vista de noche</small>
+              </button>
+              <button type="button" class="gf-tema-opcion" data-tema-btn="original">
+                <span class="gf-tema-muestra original"><i></i><i></i></span>
+                <strong>Original</strong>
+                <small>Las fotos de Green Force de fondo</small>
+              </button>
             </div>
           </div>
         </div>
@@ -413,64 +413,11 @@ function bindSettingsEvents() {
     });
   });
 
-  // Abrir Modal de Temas
-  document.getElementById('gfOpenThemeModalBtn')?.addEventListener('click', openThemeModal);
+  // Marcar el tema activo (los botones los maneja tema.js)
+  window.refrescarTema && window.refrescarTema();
 
   // Abrir Modal de Perfil
   document.getElementById('gfProfileRow')?.addEventListener('click', openProfileModal);
-}
-
-// ── MODAL DE TEMAS VISUALES ──────────────────────────────────────────────────
-export function openThemeModal() {
-  const currentTheme = localStorage.getItem('gf_theme') || 'eco';
-  const themes = [
-    { id: 'eco', label: 'Modo Eco (Día)', icon: '🌲', color: '#15803d' },
-    { id: 'noche', label: 'Huerta Nocturna', icon: '🌙', color: '#052e16' },
-    { id: 'sol', label: 'Sol Radiante', icon: '☀️', color: '#d97706' },
-    { id: 'glass', label: 'Glassmorphic', icon: '💎', color: '#10b981' },
-    { id: 'cyber', label: 'Cyber Ambiental', icon: '⚡', color: '#00f0ff' }
-  ];
-
-  const modal = document.createElement('div');
-  modal.className = 'gf-modal-overlay active';
-  modal.innerHTML = `
-    <div class="gf-modal-card">
-      <h3 class="gf-modal-title"><i class="fas fa-palette" style="color:var(--primary);"></i> Seleccionar Tema Visual</h3>
-      <p style="font-size:0.82rem; color:var(--text-light); margin-bottom:12px;">Elige el tema de interfaz que prefieras:</p>
-      
-      <div class="gf-theme-grid">
-        ${themes.map(t => `
-          <div class="gf-theme-option ${currentTheme === t.id ? 'selected' : ''}" data-theme-id="${t.id}">
-            <span style="font-size:1.8rem;">${t.icon}</span>
-            <span>${t.label}</span>
-          </div>
-        `).join('')}
-      </div>
-
-      <button id="gfCloseThemeModalBtn" class="gf-celebration-btn" style="width:100%; border-radius:14px; margin-top:10px;">
-        Guardar Tema 🌿
-      </button>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  modal.querySelectorAll('.gf-theme-option').forEach(opt => {
-    opt.addEventListener('click', () => {
-      modal.querySelectorAll('.gf-theme-option').forEach(o => o.classList.remove('selected'));
-      opt.classList.add('selected');
-      const themeId = opt.getAttribute('data-theme-id');
-      document.documentElement.setAttribute('data-theme', themeId);
-      document.body.setAttribute('data-theme', themeId);
-      localStorage.setItem('gf_theme', themeId);
-    });
-  });
-
-  document.getElementById('gfCloseThemeModalBtn').addEventListener('click', () => {
-    modal.classList.remove('active');
-    setTimeout(() => modal.remove(), 300);
-    const label = document.getElementById('gfCurrentThemeLabel');
-    if (label) label.textContent = localStorage.getItem('gf_theme');
-  });
 }
 
 // ── MODAL DE FICHA DE PERFIL DE USUARIO ──────────────────────────────────────

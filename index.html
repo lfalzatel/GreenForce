@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="styles.css?v=49">
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="styles.css?v=85">
 
   <!-- Scripts -->
   <script type="module" src="gallery.js"></script>
@@ -449,8 +450,8 @@
 
           <select class="year-dropdown-select" id="cronogramaStatusSelect"
             onchange="filterCronogramaByStatus(this.value)" style="margin-left: 10px;">
-            <option value="all">Todos los Eventos</option>
-            <option value="upcoming" selected>Próximos</option>
+            <option value="all" selected>Todos los eventos</option>
+            <option value="upcoming">Próximos</option>
             <option value="past">Realizados</option>
           </select>
 
@@ -633,14 +634,14 @@
               </div>
             </div>
             <div class="settings-theme-btns">
-              <button class="settings-theme-btn" onclick="setTheme('light')" id="themeLight">
+              <button type="button" class="settings-theme-btn" data-tema-btn="claro" title="Fondo claro y tarjetas blancas">
                 <i class="fas fa-sun"></i> Claro
               </button>
-              <button class="settings-theme-btn" onclick="setTheme('dark')" id="themeDark">
+              <button type="button" class="settings-theme-btn" data-tema-btn="oscuro" title="Fondo oscuro, sin fotos">
                 <i class="fas fa-moon"></i> Oscuro
               </button>
-              <button class="settings-theme-btn" onclick="setTheme('system')" id="themeSystem">
-                <i class="fas fa-desktop"></i> Sistema
+              <button type="button" class="settings-theme-btn" data-tema-btn="original" title="Fotos de Green Force de fondo">
+                <i class="fas fa-leaf"></i> Original
               </button>
             </div>
           </div>

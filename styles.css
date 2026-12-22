@@ -9602,3 +9602,237 @@ body.huerta-game-mode .farm-scene-wrapper {
 
 .top-heroes-game-viewport .map-hud-controls { top: 90px; }
 .top-heroes-game-viewport .edit-mode-banner { top: 56px; }
+
+/* ============================================================
+   AGENDA: meses con actividades + días del mes elegido
+   ============================================================ */
+#calendar-wrapper.calendar-wrapper { margin: 1rem auto 1.25rem; padding: 14px; border-radius: 18px; box-shadow: none; }
+
+.agenda-meses { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; position: relative; }
+.agenda-meses::-webkit-scrollbar { display: none; }
+.agenda-mes {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07);
+  color: #ffffff; font: 600 0.85rem var(--font-main); cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.agenda-mes span { font-size: 0.72rem; opacity: 0.75; }
+.agenda-mes:hover { background: rgba(255,255,255,0.14); }
+.agenda-mes.active { background: #047857; border-color: #047857; color: #ffffff; }
+.agenda-mes.active span { opacity: 1; }
+
+.agenda-mes-titulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 10px; }
+.agenda-mes-titulo h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.agenda-calendario-btn {
+  min-height: 40px; padding: 0 12px; border: none; background: none; color: #6ee7b7; border-radius: 10px;
+  font: 600 0.8rem var(--font-main); cursor: pointer;
+}
+.agenda-calendario-btn:hover { background: rgba(255,255,255,0.08); }
+.agenda-calendario-btn i { margin-right: 5px; }
+
+.agenda-dias { display: flex; flex-wrap: wrap; gap: 8px; }
+.agenda-dia {
+  width: 62px; padding: 8px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  border-radius: 14px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+  color: #ffffff; font-family: var(--font-main); cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.agenda-dia:hover { background: rgba(255,255,255,0.13); }
+.agenda-dia small { font-size: 0.7rem; opacity: 0.8; }
+.agenda-dia strong { font-size: 1.25rem; line-height: 1.2; }
+.agenda-dia-puntos { display: flex; gap: 3px; height: 6px; }
+.agenda-dia-puntos i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+.agenda-dia.upcoming .agenda-dia-puntos i { background: #f59e0b; }
+.agenda-dia.selected { background: #047857; border-color: #6ee7b7; }
+.agenda-dia.selected .agenda-dia-puntos i { background: #ffffff; }
+
+.agenda-cal-nav { justify-content: space-between; margin-bottom: 8px; }
+.agenda-cal-nav + .calendar-grid .cal-day { aspect-ratio: auto; height: 46px; cursor: default; }
+.agenda-cal-nav + .calendar-grid .cal-day.has-event { cursor: pointer; background: rgba(16,185,129,0.16); }
+.agenda-cal-nav + .calendar-grid .event-dot { bottom: 5px; }
+
+.agenda-fotos {
+  margin-top: 1rem; width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px;
+  border-radius: 14px; border: 1px solid rgba(16,185,129,0.35); background: rgba(16,185,129,0.14);
+  color: #ffffff; font: 600 0.88rem var(--font-main); text-align: left; cursor: pointer; transition: background 0.2s;
+}
+.agenda-fotos:hover { background: rgba(16,185,129,0.26); }
+.agenda-fotos img { width: 84px; height: 56px; object-fit: cover; border-radius: 10px; flex: none; }
+.agenda-fotos span { flex: 1; }
+.agenda-fotos span i { margin-right: 6px; }
+
+.agenda-vacia { text-align: center; padding: 2rem 1rem; }
+.agenda-vacia > i { font-size: 1.8rem; opacity: 0.6; }
+.agenda-vacia p { margin: 8px 0 0; }
+.agenda-vacia .btn-view-photos-link { margin-inline: auto; color: #6ee7b7; }
+
+:is(.agenda-mes, .agenda-dia, .agenda-fotos, .agenda-calendario-btn, [data-tema-btn]):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* ============================================================
+   MENÚS DESPLEGABLES: casi opacos, con el brillo de acento de FLOWI
+   ============================================================ */
+:root {
+  --menu-fondo: rgba(13, 34, 25, 0.96);
+  --menu-brillo: rgba(16, 185, 129, 0.20);
+  --menu-borde: rgba(255, 255, 255, 0.14);
+}
+html[data-tema="oscuro"] { --menu-fondo: rgba(10, 22, 17, 0.98); --menu-brillo: rgba(16, 185, 129, 0.12); }
+html[data-tema="claro"] { --menu-fondo: rgba(255, 255, 255, 0.98); --menu-brillo: rgba(5, 150, 105, 0.12); --menu-borde: rgba(6, 78, 59, 0.16); }
+
+#profileDropdown .dropdown-card,
+#notificationsDropdown.notifications-dropdown {
+  background:
+    radial-gradient(120% 55% at 10% 0%, var(--menu-brillo), transparent 65%),
+    radial-gradient(90% 50% at 100% 100%, var(--menu-brillo), transparent 65%),
+    var(--menu-fondo);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--menu-borde);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+#profileDropdown .theme-btn { padding: 8px 4px; font-size: 0.74rem; flex-direction: column; gap: 3px; }
+#profileDropdown .theme-btn.active { background: #047857; color: #ffffff; box-shadow: none; }
+
+/* Opciones de tema en Ajustes */
+.gf-tema-opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 14px; }
+.gf-tema-opcion {
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; border-radius: 14px; text-align: left;
+  border: 2px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #ffffff;
+  font-family: var(--font-main); cursor: pointer;
+}
+.gf-tema-opcion strong { font-size: 0.88rem; }
+.gf-tema-opcion small { font-size: 0.7rem; line-height: 1.3; opacity: 0.8; }
+.gf-tema-opcion.active { border-color: #10b981; background: rgba(16,185,129,0.16); }
+.gf-tema-muestra { height: 54px; border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+.gf-tema-muestra i { display: block; height: 12px; border-radius: 4px; }
+.gf-tema-muestra i:last-child { width: 60%; }
+.gf-tema-muestra.claro { background: #e3efe8; }
+.gf-tema-muestra.claro i { background: #ffffff; border: 1px solid #b9d3c6; }
+.gf-tema-muestra.oscuro { background: #07130e; }
+.gf-tema-muestra.oscuro i { background: #1b3529; }
+.gf-tema-muestra.original { background: url('assets/images/farm/building_school.webp') center/cover, #166534; }
+.gf-tema-muestra.original i { background: rgba(0,0,0,0.6); }
+
+/* ============================================================
+   TEMA OSCURO: sin fotos, verde casi negro
+   ============================================================ */
+html[data-tema="oscuro"] #app-background { background: #07130e; }
+html[data-tema="oscuro"] #app-background .bg-slide,
+html[data-tema="oscuro"] #app-background::after { display: none; }
+html[data-tema="oscuro"] .page-card { background: #0e211a; border-color: rgba(255,255,255,0.1); }
+html[data-tema="oscuro"] .app-header { background: #0a1a14; }
+
+/* ============================================================
+   TEMA CLARO: fondo claro, tarjetas blancas y texto oscuro
+   ============================================================ */
+html[data-tema="claro"] #app-background { background: #e3efe8; }
+html[data-tema="claro"] #app-background .bg-slide,
+html[data-tema="claro"] #app-background::after { display: none; }
+html[data-tema="claro"] .app-header { background: #065f46; }
+/* Tarjeta de evento: texto a la izquierda y sin huecos en el celular */
+#timeline-container .agenda-details { text-align: left; min-width: 0; }
+#timeline-container .agenda-details h3,
+#timeline-container .agenda-details p { text-align: left; }
+#timeline-container .agenda-meta { flex-wrap: wrap; gap: 4px 1.25rem; }
+#cronogramaStatusSelect.year-dropdown-select { max-width: none; }
+@media (max-width: 600px) {
+  #timeline-container .agenda-item-card { padding: 14px; }
+  #timeline-container .agenda-header { margin-bottom: 8px; }
+  #timeline-container .agenda-body { gap: 12px; align-items: flex-start; }
+  #timeline-container .agenda-date-box { min-width: 54px; height: 58px; }
+  #timeline-container .agenda-day { font-size: 1.25rem; }
+  #timeline-container .agenda-details h3 { font-size: 1rem; line-height: 1.35; }
+  #timeline-container .agenda-details p { font-size: 0.88rem !important; line-height: 1.5; }
+}
+
+/* Tema claro: contenido */
+html[data-tema="claro"] {
+  --text-dark: #12352a; --text-light: #4a5f56; --text-primary: #12352a; --text-secondary: #4a5f56;
+  --card-bg: #ffffff; --item-hover: #eef6f1; --primary: #047857;
+}
+html[data-tema="claro"] body { color: #12352a; }
+html[data-tema="claro"] .page-card {
+  background: #ffffff; color: #12352a; border-color: #c9ded3; box-shadow: 0 6px 22px rgba(6, 78, 59, 0.12);
+}
+html[data-tema="claro"] .page-header-section { background: linear-gradient(135deg, #047857, #065f46); }
+html[data-tema="claro"] .page-header-section :is(h1, h2, h3, p, i) {
+  color: #ffffff !important; background: none !important; -webkit-text-fill-color: #ffffff;
+}
+
+/* Títulos: los degradados claros no se leen sobre blanco */
+html[data-tema="claro"] :is(.page-card, .gf-settings-container) :is(h2, h3, h4):not(.page-header-section *, .hero *, footer *) {
+  background: none; -webkit-text-fill-color: currentColor; color: #065f46 !important; text-shadow: none;
+}
+html[data-tema="claro"] .page-card :is(p, li, label, small, td):not(.page-header-section *, .hero *, footer *, button *) {
+  color: #2f463c !important; text-shadow: none;
+}
+
+/* Tarjetas dentro de cada sección */
+html[data-tema="claro"] :is(.activity-card, .video-card, .document-card, .contact-card, .agenda-item-card, .gallery-album-card, .settings-card, .calendar-wrapper, .info-card) {
+  background: #f5faf7; border: 1px solid #c9ded3; box-shadow: 0 2px 8px rgba(6, 78, 59, 0.08);
+}
+html[data-tema="claro"] .gf-accordion-item { background: #ffffff; border-color: #c9ded3; box-shadow: 0 2px 8px rgba(6, 78, 59, 0.08); }
+html[data-tema="claro"] :is(.gf-accordion-header, .gf-setting-title, .gf-tema-opcion) { color: #12352a; }
+html[data-tema="claro"] :is(.gf-setting-subtitle, .gf-accordion-header i.chevron-icon) { color: #4a5f56; }
+html[data-tema="claro"] :is(.gf-setting-row, .gf-accordion-body) { border-color: #dbe9e1; }
+html[data-tema="claro"] .gf-toggle-slider { background-color: #9db3a8; }
+html[data-tema="claro"] .gf-badge { background: #d9f2e5; color: #065f46; border-color: #a7d8c0; }
+html[data-tema="claro"] .gf-select { background: #ffffff; color: #12352a; border-color: #9fc4b1; }
+html[data-tema="claro"] .gf-select option { background: #ffffff; color: #12352a; }
+html[data-tema="claro"] .gf-tema-opcion { background: #ffffff; border-color: #c9ded3; }
+html[data-tema="claro"] .gf-tema-opcion.active { background: #e3f5ec; border-color: #047857; }
+
+/* Agenda */
+html[data-tema="claro"] :is(.agenda-mes, .agenda-dia):not(.active, .selected) { background: #ffffff; color: #12352a; border-color: #b9d3c6; }
+html[data-tema="claro"] :is(.agenda-mes, .agenda-dia):not(.active, .selected):hover { background: #e3f5ec; }
+html[data-tema="claro"] :is(.agenda-calendario-btn, .agenda-vacia .btn-view-photos-link) { color: #047857; }
+html[data-tema="claro"] .agenda-calendario-btn:hover { background: #e3f5ec; }
+html[data-tema="claro"] .agenda-meta { color: #4a5f56; }
+html[data-tema="claro"] .agenda-fotos { background: #e3f5ec; border-color: #9fd3b9; color: #065f46; }
+html[data-tema="claro"] .agenda-fotos:hover { background: #cdebdc; }
+html[data-tema="claro"] .cal-day { background: #ffffff; color: #12352a; border: 1px solid #dbe9e1; }
+html[data-tema="claro"] .cal-day.empty { background: none; border: none; }
+html[data-tema="claro"] .agenda-cal-nav + .calendar-grid .cal-day.has-event { background: #d9f2e5; color: #065f46; }
+html[data-tema="claro"] .cal-btn { background: #ffffff; color: #065f46; border-color: #b9d3c6; }
+html[data-tema="claro"] .year-dropdown-select { background: #ffffff; color: #12352a; border-color: #9fc4b1; }
+html[data-tema="claro"] .year-dropdown-select option { background: #ffffff; color: #12352a; }
+
+/* Menús desplegables */
+html[data-tema="claro"] #profileDropdown :is(.menu-item, #menuProfileName) { color: #12352a !important; text-shadow: none; }
+html[data-tema="claro"] #profileDropdown :is(.user-card-email, .theme-label, .arrow-link) { color: #4a5f56 !important; }
+html[data-tema="claro"] #profileDropdown .menu-item:hover { background: #e3f5ec; border-color: #c9ded3; }
+html[data-tema="claro"] #profileDropdown :is(.user-card-header, .dropdown-footer) { background: #eef6f1; border-color: #dbe9e1; }
+html[data-tema="claro"] #profileDropdown .dropdown-theme-section { border-color: #dbe9e1 !important; }
+html[data-tema="claro"] #profileDropdown .theme-selector-group { background: #e3efe8; border-color: #c9ded3; }
+html[data-tema="claro"] #profileDropdown .theme-btn:not(.active) { color: #2f463c; }
+html[data-tema="claro"] #profileDropdown .logout-pill-btn { background: #047857; color: #ffffff; border-color: #047857; box-shadow: none; }
+html[data-tema="claro"] #notificationsDropdown :is(h3, h4, p, span, div, small) { color: #12352a; }
+html[data-tema="claro"] #notificationsDropdown :is(.notifications-header, .notification-item) { border-color: #dbe9e1; }
+
+/* Inicio en claro: la portada conserva fondo verde; lo demás va en tarjetas blancas */
+html[data-tema="claro"] .header-hero { background: linear-gradient(160deg, #065f46, #047857); }
+html[data-tema="claro"] .hero-message { background: rgba(0, 0, 0, 0.22); }
+html[data-tema="claro"] .view-home section { background: #ffffff; border-color: #c9ded3; box-shadow: 0 6px 22px rgba(6, 78, 59, 0.12); }
+html[data-tema="claro"] .view-home section :is(h2, h3) {
+  background: none; -webkit-text-fill-color: currentColor; color: #065f46 !important; text-shadow: none !important;
+}
+html[data-tema="claro"] .view-home section :is(p, small, strong, li, .impact-label) { color: #2f463c !important; text-shadow: none !important; }
+html[data-tema="claro"] .view-home section p a { color: #047857 !important; text-shadow: none; }
+html[data-tema="claro"] .impact-counter { color: #047857; text-shadow: none; }
+html[data-tema="claro"] .impact-card { background: #eef6f1; border-color: #c9ded3; }
+
+/* Selector de años y Ajustes */
+html[data-tema="claro"] .year-scroll { background: #e3efe8; border-color: #c9ded3; }
+html[data-tema="claro"] .year-pill:not(.active) { color: #2f463c; }
+html[data-tema="claro"] .year-scroll::before { background: #047857; }
+html[data-tema="claro"] :is(.gf-setting-info .gf-setting-title, .gf-settings-container h2) { color: #12352a !important; }
+html[data-tema="claro"] .gf-settings-container :is(p, small) { color: #4a5f56 !important; }
+html[data-tema="claro"] .gf-settings-container button.gf-badge { background: #d9f2e5 !important; color: #065f46 !important; }
+html[data-tema="claro"] .hero-content h1 { background: none; color: #ffffff; -webkit-text-fill-color: #ffffff; }
+html[data-tema="claro"] .document-card :is(h4, .doc-year) { color: #12352a !important; -webkit-text-fill-color: currentColor; text-shadow: none; }
+html[data-tema="claro"] .document-card .doc-overlay { display: none; }
+html[data-tema="claro"] .document-card { background: #f5faf7 !important; }
+html[data-tema="claro"] #profileDropdown .toggle-track { background: #9db3a8; }
+html[data-tema="claro"] #profileDropdown input:checked + .toggle-track { background: #047857; }
+html[data-tema="claro"] .page-card .bg-gray-100 th { color: #12352a !important; }
+html[data-tema="claro"] .page-card .text-xs.font-bold.rounded-full { color: #12352a !important; }
+#timeline-container .agenda-body { align-items: flex-start; }

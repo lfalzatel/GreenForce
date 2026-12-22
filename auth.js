@@ -154,53 +154,6 @@ export const logout = async () => {
 };
 
 // -----------------------------------------------------------
-//  TEMA (Modo Oscuro / Claro / Sistema)
-// -----------------------------------------------------------
-window.setTheme = (theme) => {
-    const body = document.body;
-    body.classList.remove('dark-mode');
-
-    if (theme === 'dark') {
-        body.classList.add('dark-mode');
-    } else if (theme === 'system') {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            body.classList.add('dark-mode');
-        }
-    }
-    localStorage.setItem('green-force-theme', theme);
-    // Compatibility with old key just in case
-    localStorage.setItem('selected-theme', theme);
-
-    updateThemeSelector(theme);
-};
-
-const updateThemeSelector = (theme) => {
-    // 1. Update Radio buttons (if exist)
-    const input = document.getElementById(`theme-${theme}`);
-    if (input) input.checked = true;
-
-    // 2. Update Premium buttons (.theme-btn)
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-        btn.classList.remove('active');
-        // Check if the onclick attribute or the button itself is related to this theme
-        if (btn.getAttribute('onclick')?.includes(`'${theme}'`)) {
-            btn.classList.add('active');
-        }
-    });
-};
-
-// Inicializar tema al cargar
-const savedTheme = localStorage.getItem('green-force-theme') || 'system';
-window.setTheme(savedTheme);
-
-// Escuchar cambios de sistema si está en modo auto
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-    if (localStorage.getItem('green-force-theme') === 'system') {
-        window.setTheme('system');
-    }
-});
-
-// -----------------------------------------------------------
 //  MANEJAR EL RESULTADO DEL REDIRECT DE GOOGLE
 //  (Lógica centralizada en handleRedirectAuth exportada)
 // -----------------------------------------------------------
