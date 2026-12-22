@@ -47,7 +47,7 @@ let cropTypesList = [];
 let plotsList = [];
 let activeCropsList = [];
 let selectedCropId = null;
-let activeView = "juego"; // 'juego' | 'clasica' | '3d'
+let activeView = "3d"; // 'juego' | 'clasica' | '3d' — la Huerta 3D es la vista al entrar (decisión de Luis)
 let activeScope = "colegio"; // 'colegio' | 'individual'
 let currentGameState = "overworld"; // 'overworld' | 'board'
 let gardenSource = null; // últimos datos de ambas huertas, compartidos por la Granja 2.5D y la Huerta 3D
@@ -67,7 +67,9 @@ const siembraForm = document.getElementById("siembraForm");
 // Inicialización de la aplicación
 document.addEventListener("DOMContentLoaded", () => {
   initCelebrationOverlay();
-  applyGameModeLayout(activeView === "juego");
+  // Al entrar siempre se abre la Huerta 3D; si el equipo no tiene WebGL, la Granja 2.5D
+  activeView = hasWebGL() ? "3d" : "juego";
+  switchViewTab(activeView);
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
@@ -99,10 +101,7 @@ async function fetchUserRole(uid) {
     if (userDoc.exists()) {
       const data = userDoc.data();
       userRole = data.role || "integrante";
-      if (data.preferredView) {
-        activeView = data.preferredView;
-        switchViewTab(activeView);
-      }
+      // La vista guardada ya no decide la entrada: siempre se abre la Huerta 3D
     }
   } catch (err) {
     console.warn("Error al cargar rol del usuario:", err);
@@ -629,9 +628,7 @@ function switchViewTab(view) {
     close3DView();
   }
 
-  // La Huerta 3D es Beta: no se guarda como vista preferida, para que un equipo
-  // que no la aguante nunca quede atrapado en ella al volver a entrar
-  if (currentUser && view !== "3d") {
+  if (currentUser) {
     saveUserViewPreference(currentUser.uid, view);
   }
 }
