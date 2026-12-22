@@ -26,9 +26,9 @@ import {
   updateCropPlantCount,
   logDeadPlants,
   DEAD_PLANT_CAUSES
-} from "./huerta-service.js?v=80";
-import { openLibraryBook } from "./library-book.js?v=80";
-import { gameHudPlayerChip, gameHudSwitch, bindGameHudSwitch } from "./game-hud.js?v=80";
+} from "./huerta-service.js?v=81";
+import { openLibraryBook } from "./library-book.js?v=81";
+import { gameHudPlayerChip, gameHudSwitch, bindGameHudSwitch } from "./game-hud.js?v=81";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -152,7 +152,7 @@ export function renderOverworldMap(container, {
           </div>
         </div>
         ${gameHudSwitch([
-          { icon: "2D", label: "Granja 2D", desc: "El mapa de la granja (estás aquí)", active: true },
+          { icon: "2D", label: "Granja 2D", desc: "El mapa de la granja", active: true },
           { icon: "3D", label: "Huerta 3D", desc: "Camina por la granja en 3D", attrs: `onclick="window.switchHuertaViewMode('3d')"` },
           { sep: true },
           { icon: "🧠", label: "Quiz", desc: "Pon a prueba lo que sabes", attrs: `onclick="window.openGreenQuiz && window.openGreenQuiz()"` },
@@ -210,7 +210,7 @@ export function renderOverworldMap(container, {
           <div class="building-placement-grid"></div>
 
           <!-- Campos de flores (en zonas libres del campo, lejos de los edificios y del río) -->
-          ${FLOWER_PATCHES.map((p, i) => `<img class="flower-patch" src="assets/images/farm/flower_patch_${p.img}.png?v=80" alt="" draggable="false" style="left: ${p.x}px; top: ${p.y}px; width: ${p.w}px;" data-patch="${i}" />`).join('')}
+          ${FLOWER_PATCHES.map((p, i) => `<img class="flower-patch" src="assets/images/farm/flower_patch_${p.img}.png?v=81" alt="" draggable="false" style="left: ${p.x}px; top: ${p.y}px; width: ${p.w}px;" data-patch="${i}" />`).join('')}
 
           <!-- SVG DEL RÍO, EL PUENTE Y LOS SENDEROS (cada sendero va de un edificio al puente y lo sigue al moverlo) -->
           <svg class="iso-paths-svg" viewBox="0 0 ${WORLD_W} ${WORLD_H}" preserveAspectRatio="none">
@@ -259,7 +259,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('colegio')}
             <div class="iso-building-sprite school-sprite">
-              <img src="assets/images/farm/building_school.webp?v=80" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
+              <img src="assets/images/farm/building_school.webp?v=81" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
             </div>
             <div class="building-title-plaque">🌾 Huerta Escolar • Entrar</div>
 
@@ -276,7 +276,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('individual')}
             <div class="iso-building-sprite ranch-sprite">
-              <img src="assets/images/farm/building_house.webp?v=80" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
+              <img src="assets/images/farm/building_house.webp?v=81" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
             </div>
             <div class="building-title-plaque">👩‍🌾 Mi Parcela • Entrar</div>
 
@@ -292,7 +292,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> COMPOSTERA
             </div>
             <div class="iso-building-sprite compost-sprite">
-              <img src="assets/images/farm/building_compost.webp?v=80" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              <img src="assets/images/farm/building_compost.webp?v=81" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
               ${getFliesHtml([[30, 38], [44, 30], [38, 48]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
@@ -306,7 +306,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> MERCADO VERDE
             </div>
             <div class="iso-building-sprite market-sprite">
-              <img src="assets/images/farm/building_market.webp?v=80" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              <img src="assets/images/farm/building_market.webp?v=81" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
               ${getFliesHtml([[58, 52], [66, 60]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
@@ -318,7 +318,7 @@ export function renderOverworldMap(container, {
                data-zone="biblioteca">
             <div class="building-map-pin library-pin">📚 BIBLIOTECA</div>
             <div class="iso-building-sprite library-sprite">
-              <img src="assets/images/farm/building_library.png?v=80" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
+              <img src="assets/images/farm/building_library.png?v=81" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
             </div>
             <div class="building-title-plaque library-plaque">📖 Biblioteca verde • Entrar</div>
           </div>
@@ -551,7 +551,7 @@ window.openFarmBuildingModal = function(zone) {
               <span class="visual-bed-status-pill" style="color: #ffd54f;">Desbloqueada</span>
             </div>
             <div class="planter-box-container">
-              <img src="assets/images/farm/garden_bed.webp?v=80" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+              <img src="assets/images/farm/garden_bed.webp?v=81" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
               <div class="empty-bed-action-zone">
                 <span style="font-size: 2.2rem;">🪴</span>
                 <button class="btn-open-planting-accordion" onclick="window.quickActivatePracticePlot(${i})">
@@ -584,7 +584,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a0aec0;">🔒 Bloqueado</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=80" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
+          <img src="assets/images/farm/garden_bed.webp?v=81" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2rem;">🔒</span>
             <small style="color: #e2e8f0; text-align: center; padding: 0 10px;">Cosecha el bancal anterior para desbloquearlo</small>
@@ -617,7 +617,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill">${statusText} • Sem. ${Math.min(stageInfo.week, stageInfo.totalWeeks)}/${stageInfo.totalWeeks}</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=80" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=81" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="crop-growth-avatar">
             <span class="crop-big-emoji">${stageIcon}</span>
             <span class="crop-variety-label">${crop.cropTypeName}</span>
@@ -656,7 +656,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a5d6a7;">Tierra Fértil</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=80" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=81" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">🪴</span>
             <button class="btn-open-planting-accordion" onclick="window.openPlantingAccordion('${plot.id}', '${plot.name || `Bancal #${index + 1}`}')">

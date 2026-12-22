@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=80";
+import { auth, db } from "./firebase-config.js?v=81";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, arrayUnion, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -27,11 +27,11 @@ import {
   getCropStageInfo,
   getGardenBeds,
   DEFAULT_CROP_TYPES
-} from "./huerta-service.js?v=80";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=80";
-import { renderFarmGame } from "./farm-game.js?v=80";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=80";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=80";
+} from "./huerta-service.js?v=81";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=81";
+import { renderFarmGame } from "./farm-game.js?v=81";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=81";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=81";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
@@ -793,7 +793,7 @@ window.greenQuizAccount = {
   // Al cerrar el quiz con puntos ganados se recarga la huerta para que el HUD muestre el XP nuevo
   refresh() { loadHuertaData(); }
 };
-window.openGreenQuiz = () => import("./quiz.js?v=80").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
+window.openGreenQuiz = () => import("./quiz.js?v=81").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#quizBtn")) window.openGreenQuiz(); });
 // La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
 window.getHuertaGardenCrops = () => {
@@ -899,7 +899,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=80");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=81");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
