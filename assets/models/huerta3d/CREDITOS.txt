@@ -23,3 +23,9 @@ animal_chick.glb   Chick (Run, Idle, Idle_Peck)      Quaternius   https://poly.p
 animal_cat.glb     Cat (Walk, Idle, Idle_Eating)     Quaternius   https://poly.pizza/m/qKICY6xla2
 animal_pigeon.glb  Pigeon (Walk, Idle, Jump)         Quaternius   https://poly.pizza/m/9NGlBTpDEr
 Todos CC0 1.0 según su página en Poly Pizza (revisado el 2026-12-22).
+
+Frutales, flores y abejas (2026-12-22, mismos ajustes de compresión):
+fruit_tree.glb     Tree (copa redonda; las frutas se ponen con código)   Quaternius   https://poly.pizza/m/i4QMw4L64D
+flower.glb         Flowers (los pétalos se pintan de varios colores)     Quaternius   https://poly.pizza/m/dOO6kMDd8L
+bee.glb            Bee                                                   Quaternius   https://poly.pizza/m/HvfIku26CK
+Las mariposas, las moscas y las frutas no son modelos: se dibujan con código en farm-3d.js.
