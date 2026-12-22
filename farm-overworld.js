@@ -26,7 +26,7 @@ import {
   updateCropPlantCount,
   logDeadPlants,
   DEAD_PLANT_CAUSES
-} from "./huerta-service.js?v=66";
+} from "./huerta-service.js?v=69";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -154,6 +154,7 @@ export function renderOverworldMap(container, {
         <div class="hud-view-toggle">
           <button class="hud-toggle-btn active" onclick="window.switchHuertaViewMode('juego')" title="Vista de Juego 2.5D">🌻</button>
           <button class="hud-toggle-btn" onclick="window.switchHuertaViewMode('clasica')" title="Vista Lista Clásica">📋</button>
+          <button class="hud-toggle-btn hud-toggle-3d" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)">3D</button>
         </div>
       </div>
 
@@ -254,7 +255,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('colegio')}
             <div class="iso-building-sprite school-sprite">
-              <img src="assets/images/farm/building_school.webp?v=66" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
+              <img src="assets/images/farm/building_school.webp?v=69" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
             </div>
             <div class="building-title-plaque">🌾 Huerta Escolar • Entrar</div>
 
@@ -271,7 +272,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('individual')}
             <div class="iso-building-sprite ranch-sprite">
-              <img src="assets/images/farm/building_house.webp?v=66" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
+              <img src="assets/images/farm/building_house.webp?v=69" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
             </div>
             <div class="building-title-plaque">👩‍🌾 Mi Parcela • Entrar</div>
 
@@ -287,7 +288,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> COMPOSTERA
             </div>
             <div class="iso-building-sprite compost-sprite">
-              <img src="assets/images/farm/building_compost.webp?v=66" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              <img src="assets/images/farm/building_compost.webp?v=69" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
           </div>
@@ -300,7 +301,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> MERCADO VERDE
             </div>
             <div class="iso-building-sprite market-sprite">
-              <img src="assets/images/farm/building_market.webp?v=66" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              <img src="assets/images/farm/building_market.webp?v=69" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
           </div>
@@ -531,7 +532,7 @@ window.openFarmBuildingModal = function(zone) {
               <span class="visual-bed-status-pill" style="color: #ffd54f;">Desbloqueada</span>
             </div>
             <div class="planter-box-container">
-              <img src="assets/images/farm/garden_bed.webp?v=66" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+              <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
               <div class="empty-bed-action-zone">
                 <span style="font-size: 2.2rem;">🪴</span>
                 <button class="btn-open-planting-accordion" onclick="window.quickActivatePracticePlot(${i})">
@@ -564,7 +565,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a0aec0;">🔒 Bloqueado</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=66" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
+          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2rem;">🔒</span>
             <small style="color: #e2e8f0; text-align: center; padding: 0 10px;">Cosecha el bancal anterior para desbloquearlo</small>
@@ -597,7 +598,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill">${statusText} • Sem. ${Math.min(stageInfo.week, stageInfo.totalWeeks)}/${stageInfo.totalWeeks}</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=66" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="crop-growth-avatar">
             <span class="crop-big-emoji">${stageIcon}</span>
             <span class="crop-variety-label">${crop.cropTypeName}</span>
@@ -636,7 +637,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a5d6a7;">Tierra Fértil</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=66" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=69" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">🪴</span>
             <button class="btn-open-planting-accordion" onclick="window.openPlantingAccordion('${plot.id}', '${plot.name || `Bancal #${index + 1}`}')">
@@ -666,7 +667,8 @@ function plantCountSown(crop) {
 function plantCountTitle(crop) {
   const now = plantCount(crop);
   const sown = plantCountSown(crop);
-  return sown !== now ? `${now} plantas hoy (se sembraron ${sown})` : `${now} plantas`;
+  // "de X" solo si faltan plantas: antes el mapa guardaba siempre 4 sembradas, y un conteo mayor no es una pérdida
+  return now < sown ? `${now} plantas hoy (se sembraron ${sown})` : `${now} plantas`;
 }
 
 function plantCountLabel(crop) {
@@ -674,7 +676,7 @@ function plantCountLabel(crop) {
   const sown = plantCountSown(crop);
   const word = now === 1 ? 'planta' : 'plantas';
   const dead = Number(crop && crop.deadCount) || 0;
-  const base = sown !== now ? `${now} ${word} de ${sown}` : `${now} ${word}`;
+  const base = now < sown ? `${now} ${word} de ${sown}` : `${now} ${word}`;
   return dead > 0 ? `${base} · 🥀 ${dead}` : base;
 }
 
@@ -1388,34 +1390,65 @@ function setupCameraControls() {
     if (cameraState.isEditMode && e.target.closest('.iso-building-structure')) {
       return;
     }
-    cameraState.isDragging = true;
-    cameraState.startX = e.clientX - cameraState.x;
-    cameraState.startY = e.clientY - cameraState.y;
-    viewport.classList.add("is-panning");
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      startPanFrom(e.clientX, e.clientY);
+      viewport.classList.add("is-panning");
+    } else if (activePointers.size === 2) {
+      // Segundo dedo: deja de arrastrar y empieza a pellizcar
+      cameraState.isDragging = false;
+      pinchState = readPinch();
+    }
   });
 
-  setupPinchZoom(viewport);
+  setupWheelZoom(viewport);
 
   if (hasWindowCameraListeners) return;
   hasWindowCameraListeners = true;
 
   window.addEventListener("pointermove", (e) => {
-    if (!cameraState.isDragging) return;
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const vp = document.getElementById("overworldViewport");
     if (!vp) return;
+
+    if (activePointers.size >= 2 && pinchState) {
+      const now = readPinch();
+      const factor = now.dist / (pinchState.dist || 1);
+      zoomCameraAt(vp, now.midX, now.midY, cameraState.scale * factor);
+      // Mover también con los dos dedos
+      cameraState.x += now.midX - pinchState.midX;
+      cameraState.y += now.midY - pinchState.midY;
+      clampCameraBounds(vp.clientWidth, vp.clientHeight);
+      applyCameraTransform();
+      pinchState = now;
+      return;
+    }
+    if (!cameraState.isDragging) return;
     cameraState.x = e.clientX - cameraState.startX;
     cameraState.y = e.clientY - cameraState.startY;
     clampCameraBounds(vp.clientWidth, vp.clientHeight);
     applyCameraTransform();
   });
 
-  window.addEventListener("pointerup", () => {
-    if (cameraState.isDragging) {
+  const endPointer = (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchState = null;
+    if (activePointers.size === 1) {
+      // Queda un dedo: seguir arrastrando desde donde está, sin saltos
+      const [p] = activePointers.values();
+      startPanFrom(p.x, p.y);
+      return;
+    }
+    if (activePointers.size === 0 && cameraState.isDragging) {
       cameraState.isDragging = false;
       const vp = document.getElementById("overworldViewport");
       if (vp) vp.classList.remove("is-panning");
     }
-  });
+  };
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
 
   window.addEventListener("resize", () => {
     const vp = document.getElementById("overworldViewport");
@@ -1436,32 +1469,49 @@ function centerCameraOnWorld(viewport) {
   clampCameraBounds(vpWidth, vpHeight);
 }
 
-function setupPinchZoom(viewport) {
+// Pellizco con dos dedos (eventos de puntero) y touchpad del computador
+const activePointers = new Map();
+let pinchState = null;
 
-  viewport.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 2) {
-      cameraState.isDragging = false;
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      cameraState.initialDistance = Math.hypot(dx, dy);
+function startPanFrom(clientX, clientY) {
+  cameraState.isDragging = true;
+  cameraState.startX = clientX - cameraState.x;
+  cameraState.startY = clientY - cameraState.y;
+}
+
+function readPinch() {
+  const [a, b] = [...activePointers.values()];
+  return { dist: Math.hypot(a.x - b.x, a.y - b.y), midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+}
+
+// Acercar o alejar dejando quieto el punto que está bajo los dedos (o el puntero)
+function zoomCameraAt(viewport, clientX, clientY, newScale) {
+  const rect = viewport.getBoundingClientRect();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+  const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
+  const worldX = (px - cameraState.x) / cameraState.scale;
+  const worldY = (py - cameraState.y) / cameraState.scale;
+  cameraState.scale = scale;
+  cameraState.x = px - worldX * scale;
+  cameraState.y = py - worldY * scale;
+}
+
+// Touchpad del computador: pellizcar llega como rueda + Ctrl; deslizar con dos dedos mueve el mapa
+function setupWheelZoom(viewport) {
+  viewport.addEventListener("wheel", (e) => {
+    if (e.target.closest('.farm-building-modal-overlay, .bed-action-menu')) return;
+    e.preventDefault();
+    if (e.ctrlKey) {
+      zoomCameraAt(viewport, e.clientX, e.clientY, cameraState.scale * Math.exp(-e.deltaY * 0.01));
+    } else {
+      // Deslizar con dos dedos (o la rueda) mueve el mapa; para acercar están ➕ ➖ y el pellizco
+      cameraState.x -= e.deltaX;
+      cameraState.y -= e.deltaY;
     }
-  }, { passive: true });
-
-  viewport.addEventListener("touchmove", (e) => {
-    if (e.touches.length === 2 && cameraState.initialDistance > 0) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const currentDistance = Math.hypot(dx, dy);
-      const factor = currentDistance / cameraState.initialDistance;
-
-      let newScale = cameraState.scale * factor;
-      newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
-      cameraState.scale = newScale;
-      cameraState.initialDistance = currentDistance;
-      clampCameraBounds(viewport.clientWidth, viewport.clientHeight);
-      applyCameraTransform();
-    }
-  }, { passive: true });
+    clampCameraBounds(viewport.clientWidth, viewport.clientHeight);
+    applyCameraTransform();
+  }, { passive: false });
 }
 
 function clampCameraBounds(vpWidth, vpHeight) {

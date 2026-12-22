@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <!-- Styles -->
-  <link rel="stylesheet" href="styles.css?v=66">
+  <link rel="stylesheet" href="styles.css?v=69">
   <style>
     /* Estilos adicionales Glassmorphism para el Módulo Huerta */
     .section-title {
@@ -231,7 +231,7 @@
   </style>
 
   <!-- Script del módulo -->
-  <script type="module" src="huerta.js?v=66"></script>
+  <script type="module" src="huerta.js?v=69"></script>
 </head>
 <body>
 
@@ -261,6 +261,7 @@
       <div class="view-segmented-control">
         <button id="viewTabGame" class="segmented-btn active"><i class="fas fa-gamepad"></i> Granja 🌻</button>
         <button id="viewTabClassic" class="segmented-btn"><i class="fas fa-list-check"></i> Clásica 📋</button>
+        <button id="viewTab3D" class="segmented-btn"><i class="fas fa-cube"></i> Huerta 3D (Beta)</button>
         <button id="huertaSettingsBtn" class="segmented-btn settings-btn" title="Configurar sonido y animaciones"><i class="fas fa-cog"></i></button>
       </div>
 
@@ -276,6 +277,11 @@
       <!-- SECCIÓN 1: VISTA DE GRANJA 2.5D (JUEGO) -->
       <div id="farmGameSection" style="padding: 20px 20px 0 20px;">
         <div id="farmGameContainer"></div>
+      </div>
+
+      <!-- SECCIÓN 1B: HUERTA 3D (BETA) — farm-3d.js y Three.js se cargan solo al abrirla -->
+      <div id="farm3DSection" style="display: none;">
+        <div id="farm3DContainer"></div>
       </div>
 
       <!-- SECCIÓN 2: VISTA CLÁSICA (TABLAS Y PENDIENTES) -->

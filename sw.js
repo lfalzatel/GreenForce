@@ -1,6 +1,6 @@
 importScripts('./firebase-messaging-sw.js');
 
-const CACHE_NAME = 'green-force-v66';
+const CACHE_NAME = 'green-force-v69';
 const OFFLINE_URL = './offline.html';
 const ASSETS_TO_CACHE = [
   './',
@@ -75,12 +75,15 @@ self.addEventListener('fetch', (event) => {
 
   // Network-first for HTML, JS, CSS and page navigation to ensure fresh code
   const url = event.request.url;
-  const isCritical = event.request.mode === 'navigate' ||
+  // Huerta 3D: Three.js (vendor/) y los modelos .glb son pesados y llevan ?v=NN,
+  // así que van de la caché del celular apenas se descargan la primera vez
+  const isVersionedHeavyAsset = url.includes('/vendor/') || url.includes('.glb');
+  const isCritical = !isVersionedHeavyAsset && (event.request.mode === 'navigate' ||
     url.includes('.html') ||
     url.includes('.js') ||
     url.includes('.css') ||
     url.endsWith('/') ||
-    event.request.destination === 'document';
+    event.request.destination === 'document');
 
   if (isCritical) {
     event.respondWith(

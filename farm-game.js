@@ -18,7 +18,7 @@ import {
   playUnlockPlot,
   playClickSound
 } from "./farm-sounds.js";
-import { spawnFloatingText } from "./farm-overworld.js?v=66";
+import { spawnFloatingText } from "./farm-overworld.js?v=69";
 
 let currentCrops = [];
 let currentPlots = [];
@@ -414,9 +414,7 @@ async function loadUserGamificationStats() {
 function startAmbientAnimals(container) {
   if (animalTimer) clearInterval(animalTimer);
 
-  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isReducedMotion) return;
-
+  // Los animales siguen aunque el equipo pida "menos movimiento"; se apagan con su propio interruptor
   animalTimer = setInterval(() => {
     if (document.visibilityState === 'hidden') return;
     if (localStorage.getItem('hh_ambient_animals_enabled') === 'false') return;

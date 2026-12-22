@@ -1,0 +1,11 @@
+export {
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Clock, Group, Mesh, Sprite,
+  HemisphereLight, DirectionalLight, Box3, Vector3, Vector2, Raycaster,
+  CircleGeometry, PlaneGeometry, SphereGeometry, RingGeometry,
+  BoxGeometry, CylinderGeometry, ConeGeometry, IcosahedronGeometry,
+  MeshLambertMaterial, MeshBasicMaterial, SpriteMaterial, CanvasTexture,
+  SRGBColorSpace, PCFShadowMap, DoubleSide
+} from 'three';
+export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+export { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+export { MeshoptDecoder } from './node_modules/meshoptimizer/meshopt_decoder.mjs';
