@@ -313,7 +313,9 @@ export function renderOverworldMap(container, {
                style="left: ${currentLayout.biblioteca.x}px; top: ${currentLayout.biblioteca.y}px;"
                data-zone="biblioteca">
             <div class="building-map-pin library-pin">📚 BIBLIOTECA</div>
-            <div class="iso-building-sprite library-sprite">${getLibrarySVG()}</div>
+            <div class="iso-building-sprite library-sprite">
+              <img src="assets/images/farm/building_library.png?v=72" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
+            </div>
             <div class="building-title-plaque library-plaque">📖 Biblioteca verde • Entrar</div>
           </div>
 
@@ -953,52 +955,6 @@ window.focusBuildingOnMap = function(zone) {
 // ══════════════════════════════════════════════════════════════════════════
 //  PUENTE Y ANIMALES DEL CAMPO
 // ══════════════════════════════════════════════════════════════════════════
-
-// Biblioteca verde: casita de ladrillo con techo rojo, ventanas, puerta y un libro grande al frente
-function getLibrarySVG() {
-  const bricks = [];
-  for (let row = 0; row < 7; row++) {
-    const y = 78 + row * 9;
-    for (let col = -1; col < 9; col++) {
-      const x = 22 + col * 18 + (row % 2 ? 9 : 0);
-      bricks.push(`<rect x="${x}" y="${y}" width="16" height="7" rx="1.5" fill="${(row + col) % 3 ? '#c0603f' : '#b3532f'}"/>`);
-    }
-  }
-  return `
-    <svg class="library-svg" viewBox="0 0 180 160" width="175" height="155" aria-label="Biblioteca verde">
-      <defs><clipPath id="libWallClip"><rect x="22" y="76" width="136" height="66"/></clipPath></defs>
-      <ellipse cx="90" cy="146" rx="80" ry="10" fill="rgba(0,0,0,0.28)"/>
-      <rect x="22" y="76" width="136" height="66" fill="#a94a2c"/>
-      <g clip-path="url(#libWallClip)">${bricks.join('')}</g>
-      <rect x="22" y="76" width="136" height="66" fill="none" stroke="#6d2a16" stroke-width="2"/>
-      <!-- Techo rojo -->
-      <path d="M 12 80 L 90 30 L 168 80 Z" fill="#d32f2f" stroke="#8e1b1b" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M 30 70 L 90 38 L 150 70" fill="none" stroke="#ef5350" stroke-width="3" opacity="0.7"/>
-      <circle cx="90" cy="58" r="9" fill="#fff8e1" stroke="#8e1b1b" stroke-width="2"/>
-      <text x="90" y="62" text-anchor="middle" font-size="11">📗</text>
-      <!-- Ventanas -->
-      <rect x="34" y="88" width="24" height="22" rx="3" fill="#b3e5fc" stroke="#fff3e0" stroke-width="3"/>
-      <line x1="46" y1="88" x2="46" y2="110" stroke="#fff3e0" stroke-width="2"/>
-      <rect x="122" y="88" width="24" height="22" rx="3" fill="#b3e5fc" stroke="#fff3e0" stroke-width="3"/>
-      <line x1="134" y1="88" x2="134" y2="110" stroke="#fff3e0" stroke-width="2"/>
-      <!-- Puerta -->
-      <path d="M 76 142 L 76 104 Q 90 92 104 104 L 104 142 Z" fill="#5d4037" stroke="#3e2723" stroke-width="2"/>
-      <circle cx="99" cy="124" r="2" fill="#ffd54f"/>
-      <!-- Libro grande abierto al frente -->
-      <g transform="translate(118 120)">
-        <path d="M 0 22 L 2 6 Q 14 0 26 6 L 26 24 Q 14 18 0 22 Z" fill="#fffde7" stroke="#6d4c41" stroke-width="2"/>
-        <path d="M 52 22 L 50 6 Q 38 0 26 6 L 26 24 Q 38 18 52 22 Z" fill="#fffde7" stroke="#6d4c41" stroke-width="2"/>
-        <path d="M -2 24 Q 13 19 26 26 Q 39 19 54 24 L 54 28 Q 39 23 26 30 Q 13 23 -2 28 Z" fill="#2e7d32"/>
-        <line x1="7" y1="11" x2="20" y2="9" stroke="#a1887f" stroke-width="1.5"/>
-        <line x1="7" y1="15" x2="20" y2="13" stroke="#a1887f" stroke-width="1.5"/>
-        <line x1="32" y1="9" x2="45" y2="11" stroke="#a1887f" stroke-width="1.5"/>
-        <line x1="32" y1="13" x2="45" y2="15" stroke="#a1887f" stroke-width="1.5"/>
-      </g>
-      <!-- Matas a los lados -->
-      <circle cx="20" cy="138" r="10" fill="#43a047"/><circle cx="30" cy="141" r="8" fill="#66bb6a"/>
-      <circle cx="160" cy="140" r="8" fill="#43a047"/>
-    </svg>`;
-}
 
 // Puente que ATRAVIESA el río (de la orilla de arriba a la de abajo): tablas atravesadas y barandas a los lados
 function getBridgeSVG() {
@@ -1994,9 +1950,19 @@ window.openBedActionMenu = function(cropId, bedEl) {
         <span class="bed-menu-icon">🧺</span><span class="bed-menu-caption">${st.isReady ? '¡Ya!' : `en ${info.daysLeft}d`}</span>
       </button>
     </div>
+    <button class="bed-menu-log-btn" type="button">📋 Bitácora: quién regó y cuándo</button>
   `;
   pos.viewport.appendChild(menu);
   positionFloatingMenu(menu, pos);
+
+  const logBtn = menu.querySelector('.bed-menu-log-btn');
+  if (logBtn) {
+    logBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menu.remove();
+      openLibraryBook('bitacora', { cropId: crop.id });
+    });
+  }
 
   const deadBtn = menu.querySelector('.bed-menu-dead-btn');
   if (deadBtn) {

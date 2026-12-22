@@ -9304,10 +9304,9 @@ body.huerta-game-mode .farm-scene-wrapper {
   background: #6d4c41;
   border-color: #ffcc80;
 }
-.library-sprite .library-svg {
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.45));
+.library-sprite {
+  width: 165px;
+  height: 165px;
 }
 
 .gf-book-overlay {
@@ -9365,3 +9364,25 @@ body.huerta-game-mode .farm-scene-wrapper {
 .gf-book-stages { display: flex; flex-wrap: wrap; gap: 4px; }
 .gf-book-stage { background: #e8f5e9; border-radius: 999px; padding: 3px 9px; font-size: 0.76rem; }
 .gf-book-note { background: #fff8e1; border-radius: 12px; padding: 8px 10px; border: 1px dashed #ffb300; line-height: 1.4; }
+/* Bitácora de la biblioteca: quién regó, abonó o cosechó y cuándo */
+.gf-log-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.gf-log-chip { border: 2px solid #d7ccc8; background: #fff; border-radius: 999px; padding: 5px 10px; cursor: pointer; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; }
+.gf-log-chip.active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.gf-log-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.gf-log-select { width: 100%; min-width: 0; border: 2px solid #d7ccc8; border-radius: 10px; padding: 6px 8px; background: #fff; color: #4e342e; font: 600 0.8rem Poppins, system-ui, sans-serif; }
+.gf-log-summary { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.gf-log-person { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; border: 2px solid #c8e6c9; background: #f1f8e9; border-radius: 12px; padding: 6px 10px; cursor: pointer; font: 500 0.72rem Poppins, system-ui, sans-serif; color: #33691e; text-align: left; }
+.gf-log-person b { font-size: 0.8rem; color: #1b5e20; }
+.gf-log-person.active { background: #2e7d32; border-color: #2e7d32; color: #e8f5e9; }
+.gf-log-person.active b { color: #fff; }
+.gf-log-list { margin-top: 6px; }
+.gf-log-day { position: sticky; top: -12px; z-index: 1; margin: 10px 0 4px; padding: 4px 8px; background: #efe3cf; border-radius: 8px; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; }
+.gf-log-row { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1px solid #e0d6c8; border-radius: 12px; padding: 7px 10px; margin-bottom: 5px; line-height: 1.35; font-size: 0.84rem; }
+.gf-log-icon { font-size: 1.2rem; line-height: 1.2; }
+.gf-log-main { flex: 1; min-width: 0; }
+.gf-log-main small { color: #8d6e63; }
+.gf-log-who { color: #2e7d32; font-weight: 600; font-size: 0.8rem; }
+.gf-log-note { color: #6d4c41; font-size: 0.78rem; margin-top: 2px; }
+.gf-log-time { flex: 0 0 auto; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; background: #fff8e1; border-radius: 999px; padding: 2px 8px; }
+.bed-menu-log-btn { display: block; width: 100%; margin-top: 8px; border: none; border-radius: 10px; padding: 7px 8px; background: #6d4c41; color: #fff; cursor: pointer; font: 700 0.76rem Poppins, system-ui, sans-serif; }
+.bed-menu-log-btn:hover { background: #5d4037; }

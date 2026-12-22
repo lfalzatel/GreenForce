@@ -742,6 +742,11 @@ async function run3DPlant(cropTypeId, plotId, quantity) {
 
 // La Biblioteca verde de la Granja 2.5D (library-book.js) usa el mismo catálogo
 window.getHuertaCatalog = () => build3DCatalog();
+// La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
+window.getHuertaGardenCrops = () => {
+  const src = gardenSource || {};
+  return { crops: [...(src.schoolCrops || []), ...(src.personalCrops || [])], user: currentUser || null };
+};
 
 // Catálogo de semillas para la 3D (siembra y biblioteca): datos reales de cropTypes
 function build3DCatalog() {
