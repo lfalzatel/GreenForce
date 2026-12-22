@@ -291,6 +291,7 @@ export function renderOverworldMap(container, {
             </div>
             <div class="iso-building-sprite compost-sprite">
               <img src="assets/images/farm/building_compost.webp?v=72" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              ${getFliesHtml([[30, 38], [44, 30], [38, 48]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
           </div>
@@ -304,6 +305,7 @@ export function renderOverworldMap(container, {
             </div>
             <div class="iso-building-sprite market-sprite">
               <img src="assets/images/farm/building_market.webp?v=72" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              ${getFliesHtml([[58, 52], [66, 60]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
           </div>
@@ -955,6 +957,13 @@ window.focusBuildingOnMap = function(zone) {
 // ══════════════════════════════════════════════════════════════════════════
 //  PUENTE Y ANIMALES DEL CAMPO
 // ══════════════════════════════════════════════════════════════════════════
+
+// Moscas zumbando sobre el abono y la fruta: van dentro del dibujo del edificio,
+// así siguen a la compostera y al mercado aunque se cambien de lugar ([left%, top%] del dibujo)
+function getFliesHtml(spots) {
+  return spots.map(([left, top], i) => `
+              <div class="iso-fly" style="top: ${top}%; left: ${left}%; animation-delay: -${(i * 0.37).toFixed(2)}s; animation-duration: ${(1.6 + (i % 3) * 0.35).toFixed(2)}s;">🪰</div>`).join('');
+}
 
 // Puente que ATRAVIESA el río (de la orilla de arriba a la de abajo): tablas atravesadas y barandas a los lados
 function getBridgeSVG() {
