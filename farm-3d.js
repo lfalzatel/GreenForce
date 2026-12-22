@@ -84,6 +84,30 @@ function injectStyles() {
     .h3d-action.locked { background: #546e7a; cursor: default; }
     .h3d-action.exit { background: #6d4c41; }
     @keyframes h3dPop { from { transform: translateX(-50%) scale(0.8); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+    .h3d-panel { position: absolute; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(var(--game-top-safe, 10px) + 50px);
+      z-index: 3; width: min(320px, calc(100% - 24px)); background: rgba(255,255,255,0.97); color: #263238; border-radius: 18px;
+      padding: 12px 14px 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.3); font: 400 0.85rem Poppins, system-ui, sans-serif;
+      display: none; animation: h3dPanelIn 0.2s ease-out; }
+    @keyframes h3dPanelIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .h3d-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .h3d-panel-title { font-weight: 800; font-size: 1rem; color: #1b5e20; }
+    .h3d-panel-close { border: none; background: #eceff1; border-radius: 999px; width: 30px; height: 30px; font-size: 1rem; cursor: pointer; }
+    .h3d-panel-sub { color: #546e7a; margin: 2px 0 10px; }
+    .h3d-panel-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .h3d-act { border: 2px solid #cfd8dc; background: #f5f7f8; border-radius: 14px; padding: 8px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 0.75rem Poppins, system-ui, sans-serif; color: #607d8b; }
+    .h3d-act .h3d-act-emoji { font-size: 1.6rem; line-height: 1; }
+    .h3d-act.due { border-color: #43a047; background: #e8f5e9; color: #1b5e20; animation: h3dDue 1.4s ease-in-out infinite; }
+    .h3d-act.wait { opacity: 0.75; }
+    @keyframes h3dDue { 50% { box-shadow: 0 0 0 4px rgba(67,160,71,0.25); } }
+    .h3d-stepper { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .h3d-stepper-label { width: 100%; text-align: center; font-weight: 600; margin-bottom: 4px; }
+    .h3d-step { border: none; width: 40px; height: 40px; border-radius: 12px; background: #eceff1; font: 800 1.2rem Poppins, system-ui, sans-serif; cursor: pointer; }
+    .h3d-qty { min-width: 32px; text-align: center; font-size: 1.3rem; }
+    .h3d-harvest-go { border: none; border-radius: 12px; padding: 10px 14px; background: #f9a825; color: #3e2723; font: 800 0.9rem Poppins, system-ui, sans-serif; cursor: pointer; }
+    .h3d-toast { position: absolute; left: 50%; top: auto; bottom: calc(var(--game-bottom-safe, 16px) + 104px); transform: translateX(-50%); z-index: 4;
+      background: rgba(20, 40, 20, 0.85); color: #fff; border-radius: 14px; padding: 8px 14px; font: 600 0.85rem Poppins, system-ui, sans-serif;
+      white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
     .h3d-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       z-index: 3; padding: 20px; background: rgba(191, 230, 255, 0.55); }
     .h3d-card { background: #fff; color: #263238; border-radius: 18px; padding: 20px 22px; max-width: 340px; text-align: center;
@@ -502,6 +526,20 @@ export async function mountHuerta3D(container, state, opts = {}) {
   actionBtn.className = "h3d-action";
   root.appendChild(actionBtn);
 
+  const bedPanel = document.createElement("div");
+  bedPanel.className = "h3d-panel";
+  root.appendChild(bedPanel);
+  const toast = document.createElement("div");
+  toast.className = "h3d-toast";
+  root.appendChild(toast);
+  let toastTimer = null;
+  const showToast = (text, ms = 2600) => {
+    toast.textContent = text;
+    toast.style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.opacity = "0"; }, ms);
+  };
+
   const overlay = document.createElement("div");
   overlay.className = "h3d-overlay";
   overlay.innerHTML = `<div class="h3d-card"><div class="h3d-emoji">🌱</div><h3>Preparando la granja 3D…</h3>
@@ -863,13 +901,33 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
 
   const bedAnimated = [];
+  const bedTargets = [];
+  let currentBeds = [];
+  let selectedBed = null; // índice de la cama con el panel abierto
+  const selectRing = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.08, 4, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
+  selectRing.rotation.x = -Math.PI / 2;
+  selectRing.rotation.z = Math.PI / 4;
+  selectRing.scale.set(BED_W * 0.78, BED_D * 0.78, 1);
+  selectRing.visible = false;
+  interior.add(selectRing);
+
   function buildBeds(beds) {
     disposeSprites(bedsGroup);
     bedsGroup.clear();
     bedAnimated.length = 0;
+    bedTargets.length = 0;
+    currentBeds = beds || [];
     (beds || []).forEach((bed) => {
       const bedGroup = new THREE.Group();
       bedGroup.position.copy(bedCenter(bed.index));
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(BED_W, 0.9, BED_D + 0.5), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.userData.ownGeometry = true;
+      hit.userData.bedIndex = bed.index;
+      hit.position.set(0, 0.45, 0.2);
+      bedGroup.add(hit);
+      bedTargets.push(hit);
+      bedGroup.userData.bedIndex = bed.index;
       const soil = protos.dirt.clone(true);
       const a = protos.dirt.userData.aspect;
       soil.scale.set(BED_W / a.x, 0.14 / a.y, BED_D / a.z);
@@ -918,6 +976,175 @@ export async function mountHuerta3D(container, state, opts = {}) {
       }
       bedsGroup.add(bedGroup);
     });
+    // Si había una cama abierta, actualizar su panel con los datos nuevos
+    if (selectedBed !== null) {
+      const b = currentBeds.find((x) => x.index === selectedBed);
+      if (b && b.crop) renderBedPanel(b); else closeBedPanel();
+    }
+  }
+
+  // Punto del interior (coordenadas del mundo) frente a una cama
+  function bedWorldPos(index, dz = 0) {
+    const c = bedCenter(index);
+    return new THREE.Vector3(c.x, 0, c.z + bedsGroup.position.z + dz).add(INTERIOR_ORIGIN);
+  }
+
+  // ── Panel de la cama: regar, abonar, cosechar ──
+  let actionRunning = false;
+  function closeBedPanel() {
+    selectedBed = null;
+    selectRing.visible = false;
+    bedPanel.style.display = "none";
+  }
+
+  function renderBedPanel(bed) {
+    const c = bed.crop;
+    selectedBed = bed.index;
+    const p = bedWorldPos(bed.index).sub(INTERIOR_ORIGIN);
+    selectRing.position.set(p.x, 0.04, p.z);
+    selectRing.visible = true;
+    const btn = (action, emoji, caption, due) =>
+      `<button class="h3d-act ${due ? "due" : "wait"}" data-action="${action}"><span class="h3d-act-emoji">${emoji}</span>${caption}</button>`;
+    bedPanel.innerHTML = `
+      <div class="h3d-panel-head">
+        <span class="h3d-panel-title">${c.icon || "🌱"} ${c.name}</span>
+        <button class="h3d-panel-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="h3d-panel-sub">${c.canHarvest ? "¡Lista para cosechar!" : c.stageName} · día ${c.dayNumber}/${c.totalDays}</div>
+      <div class="h3d-panel-actions">
+        ${btn("riego", "💧", "Regar · " + c.waterCaption, c.waterCaption === "¡Ya!")}
+        ${btn("fertilizacion", "🍃", "Abonar · " + c.fertCaption, c.fertCaption === "¡Ya!")}
+        ${btn("cosecha", "🧺", "Cosechar · " + c.harvestCaption, c.canHarvest)}
+      </div>`;
+    bedPanel.style.display = "block";
+    bedPanel.querySelector(".h3d-panel-close").addEventListener("click", closeBedPanel);
+    bedPanel.querySelectorAll(".h3d-act").forEach((b) => b.addEventListener("click", () => {
+      const action = b.dataset.action;
+      if (action === "cosecha" && c.canHarvest) showHarvestStepper(bed);
+      else doBedAction(bed, action, 1);
+    }));
+  }
+
+  function showHarvestStepper(bed) {
+    let qty = Math.max(1, parseInt(bed.crop.quantity, 10) || 1);
+    const actions = bedPanel.querySelector(".h3d-panel-actions");
+    actions.outerHTML = `<div class="h3d-stepper">
+        <span class="h3d-stepper-label">¿Cuántas unidades cosechaste?</span>
+        <button class="h3d-step" data-step="-1">−</button><strong class="h3d-qty">${qty}</strong>
+        <button class="h3d-step" data-step="1">+</button>
+        <button class="h3d-harvest-go">🧺 Cosechar</button>
+      </div>`;
+    bedPanel.querySelectorAll(".h3d-step").forEach((s) => s.addEventListener("click", () => {
+      qty = Math.max(1, qty + Number(s.dataset.step));
+      bedPanel.querySelector(".h3d-qty").textContent = qty;
+    }));
+    bedPanel.querySelector(".h3d-harvest-go").addEventListener("click", () => doBedAction(bed, "cosecha", qty));
+  }
+
+  function onBedTapped(index) {
+    const bed = currentBeds.find((x) => x.index === index);
+    if (!bed) return;
+    if (!bed.crop) {
+      closeBedPanel();
+      showToast(bed.isLocked ? "🔒 Esta cama está bloqueada" : "🌱 Cama libre: siembra desde la Granja 2.5D");
+      return;
+    }
+    renderBedPanel(bed);
+    // El personaje camina por el pasillo hasta el frente de la cama
+    const front = bedWorldPos(index, BED_D / 2 + 0.35);
+    const aisleZ = bedWorldPos(COLS, BED_D / 2 + 0.45).z; // pasillo delante de la fila de adelante
+    walkPath([new THREE.Vector3(player.position.x, 0, aisleZ), new THREE.Vector3(front.x, 0, aisleZ), front], null);
+  }
+
+  async function doBedAction(bed, action, qty) {
+    if (actionRunning) return;
+    if (!opts.onBedAction) { showToast("Esta acción no está disponible"); return; }
+    actionRunning = true;
+    bedPanel.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    // Animación de inmediato (como en la 2.5D); si la labor no toca, se avisa
+    const preview = action === "riego" ? bed.crop.waterCaption === "¡Ya!" : action === "fertilizacion" ? bed.crop.fertCaption === "¡Ya!" : bed.crop.canHarvest;
+    if (preview) playBedFx(bed.index, action, bed.crop.icon);
+    let res;
+    try {
+      res = await opts.onBedAction(action, bed.crop.cropId, qty);
+    } catch (err) {
+      res = { ok: false, message: "⚠️ " + err.message };
+    }
+    actionRunning = false;
+    if (disposed) return;
+    if (res && res.ok) {
+      spawnFloatText(bed.index, `+${res.xp} XP · +${res.coins} 🪙`);
+      showToast(action === "riego" ? "💧 ¡Regada! Quedó registrado" : action === "fertilizacion" ? "🍃 ¡Abonada! Quedó registrado" : "🧺 ¡Cosecha registrada!");
+      closeBedPanel();
+    } else {
+      showToast((res && res.message) || "No se pudo hacer");
+      if (res && res.waiting) shakeBed(bed.index);
+      bedPanel.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
+  const fx = [];
+  const dropGeo = new THREE.SphereGeometry(0.035, 6, 4);
+  function playBedFx(index, action, icon) {
+    const p = bedWorldPos(index).sub(INTERIOR_ORIGIN);
+    const color = action === "riego" ? 0x4fc3f7 : action === "fertilizacion" ? 0x6d4c41 : 0xffd54f;
+    const count = action === "cosecha" ? 0 : 46;
+    for (let i = 0; i < count; i++) {
+      const m = new THREE.Mesh(dropGeo, lambert(color));
+      m.position.set(p.x + (Math.random() - 0.5) * BED_W * 0.9, 1.3 + Math.random() * 0.9, p.z + (Math.random() - 0.5) * BED_D * 0.8);
+      interior.add(m);
+      fx.push({ obj: m, vy: -(1.5 + Math.random()), life: 0.6 + Math.random() * 0.9, kind: "drop" });
+    }
+    if (action === "riego") player.userData.watering = 1.6;
+    if (action === "cosecha") {
+      for (let i = 0; i < 5; i++) {
+        const s = makeBubble(icon || "🥬");
+        s.position.set(p.x + (Math.random() - 0.5) * 1.2, 0.4, p.z + (Math.random() - 0.5) * 0.6);
+        interior.add(s);
+        fx.push({ obj: s, vy: 2 + Math.random(), vx: (Math.random() - 0.5) * 1.2, life: 1.4, kind: "fly", delay: i * 0.12 });
+      }
+    }
+  }
+  function spawnFloatText(index, text) {
+    const p = bedWorldPos(index).sub(INTERIOR_ORIGIN);
+    const s = makeLabel(text, null, { accent: "#f9a825", width: 1.5 });
+    s.position.set(p.x, 1.1, p.z);
+    interior.add(s);
+    fx.push({ obj: s, vy: 0.6, life: 1.8, kind: "text" });
+  }
+  function shakeBed(index) {
+    const g = bedsGroup.children.find((ch) => ch.userData.bedIndex === index);
+    if (g) fx.push({ obj: g, life: 0.5, kind: "shake", baseX: g.position.x });
+  }
+  function updateFx(dt) {
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const e = fx[i];
+      if (e.delay > 0) { e.delay -= dt; continue; }
+      e.life -= dt;
+      if (e.kind === "drop") {
+        e.obj.position.y += e.vy * dt;
+        if (e.obj.position.y < 0.15) e.life = 0;
+      } else if (e.kind === "fly") {
+        e.obj.position.y += e.vy * dt;
+        e.obj.position.x += e.vx * dt;
+        e.vy -= 1.2 * dt;
+        e.obj.material.opacity = Math.min(1, e.life * 1.5);
+      } else if (e.kind === "text") {
+        e.obj.position.y += e.vy * dt;
+        e.obj.material.opacity = Math.min(1, e.life);
+      } else if (e.kind === "shake") {
+        e.obj.position.x = e.baseX + Math.sin(e.life * 60) * 0.05 * (e.life / 0.5);
+        if (e.life <= 0) e.obj.position.x = e.baseX;
+      }
+      if (e.life <= 0) {
+        if (e.kind !== "shake") {
+          e.obj.parent && e.obj.parent.remove(e.obj);
+          if (e.obj.isSprite) { e.obj.material.map?.dispose(); e.obj.material.dispose(); }
+        }
+        fx.splice(i, 1);
+      }
+    }
   }
 
   function viveroData(id) {
@@ -998,12 +1225,14 @@ export async function mountHuerta3D(container, state, opts = {}) {
     placeCameraInside();
     scene.fog.near = 40; scene.fog.far = 90;
     updateActionButton();
-    showHint("👆 Arrastra para mirar las camas · pellizca para acercar");
+    showHint("👆 Toca una cama para regar, abonar o cosechar", 6000);
   }
 
   function exitVivero() {
     const b = BUILDINGS.find((x) => x.id === insideId);
     insideId = null;
+    closeBedPanel();
+    fx.splice(0).forEach((e) => { if (e.kind !== "shake" && e.obj.parent) e.obj.parent.remove(e.obj); });
     disposeSprites(bedsGroup);
     bedsGroup.clear();
     bedAnimated.length = 0;
@@ -1033,10 +1262,16 @@ export async function mountHuerta3D(container, state, opts = {}) {
     const moved = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y);
     const quick = performance.now() - downInfo.t < 450;
     downInfo = null;
-    if (moved > 10 || !quick || insideId) return; // fue un arrastre de cámara, o estamos adentro
+    if (moved > 10 || !quick) return; // fue un arrastre de cámara
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    if (insideId) {
+      const hitBed = raycaster.intersectObjects(bedTargets, false)[0];
+      if (hitBed) onBedTapped(hitBed.object.userData.bedIndex);
+      else closeBedPanel();
+      return;
+    }
     // ¿Tocó un edificio? Caminar hasta su puerta
     const hitB = raycaster.intersectObjects(tapTargets, false)[0];
     if (hitB) {
@@ -1048,7 +1283,19 @@ export async function mountHuerta3D(container, state, opts = {}) {
     if (hitG) goTo(hitG.point.clone(), null);
   });
 
-  function goTo(point, building) {
+  let walkQueue = [];
+  function walkPath(points, building) {
+    walkQueue = points.slice(1);
+    goTo(points[0].clone(), building, true);
+  }
+
+  function goTo(point, building, keepQueue = false) {
+    if (!keepQueue) walkQueue = [];
+    if (insideId) {
+      walkTarget = point;
+      walkGoal = building;
+      return;
+    }
     point.y = 0;
     point.x = Math.max(-FARM_HALF + 0.6, Math.min(FARM_HALF - 0.6, point.x));
     point.z = Math.max(-FARM_HALF + 0.6, Math.min(FARM_HALF + 3, point.z));
@@ -1078,23 +1325,23 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
 
   function updateWalking(dt) {
-    if (!walkTarget || insideId) return false;
+    if (!walkTarget) return false;
     const toT = new THREE.Vector3(walkTarget.x - player.position.x, 0, walkTarget.z - player.position.z);
     const dist = toT.length();
     if (dist < 0.08) {
-      walkTarget = null;
-      marker.visible = false;
-      return false;
+      walkTarget = walkQueue.length ? walkQueue.shift() : null;
+      if (!walkTarget) marker.visible = false;
+      return !!walkTarget;
     }
     const step = Math.min(dist, WALK_SPEED * dt);
     toT.normalize();
     const before = player.position.clone();
     player.position.addScaledVector(toT, step);
-    resolveCollisions(player.position);
+    if (!insideId) resolveCollisions(player.position);
     // Si choca y casi no avanza, se rinde (evita quedarse empujando contra una pared)
     if (player.position.distanceTo(before) < step * 0.15) {
       walkStuck += dt;
-      if (walkStuck > 0.4) { walkTarget = null; marker.visible = false; walkStuck = 0; return false; }
+      if (walkStuck > 0.4) { walkTarget = null; walkQueue = []; marker.visible = false; walkStuck = 0; return false; }
     } else walkStuck = 0;
     const targetRot = Math.atan2(toT.x, toT.z);
     let dr = targetRot - player.rotation.y;
@@ -1190,6 +1437,10 @@ export async function mountHuerta3D(container, state, opts = {}) {
     player.userData.legs[1].rotation.x = -swing;
     player.userData.arms[0].rotation.x = -swing * 0.8;
     player.userData.arms[1].rotation.x = swing * 0.8;
+    if (player.userData.watering > 0) {
+      player.userData.watering -= dt;
+      player.userData.arms[1].rotation.x = -1.3 + Math.sin(t * 8) * 0.15;
+    }
     const baseY = insideId ? INTERIOR_ORIGIN.y : 0;
     player.position.y = baseY + (walking ? Math.abs(Math.sin(walkPhase)) * 0.06 : Math.sin(walkPhase) * 0.01);
 
@@ -1208,6 +1459,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
     }
     controls.update(dt);
 
+    updateFx(dt);
     if (marker.visible) marker.material.opacity = 0.55 + Math.sin(t * 6) * 0.3;
     for (const a of animated) {
       if (a.kind === "tree") a.obj.rotation.z = Math.sin(t * 0.8 + a.phase) * 0.02;
@@ -1254,6 +1506,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
       disposed = true;
       renderer.setAnimationLoop(null);
       clearTimeout(hintTimer);
+      clearTimeout(toastTimer);
       document.removeEventListener("visibilitychange", onVisibility);
       ro.disconnect();
       controls.dispose();

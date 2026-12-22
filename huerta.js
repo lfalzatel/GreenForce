@@ -31,6 +31,7 @@ import { uploadOrCompressPhoto } from "./image-utils.js?v=65";
 import { renderFarmGame } from "./farm-game.js?v=65";
 import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=65";
 import { initCelebrationOverlay } from "./celebration-overlay.js?v=65";
+import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
   if (typeof window.showGameToast === "function") {
@@ -648,6 +649,78 @@ function hasWebGL() {
   }
 }
 
+// "¡Ya!", "en 2d", "en 5h"… igual que el menú de la Granja 2.5D
+function timeUntil3D(ts, dueLimit) {
+  if (!ts) return "—";
+  const ms = ts.toMillis();
+  if (ms <= dueLimit) return "¡Ya!";
+  const diff = ms - Date.now();
+  const days = Math.round(diff / 86400000);
+  return days >= 1 ? `en ${days}d` : `en ${Math.max(1, Math.round(diff / 3600000))}h`;
+}
+
+function findGardenCrop(cropId) {
+  const src = gardenSource || {};
+  return [...(src.schoolCrops || []), ...(src.personalCrops || [])].find(c => c.id === cropId) || null;
+}
+
+// Regar, abonar y cosechar desde la Huerta 3D: mismas reglas, registros y premios que la Granja 2.5D
+async function run3DBedAction(action, cropId, quantity = 1) {
+  const crop = findGardenCrop(cropId);
+  if (!crop) return { ok: false, message: "No encontré ese cultivo. Vuelve a intentarlo." };
+  const dueLimit = Date.now() + 43200000;
+  const cropType = cropTypesList.find(t => t.id === crop.cropTypeId) || null;
+  const info = getCropStageInfo(crop, cropType, Date.now());
+  const isReady = info.isReady || crop.status === "listo_para_cosecha";
+  const allowed = action === "riego" ? !crop.nextWateringDue || crop.nextWateringDue.toMillis() <= dueLimit
+    : action === "fertilizacion" ? !crop.nextFertilizingDue || crop.nextFertilizingDue.toMillis() <= dueLimit
+    : isReady;
+  if (!allowed) {
+    playActionBlocked3D();
+    const label = action === "riego" ? `💧 ${timeUntil3D(crop.nextWateringDue, dueLimit)}`
+      : action === "fertilizacion" ? `🍃 ${timeUntil3D(crop.nextFertilizingDue, dueLimit)}`
+      : `🧺 en ${info.daysLeft}d`;
+    return { ok: false, waiting: true, message: `⏳ Todavía no: ${label}` };
+  }
+  if (!currentUser) {
+    playActionBlocked3D();
+    return { ok: false, message: "🔒 Inicia sesión para cuidar la huerta." };
+  }
+  try {
+    if (action === "riego") {
+      playWatering3D();
+      await logRiego(cropId, { notes: "Riego desde la Huerta 3D", user: currentUser });
+      await awardUserGamification(currentUser.uid, 10, 5);
+      setTimeout(loadHuertaData, 1200);
+      return { ok: true, xp: 10, coins: 5 };
+    }
+    if (action === "fertilizacion") {
+      playFertilizing3D();
+      await logFertilizacion(cropId, { product: "Compost escolar", notes: "Abono desde la Huerta 3D", user: currentUser });
+      await awardUserGamification(currentUser.uid, 15, 8);
+      setTimeout(loadHuertaData, 1200);
+      return { ok: true, xp: 15, coins: 8 };
+    }
+    const result = await logCosecha(cropId, { quantity, unit: "unidades", isFinalHarvest: true, notes: "Cosecha desde la Huerta 3D", user: currentUser });
+    await awardUserGamification(currentUser.uid, 50, 25);
+    if (result && result.plotUnlocked) {
+      playUnlockPlot3D();
+      window.dispatchEvent(new CustomEvent("huerta:celebrate", {
+        detail: { kind: "desbloqueo", title: `¡${result.unlockedPlotName || "Nueva cama"} desbloqueada!`, subtitle: "+50 XP • +25 Monedas" }
+      }));
+    } else {
+      playHarvest3D();
+    }
+    setTimeout(loadHuertaData, 1600);
+    return { ok: true, xp: 50, coins: 25 };
+  } catch (err) {
+    console.error("Error en labor de la Huerta 3D:", err);
+    playActionBlocked3D();
+    loadHuertaData();
+    return { ok: false, message: "⚠️ No se pudo registrar: " + err.message };
+  }
+}
+
 // Estado de las 6 camas de un vivero (colegio o personal), listo para dibujar en 3D
 function build3DBeds(crops, plots) {
   const nowMs = Date.now();
@@ -673,8 +746,13 @@ function build3DBeds(crops, plots) {
         dayNumber: info.dayNumber,
         totalDays: info.totalDays,
         quantity: crop.quantity,
+        cropId: crop.id,
         needsWater: !!(crop.nextWateringDue && crop.nextWateringDue.toMillis() <= dueLimit),
-        needsFert: !!(crop.nextFertilizingDue && crop.nextFertilizingDue.toMillis() <= dueLimit)
+        needsFert: !!(crop.nextFertilizingDue && crop.nextFertilizingDue.toMillis() <= dueLimit),
+        canHarvest: info.isReady || crop.status === "listo_para_cosecha",
+        waterCaption: timeUntil3D(crop.nextWateringDue, dueLimit),
+        fertCaption: timeUntil3D(crop.nextFertilizingDue, dueLimit),
+        harvestCaption: (info.isReady || crop.status === "listo_para_cosecha") ? "¡Ya!" : `en ${info.daysLeft}d`
       }
     };
   });
@@ -724,12 +802,13 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=66");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=67");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
       onFallback: () => switchViewTab("juego"),
-      onSwitchView: (view) => switchViewTab(view)
+      onSwitchView: (view) => switchViewTab(view),
+      onBedAction: run3DBedAction
     });
     if (abort.signal.aborted) {
       if (controller) controller.dispose();
