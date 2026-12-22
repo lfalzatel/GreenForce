@@ -9386,3 +9386,67 @@ body.huerta-game-mode .farm-scene-wrapper {
 .gf-log-time { flex: 0 0 auto; font: 700 0.78rem Poppins, system-ui, sans-serif; color: #5d4037; background: #fff8e1; border-radius: 999px; padding: 2px 8px; }
 .bed-menu-log-btn { display: block; width: 100%; margin-top: 8px; border: none; border-radius: 10px; padding: 7px 8px; background: #6d4c41; color: #fff; cursor: pointer; font: 700 0.76rem Poppins, system-ui, sans-serif; }
 .bed-menu-log-btn:hover { background: #5d4037; }
+
+/* Campos de flores y mariposas que vuelan entre ellos */
+.flower-patch {
+  position: absolute;
+  z-index: 2;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25));
+}
+.farm-butterflies-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+}
+.farm-butterfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.farm-butterfly-body,
+.farm-butterfly-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.farm-butterfly .bfly-svg {
+  display: block;
+  overflow: visible;
+  animation: bflyBob 0.9s ease-in-out infinite;
+}
+.farm-butterfly-shadow {
+  margin: 16px 0 0 6px;
+  width: 16px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+  filter: blur(2px);
+  transform: translate(-50%, -50%);
+}
+.farm-butterfly .bfly-wing {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: bflyFlap var(--flap, 0.2s) ease-in-out infinite;
+}
+.farm-butterfly.is-resting .bfly-wing { animation: bflyRest 1.6s ease-in-out infinite; }
+.farm-butterfly.is-resting .bfly-svg { animation: none; }
+.farm-butterfly.is-resting .farm-butterfly-shadow { margin: 6px 0 0 2px; }
+@keyframes bflyFlap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.15); }
+}
+@keyframes bflyRest {
+  0%, 70%, 100% { transform: scaleY(1); }
+  85% { transform: scaleY(0.45); }
+}
+@keyframes bflyBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}

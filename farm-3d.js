@@ -12,7 +12,7 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=72";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=75";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 const MODEL_FILES = ["dirt", "fence", "smallplant", "lettuce", "carrot", "tomato", "berries", "radish"];
@@ -913,7 +913,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=72`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=75`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1709,7 +1709,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   let bookMod = null;
   async function openBook(tab) {
     try {
-      bookMod = bookMod || await import("./library-book.js?v=74");
+      bookMod = bookMod || await import("./library-book.js?v=75");
       if (disposed || insideId !== "biblioteca") return;
       bookMod.openLibraryBook(tab);
     } catch (err) {
@@ -1721,7 +1721,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=74").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=75").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──

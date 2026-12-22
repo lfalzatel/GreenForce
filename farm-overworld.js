@@ -26,8 +26,8 @@ import {
   updateCropPlantCount,
   logDeadPlants,
   DEAD_PLANT_CAUSES
-} from "./huerta-service.js?v=72";
-import { openLibraryBook } from "./library-book.js?v=74";
+} from "./huerta-service.js?v=75";
+import { openLibraryBook } from "./library-book.js?v=75";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -55,6 +55,15 @@ const DEFAULT_BUILDING_LAYOUT = {
   locked_compost: { x: 330, y: 1200 },
   locked_market: { x: 1300, y: 1200 }
 };
+
+// Campos de flores: x, y = esquina de arriba a la izquierda (px del mundo); w = ancho del dibujo
+const FLOWER_PATCHES = [
+  { x: 60, y: 620, w: 230, img: 1 },
+  { x: 1560, y: 600, w: 250, img: 2 },
+  { x: 1680, y: 250, w: 200, img: 1 },
+  { x: 650, y: 1380, w: 240, img: 2 },
+  { x: 1660, y: 1350, w: 220, img: 1 }
+];
 
 // v2: campo más grande; las posiciones guardadas en v1 eran de un mapa de 1200x1000
 const STORAGE_KEY_LAYOUT = "green_force_building_layout_v2";
@@ -201,15 +210,17 @@ export function renderOverworldMap(container, {
         <!-- Aves vistas desde arriba: aletean y cruzan el campo en direcciones al azar (por encima de los edificios) -->
         <div class="farm-birds-layer" id="farmBirdsLayer"></div>
 
+        <!-- Mariposas: revolotean sobre los campos de flores y a ratos vuelan de un campo a otro -->
+        <div class="farm-butterflies-layer" id="farmButterfliesLayer"></div>
+
         <!-- PLANO DE TERRENO Y SENDEROS -->
         <div class="iso-terrain-grid" id="isoTerrainGrid">
           
           <!-- Cuadrícula de Colocación (Activa en Modo Edición) -->
           <div class="building-placement-grid"></div>
 
-          <!-- Mariposas Revoloteando sobre las Flores -->
-          <div class="flying-butterfly butterfly-1">🦋</div>
-          <div class="flying-butterfly butterfly-2">🦋</div>
+          <!-- Campos de flores (en zonas libres del campo, lejos de los edificios y del río) -->
+          ${FLOWER_PATCHES.map((p, i) => `<img class="flower-patch" src="assets/images/farm/flower_patch_${p.img}.png?v=75" alt="" draggable="false" style="left: ${p.x}px; top: ${p.y}px; width: ${p.w}px;" data-patch="${i}" />`).join('')}
 
           <!-- SVG DEL RÍO, EL PUENTE Y LOS SENDEROS (cada sendero va de un edificio al puente y lo sigue al moverlo) -->
           <svg class="iso-paths-svg" viewBox="0 0 ${WORLD_W} ${WORLD_H}" preserveAspectRatio="none">
@@ -258,7 +269,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('colegio')}
             <div class="iso-building-sprite school-sprite">
-              <img src="assets/images/farm/building_school.webp?v=72" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
+              <img src="assets/images/farm/building_school.webp?v=75" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
             </div>
             <div class="building-title-plaque">🌾 Huerta Escolar • Entrar</div>
 
@@ -275,7 +286,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('individual')}
             <div class="iso-building-sprite ranch-sprite">
-              <img src="assets/images/farm/building_house.webp?v=72" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
+              <img src="assets/images/farm/building_house.webp?v=75" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
             </div>
             <div class="building-title-plaque">👩‍🌾 Mi Parcela • Entrar</div>
 
@@ -291,7 +302,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> COMPOSTERA
             </div>
             <div class="iso-building-sprite compost-sprite">
-              <img src="assets/images/farm/building_compost.webp?v=72" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              <img src="assets/images/farm/building_compost.webp?v=75" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
               ${getFliesHtml([[30, 38], [44, 30], [38, 48]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
@@ -305,7 +316,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> MERCADO VERDE
             </div>
             <div class="iso-building-sprite market-sprite">
-              <img src="assets/images/farm/building_market.webp?v=72" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              <img src="assets/images/farm/building_market.webp?v=75" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
               ${getFliesHtml([[58, 52], [66, 60]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
@@ -317,7 +328,7 @@ export function renderOverworldMap(container, {
                data-zone="biblioteca">
             <div class="building-map-pin library-pin">📚 BIBLIOTECA</div>
             <div class="iso-building-sprite library-sprite">
-              <img src="assets/images/farm/building_library.png?v=72" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
+              <img src="assets/images/farm/building_library.png?v=75" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
             </div>
             <div class="building-title-plaque library-plaque">📖 Biblioteca verde • Entrar</div>
           </div>
@@ -388,6 +399,7 @@ export function renderOverworldMap(container, {
   initFarmerWorkerAI();
   initAnimalWanderingAI();
   initFlyingBirds();
+  initButterflies();
 }
 
 // Actualiza datos y huertas del mapa ya dibujado, sin reconstruirlo (no corta animaciones ni parpadea)
@@ -548,7 +560,7 @@ window.openFarmBuildingModal = function(zone) {
               <span class="visual-bed-status-pill" style="color: #ffd54f;">Desbloqueada</span>
             </div>
             <div class="planter-box-container">
-              <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+              <img src="assets/images/farm/garden_bed.webp?v=75" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
               <div class="empty-bed-action-zone">
                 <span style="font-size: 2.2rem;">🪴</span>
                 <button class="btn-open-planting-accordion" onclick="window.quickActivatePracticePlot(${i})">
@@ -581,7 +593,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a0aec0;">🔒 Bloqueado</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
+          <img src="assets/images/farm/garden_bed.webp?v=75" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2rem;">🔒</span>
             <small style="color: #e2e8f0; text-align: center; padding: 0 10px;">Cosecha el bancal anterior para desbloquearlo</small>
@@ -614,7 +626,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill">${statusText} • Sem. ${Math.min(stageInfo.week, stageInfo.totalWeeks)}/${stageInfo.totalWeeks}</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=75" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="crop-growth-avatar">
             <span class="crop-big-emoji">${stageIcon}</span>
             <span class="crop-variety-label">${crop.cropTypeName}</span>
@@ -653,7 +665,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a5d6a7;">Tierra Fértil</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=72" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=75" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">🪴</span>
             <button class="btn-open-planting-accordion" onclick="window.openPlantingAccordion('${plot.id}', '${plot.name || `Bancal #${index + 1}`}')">
@@ -2485,7 +2497,7 @@ function pickGrassSpot(fromX, fromY, w, h) {
 }
 
 let animalTimeouts = [];
-window.refreshFarmAnimals = () => { initAnimalWanderingAI(); initFlyingBirds(); };
+window.refreshFarmAnimals = () => { initAnimalWanderingAI(); initFlyingBirds(); initButterflies(); };
 
 // ── Aves ──────────────────────────────────────────────────────────
 // Vistas desde arriba (como el resto del mapa), miran hacia donde vuelan.
@@ -2588,6 +2600,128 @@ function initFlyingBirds() {
       };
     };
     birdTimeouts.push(setTimeout(fly, 800 + i * 3500 + Math.random() * 2500));
+  });
+}
+
+// ── Mariposas ─────────────────────────────────────────────────────
+// Vistas desde arriba: cada una tiene su campo de flores, revolotea sobre él y alrededor,
+// a ratos se posa en una flor y de vez en cuando cruza volando hasta otro campo.
+const BUTTERFLY_TYPES = [
+  { fore: '#ff9800', hind: '#f57c00', edge: '#3e2723', dot: '#fff8e1' }, // monarca
+  { fore: '#42a5f5', hind: '#1e88e5', edge: '#0d1b3e', dot: '#e3f2fd' }, // azul
+  { fore: '#ffeb3b', hind: '#fbc02d', edge: '#5d4037', dot: '#fffde7' }, // amarilla
+  { fore: '#fafafa', hind: '#eeeeee', edge: '#616161', dot: '#9e9e9e' }, // blanca de la col
+  { fore: '#ec407a', hind: '#d81b60', edge: '#4a148c', dot: '#fce4ec' }  // rosada
+];
+const PATCH_RATIO = { 1: 311 / 420, 2: 277 / 420 };
+
+function butterflySVG(t) {
+  // Apunta hacia +x. Las alas se pliegan hacia el cuerpo al aletear (scaleY desde la línea del cuerpo).
+  const wing = (s) => `
+      <g class="bfly-wing">
+        <path d="M 2 0 C 4 ${-14 * s}, 16 ${-22 * s}, 18 ${-12 * s} C 20 ${-4 * s}, 10 ${-1 * s}, 2 0 Z" fill="${t.fore}" stroke="${t.edge}" stroke-width="1.6"/>
+        <path d="M -1 0 C -4 ${-12 * s}, -16 ${-16 * s}, -16 ${-8 * s} C -15 ${-2 * s}, -6 ${-1 * s}, -1 0 Z" fill="${t.hind}" stroke="${t.edge}" stroke-width="1.6"/>
+        <circle cx="12" cy="${-11 * s}" r="2.2" fill="${t.dot}"/>
+        <circle cx="-10" cy="${-8 * s}" r="1.7" fill="${t.dot}"/>
+      </g>`;
+  return `
+    <svg class="bfly-svg" viewBox="-24 -24 48 48" width="42" height="42">
+      ${wing(1)}
+      <g transform="scale(1,-1)">${wing(1)}</g>
+      <ellipse cx="0" cy="0" rx="9" ry="2" fill="#3e2723"/>
+      <circle cx="9.5" cy="0" r="2.2" fill="#3e2723"/>
+      <path d="M 11 -1 Q 16 -4, 18 -7 M 11 1 Q 16 4, 18 7" stroke="#3e2723" stroke-width="0.9" fill="none"/>
+    </svg>`;
+}
+
+let butterflyTimeouts = [];
+let butterflyAnimations = [];
+
+function initButterflies() {
+  butterflyTimeouts.forEach(clearTimeout);
+  butterflyTimeouts = [];
+  butterflyAnimations.forEach(a => { try { a.cancel(); } catch (e) {} });
+  butterflyAnimations = [];
+
+  const layer = document.getElementById('farmButterfliesLayer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  const enabled = localStorage.getItem('hh_ambient_animals_enabled') !== 'false';
+  layer.style.display = enabled ? '' : 'none';
+  if (!enabled || typeof Element.prototype.animate !== 'function') return;
+
+  // Centro y medio tamaño de cada campo (la parte con flores, un poco más arriba que el centro del dibujo)
+  const patches = FLOWER_PATCHES.map(p => {
+    const h = p.w * (PATCH_RATIO[p.img] || 0.7);
+    return { cx: p.x + p.w / 2, cy: p.y + h * 0.45, rx: p.w * 0.42, ry: h * 0.38 };
+  });
+  const pointIn = (p, spread = 1) => {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * spread;
+    return { x: p.cx + Math.cos(a) * p.rx * r, y: p.cy + Math.sin(a) * p.ry * r };
+  };
+
+  const perPatch = [2, 2, 1, 2, 2];
+  let n = 0;
+  patches.forEach((patch, pi) => {
+    for (let k = 0; k < (perPatch[pi] || 1); k++) {
+      const t = BUTTERFLY_TYPES[(n++) % BUTTERFLY_TYPES.length];
+      const el = document.createElement('div');
+      el.className = 'farm-butterfly';
+      el.innerHTML = `<span class="farm-butterfly-shadow"></span><span class="farm-butterfly-body">${butterflySVG(t)}</span>`;
+      el.style.setProperty('--flap', `${(0.16 + Math.random() * 0.08).toFixed(2)}s`);
+      layer.appendChild(el);
+      const body = el.querySelector('.farm-butterfly-body');
+      const state = { home: pi, pos: pointIn(patch) };
+      el.style.transform = `translate(${state.pos.x}px, ${state.pos.y}px)`;
+
+      const step = () => {
+        if (!el.isConnected) return;
+        if (document.visibilityState === 'hidden') { butterflyTimeouts.push(setTimeout(step, 3000)); return; }
+        el.classList.remove('is-resting');
+        let target, speed;
+        const travel = patches.length > 1 && Math.random() < 0.1;
+        if (travel) {
+          // Cruza el campo hasta otro jardín de flores
+          let to = state.home;
+          while (to === state.home) to = Math.floor(Math.random() * patches.length);
+          state.home = to;
+          target = pointIn(patches[to], 0.6);
+          speed = 75 + Math.random() * 25;
+        } else {
+          // Revolotea sobre su campo, a veces se sale un poco por el borde
+          target = pointIn(patches[state.home], Math.random() < 0.3 ? 1.5 : 1);
+          speed = 35 + Math.random() * 25;
+        }
+        const from = state.pos;
+        const dx = target.x - from.x, dy = target.y - from.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        body.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+        // Vuelo en zigzag: un punto intermedio corrido hacia un lado
+        const wob = (Math.random() - 0.5) * Math.min(90, dist * 0.5);
+        const mid = { x: from.x + dx / 2 - (dy / dist) * wob, y: from.y + dy / 2 + (dx / dist) * wob };
+        const anim = el.animate([
+          { transform: `translate(${from.x}px, ${from.y}px)` },
+          { transform: `translate(${mid.x}px, ${mid.y}px)` },
+          { transform: `translate(${target.x}px, ${target.y}px)` }
+        ], { duration: (dist / speed) * 1000, easing: 'ease-in-out', fill: 'forwards' });
+        butterflyAnimations.push(anim);
+        anim.onfinish = () => {
+          butterflyAnimations = butterflyAnimations.filter(x => x !== anim);
+          state.pos = target;
+          el.style.transform = `translate(${target.x}px, ${target.y}px)`;
+          try { anim.cancel(); } catch (e) {}
+          // A veces se posa en una flor y abre y cierra las alas despacio
+          if (!travel && Math.random() < 0.35) {
+            el.classList.add('is-resting');
+            butterflyTimeouts.push(setTimeout(step, 1500 + Math.random() * 3500));
+          } else {
+            butterflyTimeouts.push(setTimeout(step, 80 + Math.random() * 300));
+          }
+        };
+      };
+      butterflyTimeouts.push(setTimeout(step, 300 + Math.random() * 2500));
+    }
   });
 }
 
