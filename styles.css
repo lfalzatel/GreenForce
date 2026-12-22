@@ -9487,30 +9487,60 @@ body.huerta-game-mode .farm-scene-wrapper {
 }
 .gf-tool:active { transform: scale(0.92); }
 .gf-tool.active-mode { background: #d9a94e; box-shadow: 0 0 12px #d9a94e; }
-/* Selector de versión en vertical, a la derecha de los puntos */
-.gf-view-switch {
-  display: flex; flex-direction: column; gap: 3px; padding: 3px; border-radius: 14px; flex-shrink: 0;
-  background: rgba(20, 40, 20, 0.78); box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+/* Selector de versión y opciones: en el celular, contraído a la derecha y se despliega con texto;
+   desde 600 px, fila horizontal solo con íconos */
+.gf-hud { justify-content: space-between; }
+.gf-view-switch { position: relative; flex-shrink: 0; }
+.gf-switch-toggle {
+  display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px 0 4px; border: none;
+  border-radius: 999px; background: rgba(20, 40, 20, 0.78); color: #fff; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25); font: 800 0.8rem Poppins, system-ui, sans-serif;
 }
+.gf-switch-toggle .gf-ico { background: #4caf50; border-radius: 999px; width: 34px; height: 26px; }
+.gf-caret { font-size: 0.7rem; transition: transform 0.2s; }
+.gf-view-switch.open .gf-caret { transform: rotate(180deg); }
+.gf-switch-menu {
+  display: none; position: absolute; right: 0; top: 40px; width: 235px; padding: 6px; border-radius: 18px;
+  flex-direction: column; gap: 2px; z-index: 60;
+  background: linear-gradient(150deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04)), rgba(14, 32, 24, 0.82);
+  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 16px 36px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
+  animation: gfMenuIn 0.18s ease-out;
+}
+@keyframes gfMenuIn { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+.gf-view-switch.open .gf-switch-menu { display: flex; }
 .gf-view-btn {
-  border: none; background: transparent; color: #fff; border-radius: 11px;
-  width: 42px; height: 31px; font: 800 0.8rem Poppins, system-ui, sans-serif; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: none; border-radius: 12px;
+  background: transparent; color: #fff; cursor: pointer; text-align: left; font: 800 0.8rem Poppins, system-ui, sans-serif;
 }
-.gf-view-btn.active { background: #4caf50; cursor: default; }
-.top-heroes-game-viewport .map-hud-controls { top: 90px; }
-.top-heroes-game-viewport .edit-mode-banner { top: 56px; }
-/* Selector de versión: vertical en el celular, horizontal cuando hay espacio (PC, tableta) */
-.gf-view-switch .gf-view-btn + .gf-view-btn:nth-child(3) { margin-top: 3px; }
-.gf-view-switch .gf-view-btn:nth-child(3) { position: relative; }
-.gf-view-switch .gf-view-btn:nth-child(3)::before {
-  content: ""; position: absolute; left: 8px; right: 8px; top: -4px; height: 1px; background: rgba(255,255,255,0.22);
+.gf-view-btn:hover { background: rgba(255,255,255,0.1); }
+.gf-view-btn.active { background: rgba(76, 175, 80, 0.35); cursor: default; }
+.gf-view-btn.active .gf-ico { background: #4caf50; }
+.gf-view-btn.active-mode .gf-ico { background: #d9a94e; box-shadow: 0 0 10px #d9a94e; }
+.gf-ico {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 36px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.1); font-size: 0.95rem;
 }
-.gf-view-switch .gf-view-btn:nth-child(n+3) { font-size: 1rem; }
+.gf-txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.gf-txt b { font-size: 0.82rem; }
+.gf-txt small { font-weight: 500; font-size: 0.7rem; color: rgba(255,255,255,0.72); }
+.gf-switch-sep { height: 1px; margin: 3px 8px; background: rgba(255,255,255,0.18); }
 @media (min-width: 600px) {
-  .gf-view-switch { flex-direction: row; border-radius: 999px; }
-  .gf-view-btn { border-radius: 999px; }
-  .gf-view-switch .gf-view-btn + .gf-view-btn:nth-child(3) { margin-top: 0; margin-left: 5px; }
-  .gf-view-switch .gf-view-btn:nth-child(3)::before { left: -4px; right: auto; top: 7px; bottom: 7px; width: 1px; height: auto; }
+  .gf-switch-toggle { display: none; }
+  .gf-switch-menu, .gf-view-switch.open .gf-switch-menu {
+    display: flex; position: static; flex-direction: row; align-items: center; width: auto; padding: 3px; gap: 3px;
+    border-radius: 999px; animation: none; background: rgba(20, 40, 20, 0.78); border: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .gf-view-btn { width: auto; padding: 0; border-radius: 999px; }
+  .gf-view-btn:hover { background: transparent; }
+  .gf-view-btn.active { background: transparent; }
+  .gf-view-btn .gf-ico { background: transparent; width: 42px; height: 30px; border-radius: 999px; }
+  .gf-view-btn.active .gf-ico { background: #4caf50; }
+  .gf-view-btn:hover .gf-ico { background: rgba(255,255,255,0.12); }
+  .gf-view-btn.active:hover .gf-ico { background: #4caf50; }
+  .gf-txt { display: none; }
+  .gf-switch-sep { width: 1px; height: 20px; margin: 0 3px; }
 }
 
 /* ══════ Menú del perfil con estilo de vidrio (glassmorphism) ══════ */
@@ -9569,4 +9599,6 @@ body.huerta-game-mode .farm-scene-wrapper {
   #profileDropdown { width: min(300px, calc(100vw - 20px)); }
 }
 /* Modo mover activo (botón 🏗️ dentro del selector) */
-.gf-view-btn.active-mode { background: #d9a94e; box-shadow: 0 0 12px #d9a94e; }
+
+.top-heroes-game-viewport .map-hud-controls { top: 90px; }
+.top-heroes-game-viewport .edit-mode-banner { top: 56px; }
