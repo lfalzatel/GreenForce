@@ -8500,12 +8500,12 @@ body.huerta-game-mode .top-heroes-hud-bar {
 }
 
 body.huerta-game-mode .map-hud-controls {
-  top: calc(var(--game-top-safe) + 66px);
+  top: calc(var(--game-top-safe) + 90px);
   right: 10px;
 }
 
 body.huerta-game-mode .edit-mode-banner {
-  top: calc(var(--game-top-safe) + 66px);
+  top: calc(var(--game-top-safe) + 100px);
   left: 10px;
 }
 
@@ -9450,3 +9450,51 @@ body.huerta-game-mode .farm-scene-wrapper {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
+
+/* ══════ Encabezado compacto compartido: Granja 2D y Huerta 3D (game-hud.js) ══════ */
+.gf-hud {
+  display: flex; align-items: flex-start; gap: 6px; pointer-events: none;
+  font-family: Poppins, system-ui, sans-serif;
+}
+.gf-hud > * { pointer-events: auto; }
+.gf-hud-25d { position: absolute; top: var(--game-top-safe, 10px); left: 10px; right: 10px; z-index: 50; }
+.gf-hud-main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.gf-hud-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gf-chip {
+  background: rgba(20, 40, 20, 0.78); color: #fff; border-radius: 999px; height: 34px; padding: 0 12px;
+  font: 600 0.8rem Poppins, system-ui, sans-serif; display: inline-flex; gap: 6px; align-items: center;
+  white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.gf-chip[hidden] { display: none; }
+.gf-player { padding-left: 4px; }
+.gf-avatar {
+  width: 27px; height: 27px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+  border: 2px solid #81c784; background: #2e7d32;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
+}
+.gf-player-name { font-weight: 800; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; }
+.gf-level { color: #ffd54f; font-size: 0.72rem; font-weight: 800; }
+.gf-stats { gap: 10px; }
+.gf-stats b { color: #ffd54f; font-weight: 800; }
+.gf-tools {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(20, 40, 20, 0.78); box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.gf-tool {
+  border: none; background: transparent; color: #fff; border-radius: 999px;
+  width: 38px; height: 30px; font-size: 1rem; line-height: 1; cursor: pointer;
+}
+.gf-tool:active { transform: scale(0.92); }
+.gf-tool.active-mode { background: #d9a94e; box-shadow: 0 0 12px #d9a94e; }
+/* Selector de versión en vertical, a la derecha de los puntos */
+.gf-view-switch {
+  display: flex; flex-direction: column; gap: 3px; padding: 3px; border-radius: 14px; flex-shrink: 0;
+  background: rgba(20, 40, 20, 0.78); box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.gf-view-btn {
+  border: none; background: transparent; color: #fff; border-radius: 11px;
+  width: 42px; height: 31px; font: 800 0.8rem Poppins, system-ui, sans-serif; cursor: pointer;
+}
+.gf-view-btn.active { background: #4caf50; cursor: default; }
+.top-heroes-game-viewport .map-hud-controls,
+.top-heroes-game-viewport .edit-mode-banner { top: 90px; }

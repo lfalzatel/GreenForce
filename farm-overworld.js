@@ -26,8 +26,9 @@ import {
   updateCropPlantCount,
   logDeadPlants,
   DEAD_PLANT_CAUSES
-} from "./huerta-service.js?v=77";
-import { openLibraryBook } from "./library-book.js?v=77";
+} from "./huerta-service.js?v=78";
+import { openLibraryBook } from "./library-book.js?v=78";
+import { gameHudPlayerChip } from "./game-hud.js?v=78";
 
 let onSelectZoneCallback = null;
 let onRefreshDataCallback = null;
@@ -142,41 +143,31 @@ export function renderOverworldMap(container, {
     <div class="top-heroes-game-viewport" id="overworldViewport">
       
       <!-- 1. HUD SUPERIOR DE VIDEOJUEGO -->
-      <div class="top-heroes-hud-bar">
-        <div class="hud-player-profile">
-          <div class="hud-avatar-circle">👩‍🌾</div>
-          <div class="hud-player-meta">
-            <span class="hud-player-name">${user ? (user.displayName || 'Estudiante') : 'Invitado'}</span>
-            <span class="hud-level-badge"><i class="fas fa-star" style="color:#ffd54f;"></i> NIVEL 1</span>
+      <!-- Mismo encabezado compacto que la Huerta 3D (estilos .gf-hud en styles.css) -->
+      <div class="gf-hud gf-hud-25d">
+        <div class="gf-hud-main">
+          <div class="gf-hud-row">
+            ${gameHudPlayerChip(user)}
+            <span class="gf-chip gf-stats"><span title="Experiencia">⭐ <b id="hudXpValue">${user ? (user.farmXp || 0) : 0}</b> XP</span><span title="Monedas verdes">🪙 <b id="hudCoinsValue">${user ? (user.farmCoins || 0) : 0}</b></span></span>
+          </div>
+          <div class="gf-tools" role="group" aria-label="Opciones">
+            <button class="gf-tool" onclick="window.openGreenQuiz && window.openGreenQuiz()" title="Pon a prueba tus conocimientos">🧠</button>
+            <button class="gf-tool" onclick="window.switchHuertaViewMode('clasica')" title="Vista clásica">📋</button>
+            <button class="gf-tool" id="btnToggleEditMode" onclick="window.toggleMapEditMode()" title="Mover / Reubicar Edificios">🏗️</button>
+            <button class="gf-tool" onclick="document.getElementById('huertaSettingsModal')?.classList.add('active')" title="Sonido y animaciones">⚙️</button>
           </div>
         </div>
-
-        <div class="hud-resource-pills">
-          <div class="resource-pill xp-pill" title="Experiencia Ganada">
-            <span class="res-icon">🌟</span>
-            <span class="res-value" id="hudXpValue">${user ? (user.farmXp || 0) : 0}</span>
-          </div>
-          <div class="resource-pill coins-pill" title="Monedas Verdes">
-            <span class="res-icon">🪙</span>
-            <span class="res-value" id="hudCoinsValue">${user ? (user.farmCoins || 0) : 0}</span>
-          </div>
-        </div>
-
-        <div class="hud-view-toggle">
-          <button class="hud-toggle-btn active" onclick="window.switchHuertaViewMode('juego')" title="Vista de Juego 2.5D">🌻</button>
-          <button class="hud-toggle-btn" onclick="window.switchHuertaViewMode('clasica')" title="Vista Lista Clásica">📋</button>
-          <button class="hud-toggle-btn" onclick="window.openGreenQuiz && window.openGreenQuiz()" title="Pon a prueba tus conocimientos">🧠</button>
-          <button class="hud-toggle-btn hud-toggle-3d" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)">3D</button>
+        <div class="gf-view-switch" role="group" aria-label="Cambiar versión">
+          <button class="gf-view-btn active" title="Granja 2D">2D</button>
+          <button class="gf-view-btn" onclick="window.switchHuertaViewMode('3d')" title="Huerta 3D (Beta)">3D</button>
         </div>
       </div>
 
-      <!-- CONTROLES FLOTANTES DE CÁMARA (ZOOM Y MODO MOVER) -->
+      <!-- CONTROLES FLOTANTES DE CÁMARA (ZOOM; en el celular se usan los dedos) -->
       <div class="map-hud-controls">
         <button class="map-ctrl-btn btn-zoom-ctrl" onclick="window.mapZoomIn()" title="Acercar Cámara">➕</button>
         <button class="map-ctrl-btn btn-zoom-ctrl" onclick="window.mapZoomOut()" title="Alejar Cámara">➖</button>
         <button class="map-ctrl-btn btn-zoom-ctrl" onclick="window.resetCameraView()" title="Centrar Vista">🎯</button>
-        <button class="map-ctrl-btn" id="btnToggleEditMode" onclick="window.toggleMapEditMode()" title="Mover / Reubicar Edificios">🏗️</button>
-        <button class="map-ctrl-btn" onclick="document.getElementById('huertaSettingsModal')?.classList.add('active')" title="Sonido y animaciones">⚙️</button>
       </div>
 
       <!-- BANNER SUPERIOR DEL MODO EDICIÓN -->
@@ -220,7 +211,7 @@ export function renderOverworldMap(container, {
           <div class="building-placement-grid"></div>
 
           <!-- Campos de flores (en zonas libres del campo, lejos de los edificios y del río) -->
-          ${FLOWER_PATCHES.map((p, i) => `<img class="flower-patch" src="assets/images/farm/flower_patch_${p.img}.png?v=77" alt="" draggable="false" style="left: ${p.x}px; top: ${p.y}px; width: ${p.w}px;" data-patch="${i}" />`).join('')}
+          ${FLOWER_PATCHES.map((p, i) => `<img class="flower-patch" src="assets/images/farm/flower_patch_${p.img}.png?v=78" alt="" draggable="false" style="left: ${p.x}px; top: ${p.y}px; width: ${p.w}px;" data-patch="${i}" />`).join('')}
 
           <!-- SVG DEL RÍO, EL PUENTE Y LOS SENDEROS (cada sendero va de un edificio al puente y lo sigue al moverlo) -->
           <svg class="iso-paths-svg" viewBox="0 0 ${WORLD_W} ${WORLD_H}" preserveAspectRatio="none">
@@ -269,7 +260,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('colegio')}
             <div class="iso-building-sprite school-sprite">
-              <img src="assets/images/farm/building_school.webp?v=77" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
+              <img src="assets/images/farm/building_school.webp?v=78" class="iso-building-sprite-img" alt="IE Barro Blanco" draggable="false" />
             </div>
             <div class="building-title-plaque">🌾 Huerta Escolar • Entrar</div>
 
@@ -286,7 +277,7 @@ export function renderOverworldMap(container, {
             </div>
             ${pendingBadgeHtml('individual')}
             <div class="iso-building-sprite ranch-sprite">
-              <img src="assets/images/farm/building_house.webp?v=77" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
+              <img src="assets/images/farm/building_house.webp?v=78" class="iso-building-sprite-img" alt="Mi Granja" draggable="false" />
             </div>
             <div class="building-title-plaque">👩‍🌾 Mi Parcela • Entrar</div>
 
@@ -302,7 +293,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> COMPOSTERA
             </div>
             <div class="iso-building-sprite compost-sprite">
-              <img src="assets/images/farm/building_compost.webp?v=77" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
+              <img src="assets/images/farm/building_compost.webp?v=78" class="iso-building-sprite-img" alt="Compostera" draggable="false" />
               ${getFliesHtml([[30, 38], [44, 30], [38, 48]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 5: Abonos</div>
@@ -316,7 +307,7 @@ export function renderOverworldMap(container, {
               <i class="fas fa-lock"></i> MERCADO VERDE
             </div>
             <div class="iso-building-sprite market-sprite">
-              <img src="assets/images/farm/building_market.webp?v=77" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
+              <img src="assets/images/farm/building_market.webp?v=78" class="iso-building-sprite-img" alt="Mercado Verde" draggable="false" />
               ${getFliesHtml([[58, 52], [66, 60]])}
             </div>
             <div class="building-title-plaque" style="background: #4a5568; border-color: #a0aec0;">🔒 Nivel 10: Tienda</div>
@@ -328,7 +319,7 @@ export function renderOverworldMap(container, {
                data-zone="biblioteca">
             <div class="building-map-pin library-pin">📚 BIBLIOTECA</div>
             <div class="iso-building-sprite library-sprite">
-              <img src="assets/images/farm/building_library.png?v=77" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
+              <img src="assets/images/farm/building_library.png?v=78" class="iso-building-sprite-img" alt="Biblioteca verde" draggable="false" />
             </div>
             <div class="building-title-plaque library-plaque">📖 Biblioteca verde • Entrar</div>
           </div>
@@ -560,7 +551,7 @@ window.openFarmBuildingModal = function(zone) {
               <span class="visual-bed-status-pill" style="color: #ffd54f;">Desbloqueada</span>
             </div>
             <div class="planter-box-container">
-              <img src="assets/images/farm/garden_bed.webp?v=77" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+              <img src="assets/images/farm/garden_bed.webp?v=78" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
               <div class="empty-bed-action-zone">
                 <span style="font-size: 2.2rem;">🪴</span>
                 <button class="btn-open-planting-accordion" onclick="window.quickActivatePracticePlot(${i})">
@@ -593,7 +584,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a0aec0;">🔒 Bloqueado</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=77" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
+          <img src="assets/images/farm/garden_bed.webp?v=78" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" style="filter: grayscale(0.8) brightness(0.6);" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2rem;">🔒</span>
             <small style="color: #e2e8f0; text-align: center; padding: 0 10px;">Cosecha el bancal anterior para desbloquearlo</small>
@@ -626,7 +617,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill">${statusText} • Sem. ${Math.min(stageInfo.week, stageInfo.totalWeeks)}/${stageInfo.totalWeeks}</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=77" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=78" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="crop-growth-avatar">
             <span class="crop-big-emoji">${stageIcon}</span>
             <span class="crop-variety-label">${crop.cropTypeName}</span>
@@ -665,7 +656,7 @@ function renderVisualBedCard(plot, crop, index, nowMs) {
           <span class="visual-bed-status-pill" style="color: #a5d6a7;">Tierra Fértil</span>
         </div>
         <div class="planter-box-container">
-          <img src="assets/images/farm/garden_bed.webp?v=77" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
+          <img src="assets/images/farm/garden_bed.webp?v=78" class="planter-box-texture-bg" alt="Cajón de madera" draggable="false" />
           <div class="empty-bed-action-zone">
             <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">🪴</span>
             <button class="btn-open-planting-accordion" onclick="window.openPlantingAccordion('${plot.id}', '${plot.name || `Bancal #${index + 1}`}')">
@@ -1403,7 +1394,7 @@ function getFencedHuertaGarden3D(cropsList, plotsList, scope) {
 // ══════════════════════════════════════════════════════════════════════════
 
 // Elementos de interfaz sobre el mapa: tocarlos nunca debe arrastrar la cámara
-const CAMERA_IGNORE_SELECTOR = '.farm-building-modal-overlay, .top-heroes-hud-bar, .map-hud-controls, .edit-mode-banner, .hud-quest-tracker, .bed-action-menu';
+const CAMERA_IGNORE_SELECTOR = '.farm-building-modal-overlay, .gf-hud, .map-hud-controls, .edit-mode-banner, .hud-quest-tracker, .bed-action-menu';
 let hasCameraInitialized = false;
 let hasWindowCameraListeners = false;
 

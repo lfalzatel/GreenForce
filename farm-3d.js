@@ -12,7 +12,8 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=77";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=78";
+import { gameHudPlayerChip } from "./game-hud.js?v=78";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 // Animales: animal_cow, animal_hen, animal_chick, animal_cat, animal_pigeon (se cargan aparte, sin bloquear)
@@ -70,20 +71,7 @@ function injectStyles() {
     .h3d-root { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden;
       background: linear-gradient(#bfe6ff, #e8f7ff); touch-action: none; user-select: none; -webkit-user-select: none; }
     .h3d-root canvas { display: block; width: 100%; height: 100%; outline: none; }
-    .h3d-hud { position: absolute; left: 10px; right: 10px; top: var(--game-top-safe, 10px); display: flex;
-      gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; pointer-events: none; z-index: 2; }
-    .h3d-hud > * { pointer-events: auto; }
-    .h3d-chip { background: rgba(20, 40, 20, 0.72); color: #fff; border-radius: 999px; padding: 6px 12px;
-      font: 600 0.8rem Poppins, system-ui, sans-serif; display: inline-flex; gap: 6px; align-items: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
-    .h3d-left { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .h3d-stats { gap: 10px; }
-    .h3d-stats b { color: #ffd54f; }
-    .h3d-beta { background: #ff9800; color: #1b1b1b; border-radius: 999px; padding: 1px 7px; font-size: 0.68rem; font-weight: 800; }
-    .h3d-btn-group { display: inline-flex; gap: 4px; background: rgba(20, 40, 20, 0.72); border-radius: 999px; padding: 4px; }
-    .h3d-btn { border: none; border-radius: 999px; background: transparent; color: #fff; padding: 6px 10px;
-      font: 700 0.8rem Poppins, system-ui, sans-serif; cursor: pointer; min-width: 36px; }
-    .h3d-btn.active { background: #4caf50; }
+    .h3d-hud { position: absolute; left: 10px; right: 10px; top: var(--game-top-safe, 10px); z-index: 2; }
     .h3d-hint { position: absolute; left: 50%; bottom: calc(var(--game-bottom-safe, 16px) + 6px); transform: translateX(-50%);
       background: rgba(20, 40, 20, 0.72); color: #fff; border-radius: 999px; padding: 6px 14px; z-index: 2;
       font: 500 0.78rem Poppins, system-ui, sans-serif; white-space: nowrap; transition: opacity 0.6s; pointer-events: none; }
@@ -94,7 +82,7 @@ function injectStyles() {
     .h3d-action.locked { background: #546e7a; cursor: default; }
     .h3d-action.exit { background: #6d4c41; }
     @keyframes h3dPop { from { transform: translateX(-50%) scale(0.8); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-    .h3d-panel { position: absolute; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(var(--game-top-safe, 10px) + 50px);
+    .h3d-panel { position: absolute; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(var(--game-top-safe, 10px) + 90px);
       z-index: 3; width: min(320px, calc(100% - 24px)); background: rgba(255,255,255,0.97); color: #263238; border-radius: 18px;
       padding: 12px 14px 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.3); font: 400 0.85rem Poppins, system-ui, sans-serif;
       display: none; animation: h3dPanelIn 0.2s ease-out; }
@@ -125,7 +113,7 @@ function injectStyles() {
     .h3d-seed small { font-weight: 500; color: #689f38; }
     .h3d-seed.chosen { border-color: #2e7d32; background: #dcedc8; }
     .h3d-book { position: absolute; z-index: 3; left: 10px; right: 10px; margin: 0 auto; max-width: 640px;
-      top: calc(var(--game-top-safe, 10px) + 50px); bottom: calc(var(--game-bottom-safe, 16px) + 100px);
+      top: calc(var(--game-top-safe, 10px) + 90px); bottom: calc(var(--game-bottom-safe, 16px) + 100px);
       background: #fffaf0; color: #3e2723; border-radius: 18px; box-shadow: 0 12px 34px rgba(0,0,0,0.35);
       display: none; flex-direction: column; overflow: hidden; font: 400 0.88rem Poppins, system-ui, sans-serif;
       border: 3px solid #8d6e63; animation: h3dPanelIn 0.2s ease-out; }
@@ -800,23 +788,31 @@ export async function mountHuerta3D(container, state, opts = {}) {
 
   // ── HUD ──
   const hud = document.createElement("div");
-  hud.className = "h3d-hud";
+  // Mismo encabezado compacto que la Granja 2D (estilos .gf-hud en styles.css)
+  hud.className = "h3d-hud gf-hud";
   hud.innerHTML = `
-    <span class="h3d-left">
-      <span class="h3d-chip"><span class="h3d-place-icon">🌍</span><span class="h3d-place-label">La granja</span><span class="h3d-beta">BETA</span></span>
-      <span class="h3d-chip h3d-stats" hidden><span title="Experiencia">⭐ <b data-xp>0</b> XP</span><span title="Monedas verdes">🪙 <b data-coins>0</b></span></span>
-    </span>
-    <span class="h3d-btn-group" role="group" aria-label="Cambiar vista">
-      <button class="h3d-btn h3d-quiz" data-quiz="1" title="Pon a prueba tus conocimientos">🧠</button>
-      <button class="h3d-btn" data-view="juego" title="Granja 2.5D">🌻</button>
-      <button class="h3d-btn" data-view="clasica" title="Vista clásica">📋</button>
-      <button class="h3d-btn active" data-view="3d" title="Huerta 3D (Beta)">3D</button>
-    </span>
+    <div class="gf-hud-main">
+      <div class="gf-hud-row">
+        ${gameHudPlayerChip(state.hudUser || null)}
+        <span class="gf-chip gf-stats" hidden><span title="Experiencia">⭐ <b data-xp>0</b> XP</span><span title="Monedas verdes">🪙 <b data-coins>0</b></span></span>
+      </div>
+      <div class="gf-hud-row">
+        <span class="gf-tools" role="group" aria-label="Opciones">
+          <button class="gf-tool" data-quiz="1" title="Pon a prueba tus conocimientos">🧠</button>
+          <button class="gf-tool" data-view="clasica" title="Vista clásica">📋</button>
+        </span>
+        <span class="gf-chip gf-place" hidden><span class="h3d-place-icon">🌍</span><span class="h3d-place-label">La granja</span></span>
+      </div>
+    </div>
+    <div class="gf-view-switch" role="group" aria-label="Cambiar versión">
+      <button class="gf-view-btn" data-view="juego" title="Granja 2D">2D</button>
+      <button class="gf-view-btn active" data-view="3d" title="Huerta 3D (Beta)">3D</button>
+    </div>
   `;
   root.appendChild(hud);
   // XP y monedas del usuario (sin sesión no se muestran)
   function setStats(st) {
-    const chip = hud.querySelector(".h3d-stats");
+    const chip = hud.querySelector(".gf-stats");
     chip.hidden = !st;
     if (!st) return;
     chip.querySelector("[data-xp]").textContent = st.xp;
@@ -929,7 +925,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=77`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=78`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1171,7 +1167,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   (async () => {
     try {
       await Promise.all(Object.entries(ANIMAL_MODELS).map(async ([kind, m]) => {
-        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=77`);
+        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=78`);
         toLambert(gltf.scene);
         const bb = new THREE.Box3().setFromObject(gltf.scene);
         const h = bb.max.y - bb.min.y;
@@ -1810,7 +1806,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   let bookMod = null;
   async function openBook(tab) {
     try {
-      bookMod = bookMod || await import("./library-book.js?v=77");
+      bookMod = bookMod || await import("./library-book.js?v=78");
       if (disposed || insideId !== "biblioteca") return;
       bookMod.openLibraryBook(tab);
     } catch (err) {
@@ -1822,7 +1818,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=77").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=78").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
@@ -1921,9 +1917,11 @@ export async function mountHuerta3D(container, state, opts = {}) {
   // ══════════════════ Entrar / salir ══════════════════
   let nearBuilding = null;
 
+  // El lugar solo se muestra dentro de un edificio; afuera el encabezado lleva el nombre del jugador
   function setPlace(icon, label) {
     placeIcon.textContent = icon;
     placeLabel.textContent = label;
+    placeLabel.parentElement.hidden = label === "La granja";
   }
 
   function updateActionButton() {
