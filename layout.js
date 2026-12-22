@@ -207,11 +207,11 @@ function initBackground(basePath) {
     if (!container || container.children.length > 0) return; // Ya inicializado
 
     const images = [
-        'assets/images/4. Huerta escolar 1.jpg',
-        'assets/images/1. Arboles sembrados 1.jpg',
-        'assets/images/5. Vertiente Barro Blanco 1.jpg',
-        'assets/images/8. Reforestacion 1.jpg',
-        'assets/images/11. Encuentro departamental 2025 - 1.jpg'
+        'assets/images/25. Huerta julio 2026 - 1.jpg',
+        'assets/images/26. Huerta agosto 2026 - 1.jpg',
+        'assets/images/29. Huerta febrero 2026 - 1.jpg',
+        'assets/images/22. Visita Agrosavia 2026 - 1.jpg',
+        'assets/images/23. Museo del Agua 2026 - 1.jpg'
     ];
     // Seleccionar solo 3 imágenes aleatorias para no saturar memoria RAM
     const selected = [...images].sort(() => 0.5 - Math.random()).slice(0, 3);

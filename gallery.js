@@ -47,278 +47,6 @@ export function formatImageUrl(url) {
 }
 window.formatImageUrl = formatImageUrl;
 
-// --- BACKGROUND IMAGES ---
-export const allBackgroundImages = [
-    "assets/images/1. logo 1.jpg",
-    "assets/images/1. logo 2.jpg",
-    "assets/images/1. logo 3.jpg",
-    "assets/images/10. Capacitación CORNARE - 1.jpg",
-    "assets/images/10. Capacitación CORNARE - 2.jpg",
-    "assets/images/10. Capacitación CORNARE - 3.jpg",
-    "assets/images/10. Capacitación CORNARE - 4.jpg",
-    "assets/images/10. Capacitación CORNARE - 5.jpg",
-    "assets/images/10. Encuentro regional 2025 - 1.jpg",
-    "assets/images/10. Encuentro regional 2025 - 10.jpg",
-    "assets/images/10. Encuentro regional 2025 - 2.jpg",
-    "assets/images/10. Encuentro regional 2025 - 3.jpg",
-    "assets/images/10. Encuentro regional 2025 - 4.jpg",
-    "assets/images/10. Encuentro regional 2025 - 5.jpg",
-    "assets/images/10. Encuentro regional 2025 - 6.jpg",
-    "assets/images/10. Encuentro regional 2025 - 7.jpg",
-    "assets/images/10. Encuentro regional 2025 - 8.jpg",
-    "assets/images/10. Encuentro regional 2025 - 9.jpg",
-    "assets/images/10. Reforestación institucional - 1.jpg",
-    "assets/images/10. Reforestación institucional - 2.jpg",
-    "assets/images/10. Reforestación institucional - 3.jpg",
-    "assets/images/10. Reforestación institucional - 4.jpg",
-    "assets/images/10. Reforestación institucional - 5.jpg",
-    "assets/images/11. Campaña ambiental - 1.jpg",
-    "assets/images/11. Campaña ambiental - 2.jpg",
-    "assets/images/11. Campaña ambiental - 3.jpg",
-    "assets/images/11. Campaña ambiental - 4.jpg",
-    "assets/images/11. Campaña ambiental - 5.jpg",
-    "assets/images/11. Campaña ambiental - 6.jpg",
-    "assets/images/11. Campaña ambiental - 7.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 1.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 10.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 11.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 12.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 13.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 14.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 15.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 16.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 17.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 18.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 2.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 3.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 4.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 5.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 6.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 7.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 8.jpg",
-    "assets/images/11. Encuentro departamental 2025 - 9.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 1.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 2.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 3.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 4.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 5.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 6.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 7.jpg",
-    "assets/images/12. Visita agrosavia 2025 - 8.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 1.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 2.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 3.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 4.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 5.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 6.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 7.jpg",
-    "assets/images/13. Preparación compostaje 2025 - 8.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 1.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 2.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 3.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 4.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 5.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 6.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 7.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 8.jpg",
-    "assets/images/13. Segunda capacitación CORNARE - 9.jpg",
-    "assets/images/13. Segunda siembra - 1.jpg",
-    "assets/images/13. Segunda siembra - 2.jpg",
-    "assets/images/13. Segunda siembra - 3.jpg",
-    "assets/images/13. Segunda siembra - 4.jpg",
-    "assets/images/13. Segunda siembra - 5.jpg",
-    "assets/images/13. Segunda siembra - 6.jpg",
-    "assets/images/13. Segunda siembra - 7.jpg",
-    "assets/images/13. Segunda siembra - 8.jpg",
-    "assets/images/13. Segunda siembra - 9.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 1.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 10.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 11.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 12.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 13.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 14.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 15.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 16.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 17.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 18.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 2.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 3.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 4.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 5.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 6.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 7.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 8.jpg",
-    "assets/images/14. Sembraton de 1000 árboles - 9.jpg",
-    "assets/images/15. Siembra y mantenimiento - 1.jpg",
-    "assets/images/15. Siembra y mantenimiento 2.jpg",
-    "assets/images/15. Siembra y mantenimiento 3.jpg",
-    "assets/images/15. Siembra y mantenimiento 4.jpg",
-    "assets/images/15. Siembra y mantenimiento 5.jpg",
-    "assets/images/15. Siembra y mantenimiento 6.jpg",
-    "assets/images/16. Miroorganismos del suelo - 1.jpg",
-    "assets/images/16. Miroorganismos del suelo - 2.jpg",
-    "assets/images/16. Miroorganismos del suelo - 3.jpg",
-    "assets/images/16. Miroorganismos del suelo - 4.jpg",
-    "assets/images/16. Miroorganismos del suelo - 5.jpg",
-    "assets/images/16. Miroorganismos del suelo - 6.jpg",
-    "assets/images/16. Miroorganismos del suelo - 7.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 1.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 10.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 11.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 12.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 13.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 14.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 15.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 2.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 3.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 4.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 5.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 6.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 7.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 8.jpg",
-    "assets/images/17. Visita Microcuenca ARSA - 9.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 1.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 10.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 11.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 12.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 13.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 14.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 15.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 16.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 2.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 3.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 4.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 5.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 6.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 7.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 8.jpg",
-    "assets/images/18. Encuentro semilleros IEBB - 9.jpg",
-    "assets/images/19. Encuentro UCO - 1.jpg",
-    "assets/images/19. Encuentro UCO - 10.jpg",
-    "assets/images/19. Encuentro UCO - 11.jpg",
-    "assets/images/19. Encuentro UCO - 12.jpg",
-    "assets/images/19. Encuentro UCO - 2.jpg",
-    "assets/images/19. Encuentro UCO - 3.jpg",
-    "assets/images/19. Encuentro UCO - 4.jpg",
-    "assets/images/19. Encuentro UCO - 5.jpg",
-    "assets/images/19. Encuentro UCO - 6.jpg",
-    "assets/images/19. Encuentro UCO - 7.jpg",
-    "assets/images/19. Encuentro UCO - 8.jpg",
-    "assets/images/19. Encuentro UCO - 9.jpg",
-    "assets/images/19. Vivero actual 2025 - 1.jpg",
-    "assets/images/19. Vivero actual 2025 - 2.jpg",
-    "assets/images/19. Vivero actual 2025 - 3.jpg",
-    "assets/images/19. Vivero actual 2025 - 4.jpg",
-    "assets/images/19. Vivero actual 2025 - 5.jpg",
-    "assets/images/19. Vivero actual 2025 - 6.jpg",
-    "assets/images/2. Inicio marzo 2023 - 0.jpg",
-    "assets/images/2. Inicio marzo 2023 - 1.jpg",
-    "assets/images/2. Inicio marzo 2023 - 2.jpg",
-    "assets/images/2. Inicio marzo 2023 - 3.jpg",
-    "assets/images/2. Inicio marzo 2023 - 4.jpg",
-    "assets/images/2. Inicio marzo 2023 - 5.jpg",
-    "assets/images/2. Inicio marzo 2023 - 6.jpg",
-    "assets/images/2. Inicio marzo 2023 - 7.jpg",
-    "assets/images/2. Inicio marzo 2023 - 8.jpg",
-    "assets/images/2. Inicio marzo 2023 - 9.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 1.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 10.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 11.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 12.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 2.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 3.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 4.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 5.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 6.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 7.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 8.jpg",
-    "assets/images/20. Encuentro Nacional 2025 - 9.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 1.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 10.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 2.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 3.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 4.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 5.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 6.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 7.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 8.jpg",
-    "assets/images/3. Plántulas reforestación 2023 - 9.jpg",
-    "assets/images/4. 4 marzo 2024 Estacas - 1.jpg",
-    "assets/images/4. 4 marzo 2024 Estacas - 2.jpg",
-    "assets/images/4. 4 marzo 2024 Estacas - 3.jpg",
-    "assets/images/4. 4 marzo 2024 Estacas - 4.jpg",
-    "assets/images/4. 4 marzo 2024 Estacas - 5.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 1.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 2.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 3.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 4.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 5.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 6.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 7.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 8.jpg",
-    "assets/images/4. Visita agrosavia octubre 2024 - 9.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 1.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 2.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 3.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 4.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 5.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 6.jpg",
-    "assets/images/5. Limpieza de zonas 2024 - 7.jpg",
-    "assets/images/6. Embellecimiento 2024 - 1.jpg",
-    "assets/images/6. Embellecimiento 2024 - 10.jpg",
-    "assets/images/6. Embellecimiento 2024 - 2.jpg",
-    "assets/images/6. Embellecimiento 2024 - 3.jpg",
-    "assets/images/6. Embellecimiento 2024 - 4.jpg",
-    "assets/images/6. Embellecimiento 2024 - 5.jpg",
-    "assets/images/6. Embellecimiento 2024 - 6.jpg",
-    "assets/images/6. Embellecimiento 2024 - 7.jpg",
-    "assets/images/6. Embellecimiento 2024 - 8.jpg",
-    "assets/images/6. Embellecimiento 2024 - 9.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 1.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 2.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 3.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 4.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 5.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 6.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 7.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 8.jpg",
-    "assets/images/6. Riego y mantenimiento 2024 - 9.jpg",
-    "assets/images/6. Segunda limpieza 2024 - 1.jpg",
-    "assets/images/6. Segunda limpieza 2024 - 2.jpg",
-    "assets/images/6. Segunda limpieza 2024 - 3.jpg",
-    "assets/images/6. Segunda limpieza 2024 - 4.jpg",
-    "assets/images/6. Segunda limpieza 2024 - 5.jpg",
-    "assets/images/7. Reciclaje de tapas 2024 - 1.jpg",
-    "assets/images/7. Reciclaje de tapas 2024 - 2.jpg",
-    "assets/images/7. Reciclaje de tapas 2024 - 3.jpg",
-    "assets/images/7. Reciclaje de tapas 2024 - 4.jpg",
-    "assets/images/7. Reciclaje de tapas 2024 - 5.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 1.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 10.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 11.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 2.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 3.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 4.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 5.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 6.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 7.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 8.jpg",
-    "assets/images/8. sep 2024 mantenimiento - 9.jpg",
-    "assets/images/9. Reciclaje tapas 2024 - 1.jpg",
-    "assets/images/9. Reciclaje tapas 2024 - 2.jpg",
-    "assets/images/9. Reciclaje tapas 2024 - 3.jpg",
-    "assets/images/9. Reciclaje tapas 2024 - 4.jpg",
-    "assets/images/9. Reciclaje tapas 2024 - 5.jpg",
-    "assets/images/9. Reciclaje tapas 2024 - 6.jpg",
-    "assets/images/9. Reforestación 2024 - 1.jpg",
-    "assets/images/9. Reforestación 2024 - 2.jpg",
-    "assets/images/9. Reforestación 2024 - 3.jpg",
-    "assets/images/9. Reforestación 2024 - 4.jpg",
-    "assets/images/9. Reforestación 2024 - 5.jpg",
-    "assets/images/9. Reforestación 2024 - 6.jpg",
-    "assets/images/9. Reforestación 2024 - 7.jpg"
-];
-
 // --- TEMPORARY DATA FOR MIGRATION ---
 const activitiesSeedData = [
     { id: 'seed_2023_huerta', title: 'Creación de la huerta y primera siembra', description: 'Iniciamos nuestro proyecto en marzo de 2023 con la construcción de nuestra huerta escolar, involucrando a estudiantes y docentes.', year: '2023', thumbnail: 'assets/images/2. Inicio marzo 2023 - 1.jpg', images: ['assets/images/2. Inicio marzo 2023 - 0.jpg', 'assets/images/2. Inicio marzo 2023 - 1.jpg', 'assets/images/2. Inicio marzo 2023 - 2.jpg', 'assets/images/2. Inicio marzo 2023 - 3.jpg', 'assets/images/2. Inicio marzo 2023 - 4.jpg', 'assets/images/2. Inicio marzo 2023 - 5.jpg', 'assets/images/2. Inicio marzo 2023 - 6.jpg', 'assets/images/2. Inicio marzo 2023 - 7.jpg', 'assets/images/2. Inicio marzo 2023 - 8.jpg', 'assets/images/2. Inicio marzo 2023 - 9.jpg'] },
@@ -361,7 +89,7 @@ const activitiesSeedData = [
     { id: 'seed_2026_taller_mar', title: 'Taller con la CAM en el laboratorio - 13 de Marzo', description: 'Taller de compostaje y observación científica con los estudiantes en el laboratorio.', year: '2026', thumbnail: 'assets/images/30. Taller marzo 2026 - 3.jpg', images: ['assets/images/30. Taller marzo 2026 - 1.jpg', 'assets/images/30. Taller marzo 2026 - 2.jpg', 'assets/images/30. Taller marzo 2026 - 3.jpg'] },
     { id: 'seed_2026_baldomero', title: 'Exposición en la IE Baldomero Sanín Cano - 27 de Mayo', description: 'Estudiantes de Green Force con el póster de su proyecto de investigación.', year: '2026', thumbnail: 'assets/images/31. Baldomero Sanín Cano 2026 - 4.jpg', images: ['assets/images/31. Baldomero Sanín Cano 2026 - 1.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 2.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 3.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 4.jpg', 'assets/images/31. Baldomero Sanín Cano 2026 - 5.jpg'] },
     { id: 'seed_2026_zonal_sep', title: 'Encuentro zonal de semilleros - 17 de Septiembre', description: 'Participación de Green Force en el tercer encuentro zonal, en la IE Barro Blanco.', year: '2026', thumbnail: 'assets/images/32. Encuentro zonal 2026 - 2.jpg', images: ['assets/images/32. Encuentro zonal 2026 - 1.jpg', 'assets/images/32. Encuentro zonal 2026 - 2.jpg', 'assets/images/32. Encuentro zonal 2026 - 3.jpg'] },
-    { id: 'seed_2026_semaforo', title: 'Semáforo Ambiental: Huella Verde Barro Blanco', description: 'Afiche de la campaña ambiental de marzo de 2026: residuos, agua y energía en cada salón.', year: '2026', thumbnail: 'assets/images/33. Semáforo ambiental 2026 - 1.jpg', images: ['assets/images/33. Semáforo ambiental 2026 - 1.jpg'] },
+    { id: 'seed_2026_semaforo', sinFondo: true, title: 'Semáforo Ambiental: Huella Verde Barro Blanco', description: 'Afiche de la campaña ambiental de marzo de 2026: residuos, agua y energía en cada salón.', year: '2026', thumbnail: 'assets/images/33. Semáforo ambiental 2026 - 1.jpg', images: ['assets/images/33. Semáforo ambiental 2026 - 1.jpg'] },
     { id: 'seed_2026_laboratorio_jun', title: 'Estudiantes en el laboratorio - 4 de Junio', description: 'Trabajo de los estudiantes en el laboratorio, en la semana del Día del Medio Ambiente.', year: '2026', thumbnail: 'assets/images/34. Laboratorio junio 2026 - 1.jpg', images: ['assets/images/34. Laboratorio junio 2026 - 1.jpg'] },
     { id: 'seed_2026_enisi', title: 'Encuentro Nacional e Internacional de Semilleros - 7 al 9 de Octubre', description: 'Presentación del póster «Green Force 2.0: Innovación Digital y Gestión Hídrica para la Sostenibilidad», y momentos del viaje en la playa.', year: '2026', thumbnail: 'assets/images/27. Encuentro Nacional 2026 - 5.jpg', images: ['assets/images/27. Encuentro Nacional 2026 - 1.jpg', 'assets/images/27. Encuentro Nacional 2026 - 2.jpg', 'assets/images/27. Encuentro Nacional 2026 - 3.jpg', 'assets/images/27. Encuentro Nacional 2026 - 4.jpg', 'assets/images/27. Encuentro Nacional 2026 - 5.jpg', 'assets/images/27. Encuentro Nacional 2026 - 6.jpg', 'assets/images/27. Encuentro Nacional 2026 - 7.jpg', 'assets/images/27. Encuentro Nacional 2026 - 8.jpg', 'assets/images/27. Encuentro Nacional 2026 - 9.jpg', 'assets/images/27. Encuentro Nacional 2026 - 10.jpg', 'assets/images/27. Encuentro Nacional 2026 - 11.jpg'] }
 ];
@@ -828,48 +556,80 @@ export async function loadVideos() {
     }
 }
 
+// --- FONDO DE FOTOS ---
+const FOTOS_POR_VISITA = 8;       // fotos distintas en cada visita, para no gastar datos
+const SEGUNDOS_POR_FOTO = 8;
+
+function mezclar(lista) {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+}
+
+// Las fotos salen de los álbumes: un álbum nuevo entra solo (con sinFondo: true se deja por fuera).
+// La mitad son del año más reciente y el resto de los años anteriores.
+function elegirFotosDeFondo() {
+    const albumes = activitiesSeedData.filter(a => !a.sinFondo);
+    const ultimo = albumes.reduce((max, a) => a.year > max ? a.year : max, '');
+    const fotos = (lista) => mezclar([...new Set(lista.flatMap(a => a.images))]);
+    const nuevas = fotos(albumes.filter(a => a.year === ultimo)).slice(0, FOTOS_POR_VISITA / 2);
+    const otras = fotos(albumes.filter(a => a.year !== ultimo)).slice(0, FOTOS_POR_VISITA - nuevas.length);
+    return mezclar([...nuevas, ...otras]);
+}
+
 /**
- * Inicia el carrusel de fondo aleatorio.
- * @param {string[]} customImages - Lista opcional de imágenes. Si no se pasa, usa todas las disponibles.
+ * Inicia el fondo de fotos. Solo descarga la foto que se ve y la siguiente,
+ * y nada si el tema no muestra fotos o la app no está a la vista.
+ * @param {string[]} customImages - Lista opcional de imágenes.
  */
 export function initBackgroundSlideshow(customImages = null) {
-    const bgContainer = document.getElementById('app-background');
-    if (!bgContainer) return;
+    const fondo = document.getElementById('app-background');
+    if (!fondo || fondo.dataset.iniciado) return;
+    fondo.dataset.iniciado = '1';
 
-    const imagesToUse = customImages || allBackgroundImages;
-    // Mezclar imágenes
-    const shuffled = [...imagesToUse].sort(() => 0.5 - Math.random());
+    const fotos = customImages || elegirFotosDeFondo();
+    fondo.innerHTML = '<div class="bg-slide"></div><div class="bg-slide"></div>';
+    const capas = fondo.querySelectorAll('.bg-slide');
+    let visible = 1, indice = 0, siguiente = null;
 
-    bgContainer.innerHTML = ''; // Limpiar si había algo
+    const seMuestra = () => !document.hidden &&
+        (document.documentElement.getAttribute('data-tema') || 'original') === 'original';
 
-    // Crear capas de slide
-    shuffled.forEach((img, index) => {
-        const slide = document.createElement('div');
-        slide.className = 'bg-slide';
-        // Usar la ruta completa
-        const imgPath = img.startsWith('assets') ? img : `assets/images/${encodeURIComponent(img)}`;
-        slide.style.backgroundImage = `url('${imgPath}')`;
-        if (index === 0) slide.classList.add('active');
-        bgContainer.appendChild(slide);
+    const cargar = (ruta) => new Promise(resolve => {
+        const url = encodeURI(ruta);
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(null);
+        img.src = url;
     });
+    const pedirSiguiente = () => { siguiente = cargar(fotos[indice++ % fotos.length]); };
 
-    let currentSlide = 0;
-    const slides = bgContainer.querySelectorAll('.bg-slide');
+    let ocupado = false;
+    async function avanzar() {
+        if (ocupado || !seMuestra()) return;
+        ocupado = true;
+        if (!siguiente) pedirSiguiente();
+        const url = await siguiente;
+        if (url) {
+            const nueva = 1 - visible;
+            capas[nueva].style.backgroundImage = `url("${url}")`;
+            capas[nueva].classList.add('active');
+            capas[visible].classList.remove('active');
+            visible = nueva;
+        }
+        pedirSiguiente();
+        ocupado = false;
+    }
 
-    if (slides.length < 2) return;
-
-    setInterval(() => {
-        slides[currentSlide].classList.remove('active');
-
-        // Selección aleatoria que no sea el mismo slide actual
-        let nextSlide;
-        do {
-            nextSlide = Math.floor(Math.random() * slides.length);
-        } while (nextSlide === currentSlide);
-
-        currentSlide = nextSlide;
-        slides[currentSlide].classList.add('active');
-    }, 6000); // Cambiar cada 6 segundos
+    avanzar();
+    setInterval(avanzar, SEGUNDOS_POR_FOTO * 1000);
+    // Al pasar al tema original, mostrar la primera foto sin esperar
+    new MutationObserver(() => {
+        if (!capas[visible].style.backgroundImage) avanzar();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 }
 
 // Iniciar automáticamente si el contenedor existe (para index.html)
