@@ -17,7 +17,16 @@ export function gameHudPlayerChip(user) {
     ? `<img class="gf-avatar" src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;gf-avatar&quot;>🧑‍🌾</span>'">`
     : `<span class="gf-avatar">🧑‍🌾</span>`;
   return `<span class="gf-chip gf-player" title="${esc(user ? (user.displayName || first) : first)}">${avatar}`
-    + `<span class="gf-player-name">${esc(first)}</span><span class="gf-level">⭐ Nivel 1</span></span>`;
+    + `<span class="gf-player-name">${esc(first)}</span>${gameHudLevel(user ? window.currentUserGlobal && window.currentUserGlobal.levelInfo : null)}</span>`;
+}
+
+// Nivel del jugador con barra de avance (levels.js; huerta.js lo deja en currentUserGlobal.levelInfo)
+export function gameHudLevel(info) {
+  if (!info) return `<span class="gf-level">⭐ Nivel 1</span>`;
+  const title = info.next ? `${info.icon} ${info.name} · ${info.xp} / ${info.next.min} XP` : `${info.icon} ${info.name} · nivel máximo`;
+  return `<span class="gf-level" title="${esc(title)}">⭐ Nivel ${info.level}`
+    + `<span style="display:block;height:4px;margin-top:2px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden">`
+    + `<span style="display:block;height:100%;width:${Math.round((info.progress || 0) * 100)}%;background:linear-gradient(90deg,#66bb6a,#ffd54f)"></span></span></span>`;
 }
 
 // Selector de versión y opciones. items: [{ icon, label, desc, active, attrs }] o { sep: true }.

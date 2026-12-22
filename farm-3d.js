@@ -12,8 +12,8 @@
 //  aunque el equipo pida "menos movimiento".
 // ══════════════════════════════════════════════════════════════════════════
 
-import * as THREE from "./vendor/three/three-huerta.min.js?v=81";
-import { gameHudPlayerChip, gameHudSwitch, bindGameHudSwitch } from "./game-hud.js?v=81";
+import * as THREE from "./vendor/three/three-huerta.min.js?v=82";
+import { gameHudPlayerChip, gameHudSwitch, bindGameHudSwitch } from "./game-hud.js?v=82";
 
 const MODEL_BASE = "./assets/models/huerta3d/";
 // Animales: animal_cow, animal_hen, animal_chick, animal_cat, animal_pigeon (se cargan aparte, sin bloquear)
@@ -967,7 +967,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const protos = {};
   try {
     await Promise.all(MODEL_FILES.map(async (name) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=81`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=82`);
       toLambert(gltf.scene);
       protos[name] = makePrototype(gltf.scene, { uprightLongest: name === "carrot" });
       loaded++;
@@ -1013,8 +1013,8 @@ export async function mountHuerta3D(container, state, opts = {}) {
   const BUILDINGS = [
     { id: "colegio", kind: "vivero", icon: "🏫", name: "Vivero del colegio", x: -7, z: -6, w: 9, d: 7, h: 3.6 },
     { id: "individual", kind: "vivero", icon: "🙋", name: "Mi vivero", x: 7, z: -6, w: 7, d: 6, h: 3.2 },
-    { id: "compost", kind: "locked", icon: "🍂", name: "Compostera", x: -10, z: 6, w: 4, d: 1.6, h: 1.2, lockedText: "🔒 Se abre en el nivel 5" },
-    { id: "market", kind: "locked", icon: "🧺", name: "Mercado verde", x: 10, z: 6, w: 3.4, d: 1.8, h: 2.6, lockedText: "🔒 Se abre en el nivel 10" },
+    { id: "compost", kind: "locked", icon: "🍂", name: "Compostera", x: -10, z: 6, w: 4, d: 1.6, h: 1.2, lockedText: "🔒 Se abre en el nivel 5", needLevel: 5, openText: "🍂 ¡Compostera abierta! Muy pronto aquí prepararás abono" },
+    { id: "market", kind: "locked", icon: "🧺", name: "Mercado verde", x: 10, z: 6, w: 3.4, d: 1.8, h: 2.6, lockedText: "🔒 Se abre en el nivel 10", needLevel: 10, openText: "🧺 ¡Mercado abierto! Muy pronto aquí cambiarás semillas y cosechas" },
     { id: "biblioteca", kind: "biblioteca", icon: "📚", name: "Biblioteca verde", x: 0, z: -12.3, w: 5.4, d: 3.6, h: 3.6 }
   ];
   const tapTargets = []; // mallas invisibles para saber qué edificio se tocó
@@ -1095,6 +1095,20 @@ export async function mountHuerta3D(container, state, opts = {}) {
   addFenceLine(-F, F, -1.6, F);
   addFenceLine(1.6, F, F, F);
   addFenceLine(-F, -F, -F, F);
+  // La compostera y el mercado se abren al llegar a su nivel (el letrero cambia)
+  function applyLevel(level) {
+    BUILDINGS.forEach((b) => {
+      if (!b.needLevel || b.open || (level || 1) < b.needLevel) return;
+      b.open = true;
+      world.remove(b.sign);
+      disposeSprites(b.sign);
+      b.sign = makeLabel(`${b.icon} ${b.name}`, "✅ Abierta · muy pronto", { accent: "#2e7d32", width: 2.6 });
+      b.sign.position.set(b.x, b.h + 0.9, b.z + b.d / 2);
+      world.add(b.sign);
+    });
+  }
+  applyLevel(state.level);
+
   addFenceLine(F, -F, F, F);
   world.add(fenceGroup);
 
@@ -1266,7 +1280,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
 
   (async () => {
     const load = async (name, height) => {
-      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=81`);
+      const gltf = await loader.loadAsync(`${MODEL_BASE}${name}.glb?v=82`);
       gltf.scene.traverse((o) => { if (o.isMesh && o.material) o.userData.matName = o.material.name; });
       toLambert(gltf.scene);
       gltf.scene.updateMatrixWorld(true);
@@ -1391,7 +1405,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   (async () => {
     try {
       await Promise.all(Object.entries(ANIMAL_MODELS).map(async ([kind, m]) => {
-        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=81`);
+        const gltf = await loader.loadAsync(`${MODEL_BASE}${m.file}.glb?v=82`);
         toLambert(gltf.scene);
         const bb = new THREE.Box3().setFromObject(gltf.scene);
         const h = bb.max.y - bb.min.y;
@@ -2031,7 +2045,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   let bookMod = null;
   async function openBook(tab) {
     try {
-      bookMod = bookMod || await import("./library-book.js?v=81");
+      bookMod = bookMod || await import("./library-book.js?v=82");
       if (disposed || insideId !== "biblioteca") return;
       bookMod.openLibraryBook(tab);
     } catch (err) {
@@ -2043,7 +2057,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
   }
   function openQuizFromLibrary() {
     if (typeof window.openGreenQuiz === "function") window.openGreenQuiz();
-    else import("./quiz.js?v=81").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
+    else import("./quiz.js?v=82").then((m) => m.openQuiz()).catch(() => showToast("📶 No se pudo abrir el quiz."));
   }
 
   // ── Efectos: gotas, abono, cosecha que sale volando, texto flotante ──
@@ -2162,7 +2176,9 @@ export async function mountHuerta3D(container, state, opts = {}) {
       return;
     }
     const b = nearBuilding;
-    if (b.kind === "locked") {
+    if (b.kind === "locked" && b.open) {
+      actionBtn.textContent = `${b.icon} ${b.name} abierta`.replace("Mercado verde abierta", "Mercado verde abierto");
+    } else if (b.kind === "locked") {
       actionBtn.textContent = b.lockedText;
       actionBtn.classList.add("locked");
     } else if (b.id === "individual" && !(currentState.personal && currentState.personal.available)) {
@@ -2180,6 +2196,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
     if (insideId) { exitVivero(); return; }
     const b = nearBuilding;
     if (b && b.kind === "biblioteca") { enterLibrary(b); return; }
+    if (b && b.kind === "locked" && b.open) { showToast(b.openText); return; }
     if (!b || b.kind !== "vivero") return;
     if (b.id === "individual" && !(currentState.personal && currentState.personal.available)) return;
     enterVivero(b);
@@ -2508,6 +2525,7 @@ export async function mountHuerta3D(container, state, opts = {}) {
         const fresh = hud.querySelector(".gf-player");
         if (fresh) fresh.dataset.key = chipKey;
       }
+      applyLevel(s.level);
       if (insideId && insideId !== "biblioteca") {
         const data = viveroData(insideId);
         buildBeds(data ? data.beds : []);

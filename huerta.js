@@ -3,7 +3,7 @@
 //  huerta.js — Lógica de Interfaz de Usuario y Controladores
 // ══════════════════════════════════════════════════════════════════════════
 
-import { auth, db } from "./firebase-config.js?v=81";
+import { auth, db } from "./firebase-config.js?v=82";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, arrayUnion, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import {
@@ -27,11 +27,13 @@ import {
   getCropStageInfo,
   getGardenBeds,
   DEFAULT_CROP_TYPES
-} from "./huerta-service.js?v=81";
-import { uploadOrCompressPhoto } from "./image-utils.js?v=81";
-import { renderFarmGame } from "./farm-game.js?v=81";
-import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=81";
-import { initCelebrationOverlay } from "./celebration-overlay.js?v=81";
+} from "./huerta-service.js?v=82";
+import { LEVELS, levelInfo, showLevelUp, fmt, COMPOST_LEVEL, MARKET_LEVEL } from "./levels.js?v=82";
+import { gameHudLevel } from "./game-hud.js?v=82";
+import { uploadOrCompressPhoto } from "./image-utils.js?v=82";
+import { renderFarmGame } from "./farm-game.js?v=82";
+import { renderOverworldMap, updateOverworldData, isOverworldRendered } from "./farm-overworld.js?v=82";
+import { initCelebrationOverlay } from "./celebration-overlay.js?v=82";
 import { playActionBlocked as playActionBlocked3D, playWatering as playWatering3D, playFertilizing as playFertilizing3D, playHarvest as playHarvest3D, playUnlockPlot as playUnlockPlot3D } from "./farm-sounds.js?v=58";
 
 function showGameAlert(message, icon = "🌱", title = "Green Force") {
@@ -155,6 +157,10 @@ async function refreshUserStats() {
     const d = snap.exists() ? snap.data() : {};
     currentUser.farmXp = d.farmXp || 0;
     currentUser.farmCoins = d.farmCoins || 0;
+    const info = levelInfo(currentUser.farmXp);
+    currentUser.farmLevel = info.level;
+    currentUser.levelInfo = info;
+    checkLevelUp(info, d.farmLevelSeen);
   } catch (err) {
     console.warn("No se pudieron leer el XP y las monedas:", err);
     return;
@@ -165,6 +171,42 @@ async function refreshUserStats() {
   set("hudCoinsValue", currentUser.farmCoins);
   set("farmXpDisplay", currentUser.farmXp);
   set("farmCoinsDisplay", currentUser.farmCoins);
+  applyLevelToMap();
+}
+
+// Subida de nivel: el último nivel celebrado se guarda en la cuenta (farmLevelSeen) para
+// celebrar una sola vez, en cualquier dispositivo. La primera vez solo se anota.
+let levelUpShownFor = 0;
+function checkLevelUp(info, seen) {
+  if (!currentUser) return;
+  const ref = doc(db, "users", currentUser.uid);
+  if (typeof seen !== "number") {
+    updateDoc(ref, { farmLevelSeen: info.level }).catch((e) => console.warn("Nivel:", e));
+    return;
+  }
+  if (info.level <= seen || levelUpShownFor >= info.level) return;
+  levelUpShownFor = info.level;
+  updateDoc(ref, { farmLevelSeen: info.level }).catch((e) => console.warn("Nivel:", e));
+  const name = currentUser.displayName || "";
+  setTimeout(() => showLevelUp({ level: info.level, fromLevel: seen, xp: info.xp, playerName: name }), 700);
+}
+
+// 2.5D: insignia de nivel con barra de avance, y la compostera y el mercado se abren por nivel
+function applyLevelToMap() {
+  const info = currentUser && currentUser.levelInfo;
+  // La ficha del jugador (game-hud.js) está en la 2D y en la 3D: se cambia en las dos
+  if (info) document.querySelectorAll(".gf-player .gf-level").forEach((el) => { el.outerHTML = gameHudLevel(info); });
+  const level = (info && info.level) || 1;
+  [["building_locked_compost", COMPOST_LEVEL, "🍂 COMPOSTERA", "🍂 Compostera abierta"],
+   ["building_locked_market", MARKET_LEVEL, "🧺 MERCADO VERDE", "🧺 Mercado verde abierto"]].forEach(([id, need, pin, plaque]) => {
+    const el = document.getElementById(id);
+    if (!el || level < need) return;
+    el.classList.remove("locked-building");
+    const pinEl = el.querySelector(".building-map-pin");
+    if (pinEl) { pinEl.classList.remove("lock-pin"); pinEl.textContent = pin; }
+    const pl = el.querySelector(".building-title-plaque");
+    if (pl) { pl.textContent = plaque; pl.style.background = "#2e7d32"; pl.style.borderColor = "#a5d6a7"; }
+  });
 }
 
 async function loadHuertaData() {
@@ -234,6 +276,7 @@ async function loadHuertaData() {
           }
         });
       }
+      applyLevelToMap(); // el mapa recién dibujado trae "NIVEL 1" y los candados de fábrica
     }
   } catch (err) {
     console.error("Error al cargar datos de la huerta:", err);
@@ -793,7 +836,7 @@ window.greenQuizAccount = {
   // Al cerrar el quiz con puntos ganados se recarga la huerta para que el HUD muestre el XP nuevo
   refresh() { loadHuertaData(); }
 };
-window.openGreenQuiz = () => import("./quiz.js?v=81").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
+window.openGreenQuiz = () => import("./quiz.js?v=82").then((m) => m.openQuiz()).catch((err) => { console.error("Quiz:", err); showGameAlert("No se pudo abrir el quiz. Revisa tu conexión.", "📶"); });
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#quizBtn")) window.openGreenQuiz(); });
 // La bitácora de la biblioteca lee los cultivos ya cargados (huerta del colegio + la granja propia)
 window.getHuertaGardenCrops = () => {
@@ -860,7 +903,8 @@ function build3DState() {
   const name = currentUser ? (currentUser.displayName || "").split(" ")[0] : "";
   return {
     playerName: name || "Tú",
-    stats: currentUser ? { xp: currentUser.farmXp || 0, coins: currentUser.farmCoins || 0 } : null,
+    stats: currentUser ? { xp: currentUser.farmXp || 0, coins: currentUser.farmCoins || 0, level: currentUser.levelInfo || levelInfo(currentUser.farmXp) } : null,
+    level: (currentUser && currentUser.farmLevel) || 1,
     hudUser: currentUser ? { displayName: currentUser.displayName, photoURL: currentUser.photoURL } : null,
     catalog: build3DCatalog(),
     school: { label: "Vivero del colegio", beds: build3DBeds(src.schoolCrops || [], src.schoolPlots || []) },
@@ -899,7 +943,7 @@ async function open3DView() {
   huerta3DAbort = abort;
   try {
     // Three.js y los modelos se descargan solo aquí, al abrir la pestaña 3D
-    const { mountHuerta3D } = await import("./farm-3d.js?v=81");
+    const { mountHuerta3D } = await import("./farm-3d.js?v=82");
     if (abort.signal.aborted) return;
     const controller = await mountHuerta3D(container, build3DState(), {
       signal: abort.signal,
@@ -989,6 +1033,17 @@ function setupSettingsModal() {
 
   if (btnSettings && modalSettings) {
     btnSettings.addEventListener("click", () => modalSettings.classList.add("active"));
+  }
+  // Probar la celebración de subir de nivel (no cambia nada en la cuenta)
+  const testLevelBtn = document.getElementById("testLevelUpBtn");
+  if (testLevelBtn) {
+    testLevelBtn.addEventListener("click", () => {
+      if (modalSettings) modalSettings.classList.remove("active");
+      const cur = (currentUser && currentUser.farmLevel) || 1;
+      const lv = cur >= 10 ? 10 : cur + 1;
+      const xp = LEVELS[lv - 1].min;
+      showLevelUp({ level: lv, fromLevel: lv - 1, xp, playerName: currentUser ? currentUser.displayName : "", preview: true });
+    });
   }
   if (closeBtn && modalSettings) {
     closeBtn.addEventListener("click", () => modalSettings.classList.remove("active"));
